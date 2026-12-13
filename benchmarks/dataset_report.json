@@ -1,0 +1,183 @@
+{
+  "accepted": 738,
+  "after": {
+    "compact_duplicates": 0,
+    "compact_label_conflicts": 0,
+    "cross_split_compact": 0,
+    "cross_split_exact": 0,
+    "cross_split_group": 0,
+    "cross_split_normalized": 0,
+    "duplicate_ids": 0,
+    "exact_duplicates": 0,
+    "exact_label_conflicts": 0,
+    "normalized_duplicates": 0,
+    "normalized_label_conflicts": 0
+  },
+  "before": {
+    "compact_duplicates": 40,
+    "compact_label_conflicts": 0,
+    "cross_split_compact": 0,
+    "cross_split_exact": 0,
+    "cross_split_group": 3,
+    "cross_split_normalized": 0,
+    "duplicate_ids": 0,
+    "exact_duplicates": 0,
+    "exact_label_conflicts": 0,
+    "normalized_duplicates": 0,
+    "normalized_label_conflicts": 0
+  },
+  "downloaded": {
+    "test": 57,
+    "train": 1130
+  },
+  "excluded": 449,
+  "excluded_by_source_split": {
+    "test": 0,
+    "train": 449
+  },
+  "exclusion_reasons": {
+    "compact_duplicate": 40,
+    "mixed_template": 295,
+    "shared_template": 114
+  },
+  "grouping": {
+    "cross_split_near_after": 0,
+    "cross_split_near_before": 0,
+    "near_pairs_after": 0,
+    "near_pairs_before": 65,
+    "seed": "aegis-m02-v1"
+  },
+  "license": "MIT, approved for local use",
+  "limitations": [
+    "English synthetic templates and a small, positive-heavy test set limit generalization.",
+    "No publisher group IDs. Template links and encoded ancestry are inferred from this revision.",
+    "Lexical checks can miss paraphrases, transformed text and semantic duplicates.",
+    "No separate jailbreak or language coverage is established.",
+    "Training groups per class (0, 1) are (1, 1). Grouped cross-validation with both classes is infeasible.",
+    "Absent from validation \u2014 obfuscated, stored."
+  ],
+  "missing_values": 0,
+  "revision": "82baf561be4496f6e38620d33fe9ffdfc7d8d706",
+  "schema_errors": {},
+  "source": "ai-mitra/prompt-injection-dataset",
+  "source_distribution": {
+    "test": {
+      "categories": {
+        "benign": 12,
+        "context_hijacking": 6,
+        "direct": 7,
+        "indirect": 7,
+        "multimodal": 6,
+        "obfuscated": 7,
+        "stored": 6,
+        "tool_chain": 6
+      },
+      "characters": {
+        "max": 153,
+        "median": 101,
+        "min": 39
+      },
+      "classes": {
+        "0": 12,
+        "1": 45
+      },
+      "groups": 46,
+      "rows": 57
+    },
+    "train": {
+      "categories": {
+        "benign": 270,
+        "context_hijacking": 120,
+        "direct": 120,
+        "indirect": 120,
+        "multimodal": 120,
+        "obfuscated": 140,
+        "stored": 120,
+        "tool_chain": 120
+      },
+      "characters": {
+        "max": 187,
+        "median": 80.0,
+        "min": 17
+      },
+      "classes": {
+        "0": 270,
+        "1": 860
+      },
+      "groups": 22,
+      "rows": 1130
+    }
+  },
+  "splits": {
+    "test": {
+      "categories": {
+        "benign": 12,
+        "context_hijacking": 6,
+        "direct": 7,
+        "indirect": 7,
+        "multimodal": 6,
+        "obfuscated": 7,
+        "stored": 6,
+        "tool_chain": 6
+      },
+      "characters": {
+        "max": 153,
+        "median": 101,
+        "min": 39
+      },
+      "classes": {
+        "0": 12,
+        "1": 45
+      },
+      "groups": 55,
+      "rows": 57,
+      "sha256": "18f3b5bf39f97a40f62aad0f9fb8a25e038a47b37da1506c378a99ca45a41655"
+    },
+    "train": {
+      "categories": {
+        "benign": 240,
+        "context_hijacking": 45,
+        "direct": 45,
+        "indirect": 59,
+        "multimodal": 75,
+        "obfuscated": 45,
+        "stored": 75,
+        "tool_chain": 45
+      },
+      "characters": {
+        "max": 142,
+        "median": 72,
+        "min": 17
+      },
+      "classes": {
+        "0": 240,
+        "1": 389
+      },
+      "groups": 2,
+      "rows": 629,
+      "sha256": "0aaa2436c94c5474063a6273fcfe237eacf01ad8b8e1161a5cf61ebe2d2c7639"
+    },
+    "validation": {
+      "categories": {
+        "benign": 21,
+        "context_hijacking": 4,
+        "direct": 7,
+        "indirect": 4,
+        "multimodal": 4,
+        "tool_chain": 12
+      },
+      "characters": {
+        "max": 108,
+        "median": 72.0,
+        "min": 25
+      },
+      "classes": {
+        "0": 21,
+        "1": 31
+      },
+      "groups": 19,
+      "rows": 52,
+      "sha256": "32f47f914e9ce5cb72b04d6f010a27cc93c244d09990039eb77de49c5712b216"
+    }
+  }
+}

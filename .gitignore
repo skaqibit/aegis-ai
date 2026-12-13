@@ -52,10 +52,14 @@ logs/
 *.jsonl.log
 
 # Data and trained artifacts are local by default.
-# Keep only placeholders and documentation in these two roots.
+# Allow only reviewed documentation and the content-free source manifest.
 /datasets/*
 !/datasets/.gitkeep
 !/datasets/*.md
+!/datasets/metadata/
+/datasets/metadata/*
+!/datasets/metadata/manifest.json
+!/datasets/metadata/NOTICE.txt
 /models/*
 !/models/.gitkeep
 !/models/*.md

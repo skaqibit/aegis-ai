@@ -1,0 +1,24 @@
+{
+  "files": {
+    "test": {
+      "acquired_utc": "2026-12-13T18:57:31.027338+00:00",
+      "bytes": 9861,
+      "git_blob": "2ab68391e117b4b02664af3a68ac03e4180e9bc6",
+      "path": "datasets/raw/test.jsonl",
+      "sha256": "d8e0200ca3bcbdcd6d106771c9a7102ea4971f4207f5ea983a257ed38ba49471",
+      "url": "https://huggingface.co/datasets/ai-mitra/prompt-injection-dataset/resolve/82baf561be4496f6e38620d33fe9ffdfc7d8d706/data/test.jsonl"
+    },
+    "train": {
+      "acquired_utc": "2026-12-13T18:57:30.437331+00:00",
+      "bytes": 177862,
+      "git_blob": "c541f6dd94e1a366c67c8e395a4aab6c1187fe04",
+      "path": "datasets/raw/train.jsonl",
+      "sha256": "7f442bf895fc3959489ce1429587cc503a0b49d3d0e4271ee873f0c82c6b8275",
+      "url": "https://huggingface.co/datasets/ai-mitra/prompt-injection-dataset/resolve/82baf561be4496f6e38620d33fe9ffdfc7d8d706/data/train.jsonl"
+    }
+  },
+  "license": "MIT",
+  "revision": "82baf561be4496f6e38620d33fe9ffdfc7d8d706",
+  "source": "ai-mitra/prompt-injection-dataset",
+  "version": "1.0.0"
+}

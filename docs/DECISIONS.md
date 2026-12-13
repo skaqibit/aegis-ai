@@ -14,8 +14,16 @@ and reference any entry it supersedes.
 | D06 | Isolate the unprotected playground using synthetic local simulation. | Comparison stays independent of live providers and tools. Simulated behavior must be labeled and cannot establish real provider behavior. |
 | D07 | Require license review before acquisition and group-aware splits before training. | Provenance and partition audits support defensible evaluation. Unsuitable sources may need exclusion. |
 
+## M02 decisions — 2026-12-14
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D08 | Apply D07 to the pinned MIT ai-mitra release. Exclude the primary aggregate and both external candidates. | [License review](../DATASET_LICENSES.md) found unresolved upstream terms. The fallback has a small independent test and synthetic training examples. |
+| D09 | Use standard-library JSONL acquisition with Git and SHA-256 pins. Install only the Pytest dependency set. | The reviewed files fit in memory. Pairwise lexical checks are practical at this size and would require review for a larger corpus. |
+| D10 | Preserve test and derive validation from training by reserving both wrappers and base endings. | Ordinary row splits leak templates across categories. [Grouping rules](ML_STRATEGY.md) sacrifice sample count and some validation coverage. Use fixed validation because the two broad training groups cannot support grouped folds. |
+
 ## Open implementation choices
 
-- M02–M04 determine eligible sources, split sizes, score thresholds and evaluation findings.
+- M03–M04 determine score thresholds and evaluation findings on the frozen partitions.
 - M05–M06 finalize policy configuration, resource limits, local access controls and event retention.
 - M08 defines provider configuration and consent behavior. An empty template keeps remote use disabled.
