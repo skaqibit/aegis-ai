@@ -63,6 +63,8 @@ logs/
 /models/*
 !/models/.gitkeep
 !/models/*.md
+!/models/model_metadata.json
+!/models/comparison_metadata.json
 *.joblib
 *.pkl
 *.pickle

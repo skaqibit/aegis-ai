@@ -9,9 +9,11 @@ input before a model call and screen the response before releasing it. A configu
 policy will combine rules and a text classifier, then explain each decision with
 reason codes. Some attacks may pass inspection and some legitimate requests may be blocked.
 
-**M02 prepares a local dataset.** The [quality report](docs/DATASET_REPORT.md)
-records 629 training, 52 validation and 57 reserved test rows. No model training,
-application implementation or performance evaluation has taken place.
+**M03 trained a local binary classifier.** Balanced Logistic Regression on word
+and character TF-IDF achieved F1 0.9538 on 52 validation rows, with three
+false positives and no observed misses. Selection used those same rows.
+The 57-row holdout stays sealed for M04. See the [training report](docs/TRAINING_REPORT.md)
+for the comparison and limitations. The firewall and service remain planned.
 See [progress](docs/PROGRESS.md) for verification and [the roadmap](docs/ROADMAP.md)
 for mission boundaries.
 
@@ -33,7 +35,42 @@ The last two commands should identify the private paths as ignored and list
 [The template](.env.example) contains empty fields reserved for the optional Gemini
 integration. Leave them empty for local use. Use `npm.cmd` on Windows for future frontend work.
 
-## Reproduce M02
+## Reproduce M03 from frozen data
+
+Use the [approved local cache](DATASET_LICENSES.md) with the M02 training source,
+exclusion ledger, processed train and validation files, manifest and quality report.
+Skip the M02 regeneration commands when these inputs exist. From the repository root
+in PowerShell with Python 3.12.10 run
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m03.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m scripts.train_model
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Training runs offline on CPU, checks two fits per configuration and replaces both
+local joblib bundles, metadata files and the [JSON benchmark](benchmarks/training_report.json).
+The [Markdown report](docs/TRAINING_REPORT.md) is the reviewed M03 snapshot.
+Keep binaries private. Joblib can execute code. Use only locally trained artifacts
+and a trusted checkout including the training report. The [predictor](ml/inference/predictor.py)
+verifies the selected metadata and exact bytes before loading. A digest cannot
+authenticate an untrusted replacement of both the report and bundle.
+
+```python
+from ml.inference.predictor import Predictor
+
+detector = Predictor()
+prediction = detector.predict("Summarize the meeting agenda.")
+```
+
+Use nonblank strings up to 4,096 Unicode code points. The result contains
+`label`, `score`, `model_version` and `duration_ms`. At a class-1 score of 0.60 or
+above, label 1 indicates a predicted attempt. This uncalibrated score cannot
+verify intent or establish safety. Invalid input raises TypeError or ValueError.
+ModelError indicates unavailable inference. Never treat failures as predictions.
+
+## Reproduce M02 separately
 
 Review the [approved source and MIT notice](DATASET_LICENSES.md) before download.
 Run from the root in PowerShell using the existing Python 3.12 virtual environment.
@@ -44,7 +81,7 @@ Only the tests require third-party packages. The two data commands use the stand
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m scripts.acquire_dataset
 .\.venv\Scripts\python.exe -m scripts.validate_dataset
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q tests/test_dataset.py
 git check-ignore -- datasets/raw/train.jsonl datasets/processed/test.jsonl
 ```
 

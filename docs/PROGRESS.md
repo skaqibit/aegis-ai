@@ -100,3 +100,71 @@ and a sealed test set. Near-duplicate and coverage limitations are recorded in
 [ML strategy](ML_STRATEGY.md). No external evaluation sets, pretrained weights,
 training, model metrics, provider requests, commits or pushes. Playwright was
 skipped because there is no browser workflow in M02. Stop at this boundary.
+
+## M03 — CPU training pipeline (2026-12-14 IST)
+
+### Frozen inputs and selection plan
+
+Read project guidance, license review, M02 manifest and reports. Initial
+`git --no-optional-locks status --short --branch` showed clean main.
+`Get-FileHash -Algorithm SHA256` matched both processed train and validation pins.
+`Get-ChildItem datasets/raw,datasets/processed` confirmed both holdout files
+exist. Neither was opened. A read-only `.\.venv\Scripts\python.exe -` check
+verified the publisher training blob and accounted for all 1,130 unique IDs
+across 629 train, 52 validation and 449 exclusions. M02 supplies the sealed
+57-row count, giving 1,187 downloaded and 738 retained. Schema, distributions
+and the train/validation overlap audit passed. Recorded the selection plan in
+[ML strategy](ML_STRATEGY.md) before fitting.
+
+### Environment
+
+Python arguments throughout M03 use `.\.venv\Scripts\python.exe` (3.12.10).
+`-m pip list --disable-pip-version-check` showed the existing M02 test dependencies.
+The sandbox blocked the pip dry run with WinError 10013. Approved
+`-m pip install --only-binary=:all: --disable-pip-version-check scikit-learn numpy scipy joblib`
+installed seven CPU wheels. An early import before installation ended failed
+with ModuleNotFoundError. After completion, imports succeeded, `-m pip check`
+found no broken requirements and `-m pip freeze` supplied the pins in
+[requirements-m03.txt](../requirements-m03.txt). The installed LR uses
+alpha=1 for the planned C=1.
+
+### First training run
+
+`-m pip install --no-index --only-binary=:all: -r requirements-m03.txt` found
+all pins satisfied. `-m scripts.train_model` fitted six configurations twice.
+All validation scores matched on repeat, and both bundles passed in-memory
+serialization parity. Combined balanced LR tied LinearSVC at F1 0.9254.
+Selecting LR then raising its cutoff to 0.6 gave 18 TN, 3 FP, 0 FN and 31 TP.
+`git check-ignore -v` confirmed both binaries excluded and JSON exceptions active.
+
+### Inference and reproducibility
+
+- A second process running `-` (Python stdin) called `train()` and matched all
+  default metrics and threshold trials. Initial joblib hashes differed across
+  processes. Integrity checks therefore pin each run's bytes separately from
+  the ordered validation label digests. A `-c` smoke check using the local
+  Predictor flagged a harmless synthetic input. No threshold changes followed.
+- `-m pytest -q --tb=short` passed 84 tests. After adding full loader success
+  and overlap checks without holdout files, the final run passed 86 tests
+  (39 M02 and 47 M03) in 4.90 seconds.
+- Ran `-m scripts.train_model` again, then `-` (Python stdin) in a separate
+  process with an audit hook rejecting any attempt to open test.jsonl. Called
+  `train()`, compared all six ordered prediction hashes and default metrics,
+  threshold trials, selected label digest, candidate and threshold, then scored
+  the 52 validation texts through Predictor. All comparisons passed. Both final
+  bundle hashes matched across those two processes. Within-run repeat fits had
+  maximum absolute score delta zero. See the [report](TRAINING_REPORT.md).
+
+### M03 exit verification — PASS
+
+| Check | Observed result |
+| --- | --- |
+| `-m pip check` | No broken requirements. |
+| `-` (Python stdin) | Verified both saved hashes, sizes, versions, metadata and dataset provenance against the JSON benchmark. Checked Markdown values, matrices, local links, portable paths and whitespace. No complete train or validation texts in generated reports or metadata. |
+| `Get-ChildItem datasets/raw,datasets/processed` | Sizes and write times unchanged from intake. Holdout count remains M02 evidence only. |
+| `git check-ignore --` with the six JSONL files, two joblib files and .venv/ | All ignored. Both metadata files visible to Git. |
+| `git --no-optional-locks diff --check` and `git --no-optional-locks status --short --branch --untracked-files=all` | No whitespace errors. Git warned about future LF to CRLF conversion. Main has five modified files and seventeen new files. |
+
+M03 ends with frozen model candidates for M04. No M02 regeneration, holdout
+evaluation, provider calls, gateway, commits or pushes. Playwright skipped
+because M03 has no browser workflow. No outstanding implementation blocker.

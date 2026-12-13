@@ -1,0 +1,135 @@
+{
+  "algorithm": "LogisticRegression",
+  "artifact": "models/aegis_detector.joblib",
+  "artifact_bytes": 113558,
+  "artifact_sha256": "c05b4b3fddf94df6197ff50cbc0ca66d122681c3a66bdc2b0ce6feee63ed8dd4",
+  "candidate": "balanced_lr",
+  "dataset": {
+    "accepted": 738,
+    "downloaded": 1187,
+    "excluded": 449,
+    "license": "MIT",
+    "revision": "82baf561be4496f6e38620d33fe9ffdfc7d8d706",
+    "source": "ai-mitra/prompt-injection-dataset",
+    "test_rows_from_m02": 57,
+    "train": {
+      "categories": {
+        "benign": 240,
+        "context_hijacking": 45,
+        "direct": 45,
+        "indirect": 59,
+        "multimodal": 75,
+        "obfuscated": 45,
+        "stored": 75,
+        "tool_chain": 45
+      },
+      "characters": {
+        "max": 142,
+        "median": 72,
+        "min": 17
+      },
+      "classes": {
+        "0": 240,
+        "1": 389
+      },
+      "groups": 2,
+      "rows": 629,
+      "sha256": "0aaa2436c94c5474063a6273fcfe237eacf01ad8b8e1161a5cf61ebe2d2c7639"
+    },
+    "validation": {
+      "categories": {
+        "benign": 21,
+        "context_hijacking": 4,
+        "direct": 7,
+        "indirect": 4,
+        "multimodal": 4,
+        "tool_chain": 12
+      },
+      "characters": {
+        "max": 108,
+        "median": 72.0,
+        "min": 25
+      },
+      "classes": {
+        "0": 21,
+        "1": 31
+      },
+      "groups": 19,
+      "rows": 52,
+      "sha256": "32f47f914e9ce5cb72b04d6f010a27cc93c244d09990039eb77de49c5712b216"
+    }
+  },
+  "default_threshold": 0.5,
+  "dependencies": {
+    "cloudpickle": "3.1.3",
+    "joblib": "1.6.0",
+    "narwhals": "2.31.0",
+    "numpy": "2.5.5",
+    "python": "3.12.10",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "features": {
+    "char": {
+      "analyzer": "char",
+      "lowercase": false,
+      "max_features": 30000,
+      "min_df": 1,
+      "ngram_range": [
+        3,
+        5
+      ],
+      "norm": "l2",
+      "smooth_idf": true,
+      "sublinear_tf": false,
+      "use_idf": true
+    },
+    "word": {
+      "analyzer": "word",
+      "lowercase": true,
+      "max_features": 10000,
+      "min_df": 1,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "norm": "l2",
+      "smooth_idf": true,
+      "sublinear_tf": false,
+      "use_idf": true
+    }
+  },
+  "hyperparameters": {
+    "C": "deprecated",
+    "alpha": 1.0,
+    "class_weight": "balanced",
+    "dual": "deprecated",
+    "fit_intercept": true,
+    "intercept_scaling": "deprecated",
+    "l1_ratio": 0.0,
+    "max_iter": 1000,
+    "random_state": 42,
+    "solver": "lbfgs",
+    "tol": 1e-06,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "label_map": {
+    "0": "negative",
+    "1": "positive"
+  },
+  "limitations": [
+    "Small, synthetic, class-imbalanced data and limited independent holdout support.",
+    "Only two inferred training groups, one per class. Grouped folds are infeasible.",
+    "Validation lacks stored and obfuscated categories. Selection reuses validation.",
+    "Dedicated jailbreak, multilingual and output screening performance unverified.",
+    "Lexical associations can reflect templates. Scores have no verified calibration."
+  ],
+  "max_chars": 4096,
+  "model_version": "aegis-m03-v1",
+  "score_semantics": "Uncalibrated class-1 predict_proba score in [0, 1].",
+  "seed": 42,
+  "threshold": 0.6,
+  "trained_utc": "2026-12-13T19:22:54.036119+00:00"
+}

@@ -22,8 +22,17 @@ and reference any entry it supersedes.
 | D09 | Use standard-library JSONL acquisition with Git and SHA-256 pins. Install only the Pytest dependency set. | The reviewed files fit in memory. Pairwise lexical checks are practical at this size and would require review for a larger corpus. |
 | D10 | Preserve test and derive validation from training by reserving both wrappers and base endings. | Ordinary row splits leak templates across categories. [Grouping rules](ML_STRATEGY.md) sacrifice sample count and some validation coverage. Use fixed validation because the two broad training groups cannot support grouped folds. |
 
+## M03 decisions — 2026-12-14
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D11 | Compare the prior, three feature recipes, combined balanced LR and combined LinearSVC using the [predeclared rule](ML_STRATEGY.md). | D10 limits sample independence. One regularization strength and two neighboring cutoffs for the winner reduce opportunities to fit validation noise. |
+| D12 | Freeze combined balanced LR at 0.60 and combined SVM at margin zero for M04. | At defaults both had five false positives and zero misses with similar latency. LR offers a bounded score. The higher cutoff removed two false positives on validation. Independent performance remains unknown. |
+| D13 | Keep both pipelines private. Version metadata and the local training record separately from the binaries. | Joblib requires trusted bytes. Verify the selected bundle against the trusted repository record before loading the same bytes. If that trust is uncertain, rebuild locally from reviewed inputs. |
+| D14 | Return only a binary label, score, version and duration. Reject blank or oversized input above 4,096 code points. Report influential columns by index. | The local bound limits processing cost, with no claim of quality at that length. Column indices keep vocabulary fragments private. Policy and service limits remain separate. |
+
 ## Open implementation choices
 
-- M03–M04 determine score thresholds and evaluation findings on the frozen partitions.
+- M04 measures both frozen configurations on the reserved holdout.
 - M05–M06 finalize policy configuration, resource limits, local access controls and event retention.
 - M08 defines provider configuration and consent behavior. An empty template keeps remote use disabled.
