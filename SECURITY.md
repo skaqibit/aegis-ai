@@ -1,0 +1,34 @@
+# Security and responsible use
+
+AEGIS AI is at the documentation stage. The [threat model](docs/THREAT_MODEL.md)
+describes planned controls and tests. A firewall can miss harmful instructions and
+misclassify benign text. Applications must enforce permissions independently of model output.
+
+## Handling content and credentials
+
+- Treat prompts, imported documents, dataset rows and responses as untrusted data.
+  Never execute instructions found in them. Render responses as inert text in the demo.
+- Keep inspection local by default. External processing requires an explicit opt-in
+  and a configured provider. Explain what leaves the machine before sending text.
+  Never forward rejected input or include secrets in provider requests as prompt content.
+- Keep credentials server-side in local configuration. Never put them in Git, client
+  bundles, screenshots, test recordings, logs or issue reports. If a key is exposed,
+  revoke or rotate it and notify the project owner privately.
+- Default to metadata-only events. Exclude raw prompts, outputs, matched excerpts,
+  request bodies and authorization headers from persistence, errors and telemetry.
+  Apply the same rule to framework logging and browser storage.
+
+## Defensive testing
+
+Test only systems and data you own or have explicit permission to test. Use local,
+synthetic fixtures and mock providers. Keep the unprotected comparison isolated from
+live services, secrets, tools and production data. Stop testing if private data or
+unintended external effects appear.
+
+## Reporting a concern
+
+Contact the project owner privately through an established trusted channel. No dedicated
+security address is listed yet. Include the affected revision, expected and observed
+behavior, impact and minimal sanitized reproduction steps. Omit credentials, personal
+data and real prompts. Avoid public disclosure of sensitive details while a fix is pending.
+Validate fixes with a sanitized regression test and record the outcome.
