@@ -38,7 +38,16 @@ and reference any entry it supersedes.
 | D15 | Use a developer-authored parallel-language diagnostic set under the [fixed protocol](ML_STRATEGY.md). | The M04 assignment permits synthetic labels. Matched scenes control topic mix but share intent. Reserve a separately collected and independently reviewed set for future policy evaluation. |
 | D16 | Replay M02 partition logic in memory, verify D12 against the trusted M03 record and replay validation before independent scoring. | No writes to private inputs. Abort on drift. Once inspected, these results cannot support fresh claims for a policy informed by them. |
 
+## M05 decisions — 2026-12-16
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D17 | Implement D03 with independent deny-first museum policy and exact operation/resource grants. Use three actions and ordinal risk. | Preserve restrictions regardless of wording and detector quality. Ambiguous evidence and required checks increase review workload. No numerical risk weights. |
+| D18 | Retain D12 and D13. Reuse M04 Detector with a second read-only transform for coverage. | Preserve parity without changing frozen modules. Extra CPU cost is included in measurements. Ignore intercept-only labels. Permit low-impact content by default but hold uncovered documents and operations. |
+| D19 | Use bounded literal output matching and explicit metadata-only event projection. | No response buffer in the result and no event sink. Semantic leaks remain possible. Future transport must withhold unsafe buffers. |
+| D20 | Freeze source and development cases before a separate developer-written diagnostic. | Measure LR, review burden, authorization and output checks separately. Independent multilingual review remains necessary for generalization claims. |
+
 ## Open implementation choices
 
-- M05–M06 finalize policy configuration, resource limits, local access controls and event retention.
+- M06 must bind grants to authenticated callers and finalize transport limits, access controls and retention.
 - M08 defines provider configuration and consent behavior. An empty template keeps remote use disabled.

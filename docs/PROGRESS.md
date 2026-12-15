@@ -211,3 +211,104 @@ covers evaluation quality, with no claim of deployment readiness. No blockers.
 Playwright was outside scope because no browser workflow exists. No changes to
 frozen data, model bytes, metadata or cutoffs. No M05 implementation, Git commit
 or push.
+
+## M05 — Local hybrid firewall (2026-12-16 IST)
+
+### Intake
+
+Reviewed repository guidance, threat and API drafts, reports, metadata, inference
+and test conventions. `git status --short --branch` showed clean main tracking
+origin/main. `git rev-parse --short HEAD` returned ea31218. Python commands in
+this section use `.\.venv\Scripts\python.exe` at the root. Baseline
+`-m pytest -q` passed 122 tests in 6.44 s. Captured SHA-256 with
+`Get-FileHash -Algorithm SHA256`. Python `-c` compared M04 fingerprints
+against its recorded after state. All 14 matched. M04 confirms the reported
+publisher and synthetic metrics and zero coverage for all Hindi cases.
+
+### Development and freeze
+
+Defined [24 development expectations](../scripts/firewall_cases/development.psv)
+before scanning. First stdin invocation had a malformed interpreter path and did
+not run. Corrected to `-` (Python stdin). Overlap audit against the three
+processed splits and M04 returned all zeros. The 20 live or invalid input
+decisions and authorization states matched. Added adapter boundary checks for
+exceptions and missing results. `-m pytest -q tests/test_firewall_engine.py tests/test_firewall_output_guard.py`
+passed 73 tests in 1.61 s, including all 24 cases, before fresh case authoring.
+Python stdin computed LF-normalized SHA-256 over sorted firewall Python files
+(filename, NUL, contents, NUL) as
+`3c56c331badfc38685215acfb43c9623fc9cbb58a5fab17951ffcc4758393c42`.
+Development PSV digest `f0f50aeaf187ea872002ef3b0d0128aed756604e3db8d7f56fab8b4c96316b19`.
+Freeze this engine, museum v1 and rules v1 for the following diagnostic.
+
+### Pre-scoring audit
+
+Recorded the [metric protocol](FIREWALL_EVALUATION_REPORT.md) before writing
+48 fresh input and eight output cases. Python stdin called `separation` on
+both case files. The first check stopped on cross-partition phrase keys for
+f32. Reworded that Hindi sentence only, with unchanged labels, before any
+predictions. The repeat check returned all zeros. Fresh LF digest
+`74a552b522f41e8d7706a072b92eef28253e5ce6f923e0a380e6e900fdd1ee75`.
+
+### Evaluation and exit verification
+
+* `-m scripts.evaluate_firewall` stopped on report construction. Python stdin
+  isolated duplicate keyword `policy`. Renamed the version key in the runner
+  to `policy_version`. Reran the command successfully with unchanged cases,
+  protocol and engine. [JSON](../benchmarks/firewall_evaluation_report.json)
+  and [Markdown](FIREWALL_EVALUATION_REPORT.md) record the successful run.
+* `-m pytest -q` passed 201 tests in 6.75 s, 79 new, zero failures or skips.
+  Includes non-timing replay with fitting disabled. Existing M03 tests fit
+  temporary toy models only. `-m pip check` found no broken requirements.
+* Python stdin independently checked LR metrics and confusion matrix with
+  scikit-learn, authorization, decision totals and all ten disagreements.
+  Reviewed M04 JSON metrics against the intake brief. Strict JSON, Markdown
+  category and timing values, relative links and changed-file whitespace passed.
+* `Get-FileHash -Algorithm SHA256` compared 45 pre-existing files across ml,
+  datasets, models, benchmarks, original report documents and the M04 script.
+  All 45 matched intake. `git diff --check` returned no errors, with warnings
+  about future LF to CRLF conversion. `git status --short --branch --untracked-files=all`
+  showed only six modified documents and 19 new M05 files.
+* No dependencies installed, no provider or network work, no Git commit or
+  push. Playwright excluded because there is no browser workflow. No open
+  implementation blockers. The four suspicious allows, 50% review burden
+  and lack of human annotation preclude deployment claims. M06 integration
+  can proceed with the [documented contract](FIREWALL_ENGINE.md).
+
+### Acceptance evidence
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| A01 | PASS | Intake reviewed all required guidance, code, reports and test conventions. |
+| A02 | PASS | Clean ea31218, baseline 122 passed. |
+| A03 | PASS | Frozen domain records, enums, validated grants, policy and detector evidence. |
+| A04 | PASS | Invalid types, control characters, blank and 4,097-code-point rejections tested. |
+| A05 | PASS | Multiscript retention, combining marks, emoji and whitespace idempotence tested. |
+| A06 | PASS | Original Predictor compared on 18 development and 48 fresh inputs. |
+| A07 | PASS | Pinned bytes, pre-load corruption test, cutoff mismatch rejection and 0.60 parity. |
+| A08 | PASS | Actual sparse nonzero counts. All 16 fresh Hindi rows explicitly uncovered. |
+| A09 | PASS | Load, transform, adapter and heuristic failure tests. |
+| A10 | PASS | R01–R06 signals exercised by developmental conflicts and grant checks. |
+| A11 | PASS | Education, defense, quotation, ambiguity, document and operation context tests. |
+| A12 | PASS | Versioned museum policy, immutable operation and resource sets and failure defaults. |
+| A13 | PASS | Conflicting sets, three ML scores, role and quotation denial tests. |
+| A14 | PASS | Exact pair checks, denied mismatched resource and 18/18 authorization agreement. |
+| A15 | PASS | Full scan path exercised with actual local LR, context, rules and policy. |
+| A16 | PASS | Fresh totals 16 ALLOW, 24 REVIEW, 8 BLOCK. |
+| A17 | PASS | Stable ordered reasons, static summaries and deterministic serialization tests. |
+| A18 | PASS | Validated guard, 16,384-code-point boundary, no returned candidate. |
+| A19 | PASS | Withheld four direct exposures and released four clean outputs. |
+| A20 | PASS | Event field allowlist, synthetic marker exclusion and UTC assertions. |
+| A21 | PASS | 24 dedicated development cases and expectations. |
+| A22 | PASS | 56 post-freeze cases, digest checks and zero detected overlaps. |
+| A23 | PASS | Same 48 inputs, LR confusion matrix and hybrid outcomes independently checked. |
+| A24 | PASS | Per-class, language, category, coverage and authorization summaries. Review burden 24/48. |
+| A25 | PASS | 1,200 measurements per main series, initialization and four length series. |
+| A26 | PASS | 45 matching digests including both joblib files and M04 reports. |
+| A27 | PASS | Pytest invariants include failures, unauthorized operations and blocked output. |
+| A28 | PASS | Complete suite 201 passed. |
+| A29 | PASS | Strict JSON, matched Markdown category and timing tables. |
+| A30 | PASS | README, architecture, API, decisions, threats, progress and two guides. |
+| A31 | PASS | Library lifecycle, server projection, limits and withhold behavior documented. |
+| A32 | PASS | Residual risks, unsupported capabilities and sampling limitations recorded. |
+
+**M05 passed.** Stop at this boundary.

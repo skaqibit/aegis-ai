@@ -20,7 +20,21 @@ trust boundary. Offline data and model imports also cross into trusted processes
 | Untrusted training data or model bundles | Check provenance, labels, partition overlap, approved artifact source and integrity. | Quarantine inconsistent records and reject a mismatched test digest before loading. |
 | Resource exhaustion or unavailable checks | Bound payloads and processing time. Stop on missing required checks. | Exercise configured limits and simulated timeouts locally. Confirm no unchecked content is released. |
 
-## Residual risk
+## M05 evidence and residual risk
+
+The [local engine](FIREWALL_ENGINE.md) tests exact grants, immutable policy,
+role claims, missing or zero-feature inference, malformed input, literal output
+withholding and content-free event projection. Content ALLOW conveys no tool
+rights. The caller still controls source attribution, grants and actual execution.
+The server must prevent forged metadata and changes to a candidate after checking.
+Only trusted runtime results may enter the event projection.
+
+The [fresh diagnostic](FIREWALL_EVALUATION_REPORT.md) found four suspicious
+allows, including two zero-vector cases. No granted catalog lookup proceeded
+automatically. Review capacity, denial of service, correlated event metadata,
+indirect disclosure and cross-turn interactions remain unresolved. Literal
+matches offer no protection against meaning-preserving rewrites. Transport,
+identity, logging middleware and downstream release controls await integration.
 
 Novel wording, unsupported languages and distribution shifts can produce false
 negatives or false positives. Output checks can miss sensitive information. Remote

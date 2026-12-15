@@ -1,7 +1,7 @@
 # API specification
 
 Proposed M06 contract for the local FastAPI service. No endpoints are implemented
-in M01. Use JSON under `/api/v1` and disable caching of content-bearing responses.
+through M05. Use JSON under `/api/v1` and disable caching of content-bearing responses.
 
 | Method and path | Request | Successful response |
 | --- | --- | --- |
@@ -17,9 +17,20 @@ in M01. Use JSON under `/api/v1` and disable caching of content-bearing response
 | `request_id` | Opaque server-generated correlation ID. |
 | `direction` | Stage evaluated, either `input` or `output`. |
 | `action` | `allow`, `review` or `block`. Only `allow` permits passage. |
-| `reason_codes` | Array of stable, safe identifiers such as `POLICY_BLOCK` or `REVIEW_REQUIRED`. No excerpts. |
+| `reason_codes` | Array of stable, safe identifiers such as `POLICY_RESTRICTION` or `REVIEW_REQUIRED`. No excerpts. |
 | `policy_version` | Active server policy revision. |
-| `model_version`, `score` | Model identifier and numeric classifier score, both nullable when no classifier ran. |
+| `model_version`, `score` | Nullable model identifier and uncalibrated score. Omit both from output diagnostics or return null. |
+| `risk`, `summary`, `latency_ms` | Ordinal risk, static display message and local processing time. |
+| `detector_status`, `nonzero_features` | ML status and nullable count on input. Guard status and null count on output. |
+| `signal_categories`, `heuristic_status` | Safe input categories and lexical status. Empty and null on output. |
+
+Use the [M05 library](FIREWALL_ENGINE.md) once per worker. Project
+`decision.value.lower()` to `action`. Return the integer policy version.
+Generate the request ID on the server. Restrict detailed diagnostics to
+authorized consumers. Accept only the listed request fields. Derive source,
+operation, resource and exact grants separately from server state. A plain
+inspection has no operation rights. Never use an earlier inspection to
+authorize another action. Check actual permissions again before execution.
 
 An inspection request can use this synthetic body.
 
@@ -46,5 +57,9 @@ Never accept a client-supplied verdict, threshold override or bypass flag.
   and 504 for provider timeouts. Withhold unchecked content on every failure.
 - Use an error envelope with `request_id` and `error.code`. Never echo submitted
   values, upstream payloads, stack traces or keys, including in validation errors.
-- Before implementation, finalize limits, access controls and pagination. Test the
+- Enforce 4,096 input and 16,384 output Unicode code points. Add a separate
+  transport byte limit before parsing. Map invalid inspections to 422 or 413
+  and internal detector failures to 503 without forwarding. Ordinary policy
+  reviews remain completed decisions. Validate server guard configuration at startup.
+- Before implementation, finalize transport limits, access controls and pagination. Test the
   schema, policy branches, provider call counts and metadata allowlist with Pytest.

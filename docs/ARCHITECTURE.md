@@ -1,6 +1,8 @@
 # Architecture
 
-M01 design for a local-first hybrid LLM firewall. The modules and flows below are planned.
+The [M05 library and component diagram](FIREWALL_ENGINE.md) cover local input
+inspection, server-authoritative operation policy, output inspection and
+event projection. All transport, storage, provider and UI work remains planned.
 
 ## Protected request path
 
@@ -9,10 +11,11 @@ M01 design for a local-first hybrid LLM firewall. The modules and flows below ar
 2. The engine keeps the input in memory. It derives a normalized view for rule checks
    and applies the frozen ML pipeline using the same preprocessing as training.
    Word and character TF-IDF features feed Logistic Regression.
-3. The policy combines rule signals and model score. A hard block takes precedence.
-   Otherwise the policy applies validation-selected thresholds for `allow`, `review`
-   or `block`. Only `allow` can advance. Return stable reason codes and version
-   identifiers without reproducing input. A review holds the request without saving its text.
+3. Evaluate trusted restrictions and exact grants independently. Preserve
+   denials and required reviews. Combine rules, context, nonzero coverage and
+   advisory LR evidence under explicit decision precedence. Only `allow` can
+   advance within existing permissions. Return safe reasons and version IDs.
+   A review holds the request without saving its text.
 4. Inspection alone ends here. For generation, a provider adapter uses a local fixture
    by default. Gemini requires explicit opt-in and server configuration. The provider
    receives only the approved text needed for the request.
@@ -42,8 +45,9 @@ uses the normal inspection path. The unprotected run uses only a local simulator
 an isolated context with no provider credentials, network, tools, shared history or
 production records. The production interface exposes no switch to disable inspection.
 
-Limit event fields to generated ID, timestamp, direction, decision,
-reason codes, policy and model versions, optional score and elapsed time. Exclude
+The current event includes generated ID, timestamp, direction, decision, risk,
+reasons, detector statuses, categories, input length, elapsed time and policy
+and engine versions. Exclude
 content and user identifiers. Define retention, deletion and local access controls
 before enabling persistent logging. Verify that exception paths follow the same rules.
 

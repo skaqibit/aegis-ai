@@ -4,17 +4,24 @@
 
 Real-Time Prompt Injection and Jailbreak Firewall
 
-AEGIS AI is a planned local-first firewall for LLM applications. It will inspect
-input before a model call and screen the response before releasing it. A configurable
-policy will combine rules and a text classifier, then explain each decision with
-reason codes. Some attacks may pass inspection and some legitimate requests may be blocked.
+**Protect the Prompt. Secure the Intelligence.**
+
+AEGIS AI provides a [local inspection library](docs/FIREWALL_ENGINE.md).
+M05 combines a frozen text classifier, feature coverage, lexical signals
+and independent trusted authorization. A separate guard checks buffered
+responses for configured literals. No API, provider, storage or UI is active.
+
+**M05 blocked 8/8 denied operations** on fresh developer-written cases.
+It allowed 12/24 legitimate and 4/24 suspicious inputs. Half of all inputs
+needed review. See the [M05 report](docs/FIREWALL_EVALUATION_REPORT.md)
+for failure modes, measurements and limitations.
 
 **M04 evaluated both frozen classifiers.** Balanced Logistic Regression flagged
 45 of 45 positives and 1 of 12 negatives on the publisher holdout. On 144
 developer-written fixtures it missed 15 of 72 positives and flagged 50 of 72
 legitimate requests. Both models flagged every Hindi fixture. See the
 [evaluation report](docs/EVALUATION_REPORT.md) for uncertainty, limitations
-and results by language. The firewall and service remain planned.
+and results by language.
 See [progress](docs/PROGRESS.md) for verification and [the roadmap](docs/ROADMAP.md)
 for mission boundaries.
 
@@ -35,6 +42,19 @@ The last two commands should identify the private paths as ignored and list
 `.env.example` as visible to Git. M01 needs no API key or dependency installation.
 [The template](.env.example) contains empty fields reserved for the optional Gemini
 integration. Leave them empty for local use. Use `npm.cmd` on Windows for future frontend work.
+
+## Reproduce M05 offline
+
+Use the existing trusted private M02 cache and M03 artifacts with their
+original reports, metadata and [dependency pins](requirements-m03.txt).
+Do not regenerate missing inputs. The runner replaces only the
+[M05 JSON](benchmarks/firewall_evaluation_report.json). Timings vary.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m scripts.evaluate_firewall
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
 ## Reproduce M04 offline
 
