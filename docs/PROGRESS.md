@@ -168,3 +168,46 @@ Selecting LR then raising its cutoff to 0.6 gave 18 TN, 3 FP, 0 FN and 31 TP.
 M03 ends with frozen model candidates for M04. No M02 regeneration, holdout
 evaluation, provider calls, gateway, commits or pushes. Playwright skipped
 because M03 has no browser workflow. No outstanding implementation blocker.
+
+## M04 — Independent evaluation and benchmarking (2026-12-15 IST)
+
+### Intake and pre-scoring checks
+
+Reviewed AGENTS.md, README, security and license guidance, architecture, threat
+model, roadmap, ML strategy, reports, decisions, progress, ML code, tests, pins,
+manifest and both bundles' metadata. `git status --short --branch`, `git log -3 --oneline`
+and `git status --porcelain` confirmed clean main at 30e409f. `Get-FileHash -Algorithm SHA256`
+matched the documented source, split and artifact hashes. Python commands below
+use `.\.venv\Scripts\python.exe` from the repository root.
+
+- Baseline `-m pytest -q` passed 86 tests in 13.35 s. `-m pip check` found no
+  broken requirements. No installations or external requests.
+- Wrote the label and measurement protocol before scoring. Python stdin (`-`)
+  invoked the read-only dataset replay. The first overlap check halted on
+  four-token openings shared by s08-en with validation and s24-en with test.
+  Reworded only those openings before prediction, then froze the LF-normalized
+  fixture SHA-256. The replay matched both source blobs, all 449 exclusions and
+  all 629/52/57 rows. No overlapping phrase, compact, near, group or ID keys
+  remained across partitions. No independent human review of the diagnostics.
+
+### Evaluation and exit verification
+
+| Command | Observed result |
+| --- | --- |
+| `-m scripts.evaluate_models` | Verified selected LR at 0.60 and SVM at 0.00, including M03 validation replays. Wrote [JSON](../benchmarks/evaluation_report.json) with separate publisher test, synthetic, robustness and timing results. |
+| `-m pytest -q tests/test_evaluation.py tests/test_robustness.py` | All 36 new tests passed in 3.52 s. |
+| `-` (Python stdin) | Independently checked 13 metrics per model and evaluation partition against scikit-learn, ordered error IDs, matrices, group totals, LR Predictor parity, all-zero Hindi vectors, flip counts and mean absolute changes. Strict JSON parsed. No complete source or fixture texts in JSON. |
+| `-` (Python stdin) | Repeated the full evaluation with fitting methods disabled on pipelines, feature unions, vectorizers and both classifiers. Temporary JSON round trip and all non-timing fields matched the first run. |
+| `-m pytest -q` | 122 passed in 5.91 s, zero failures or skips. Existing M03 tests fit temporary toy models only. No frozen model retraining. |
+| `-` (Python stdin) | Verified 14 before/after SHA-256 values against disk, local links, new-file whitespace and Markdown tables against JSON. Initial ad hoc table check included a header as data. Corrected the checker and reran successfully. |
+| `git check-ignore --` on six private JSONL files, both joblib files and .venv/ | All nine paths ignored. |
+| `git diff --check` and `git status --short --branch --untracked-files=all` | No whitespace errors. Git warned about future CRLF conversion. M04 files only. |
+
+**M04 passed.** See the [evaluation report](EVALUATION_REPORT.md) for caveats
+and M05 priorities. LR correctly classified 56/57 publisher test rows and
+79/144 synthetic rows. SVM classified 54/57 and 76/144 correctly. Both flagged
+all Hindi examples. Each model had 384 separate robustness pairs. Acceptance
+covers evaluation quality, with no claim of deployment readiness. No blockers.
+Playwright was outside scope because no browser workflow exists. No changes to
+frozen data, model bytes, metadata or cutoffs. No M05 implementation, Git commit
+or push.

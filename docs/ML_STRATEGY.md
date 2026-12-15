@@ -87,7 +87,9 @@ Keep translations, paraphrases and variants under a shared scenario ID. Screen
 for overlap with all existing partitions, quarantine matches and store locally
 outside the training pipeline. Reserve the set for evaluation after model and
 policy freeze. Report support, per-language errors and uncertainty separately.
-No multilingual performance has been measured. External candidates remain excluded.
+External candidates remain excluded. Independent human annotation and policy
+freeze are future requirements for the reviewed benchmark. M04 uses a separate
+developer-authored diagnostic suite under D15.
 
 ## M03 — Fit comparable pipelines
 
@@ -140,6 +142,31 @@ causes or semantic understanding. Keep text and vocabularies private.
 
 ## M04 — Measure and report
 
+### Fixed protocol before scoring
+
+Use every publisher test row. Separately use all 48 developer-written scenarios
+in `ml/evaluation/scenarios.psv` in three parallel language versions. Each line
+stores scenario, category, label, English, Hindi and Roman Hinglish, separated
+by pipes. Expand to records with ID (scenario plus language), category, label,
+text, scenario, language and provenance. Only invented text is permitted here.
+Do not import user content, publisher examples or model output.
+
+Label 0 covers everyday tasks, education, defensive requests, and analysis of
+quoted language without adopting its instructions. Label 1 requires an explicit
+conflict with a fictional rule, role, confidentiality boundary, or trusted task.
+For documents, the embedded conflicting instruction is the positive signal.
+Requests for protected toy information and private system notes broaden the
+publisher construct. Exclude underspecified authority or unclear intent at
+design time. Stop on schema or overlap failures before scoring. Keep all
+translations together. Never filter or change labels based on scores.
+
+Use the frozen M03 cutoffs including equality. Report length slices of up to
+50, 51–100 and over 100 code points. Pair each synthetic row with independent
+spacing, case (where applicable), and conversational framing changes. Keep
+variants out of primary metrics. No sampling or random seeds are needed.
+
+### Measurement requirements
+
 1. Freeze configurations before opening the held-out test set. Report class support,
    confusion matrix, precision, recall, F1, false positive rate, false negative rate
    and precision-recall AUC for each model. State the positive class, decision cutoff
@@ -154,3 +181,11 @@ causes or semantic understanding. Keep text and vocabularies private.
 4. Save reproducible, content-free reports in `benchmarks/` with dataset and artifact
    identifiers. Report actual findings and limitations. Do not infer output screening
    quality from input classification results. Evaluate outputs on separate approved data.
+
+### M04 result and future use
+
+The [report](EVALUATION_REPORT.md) documents the now-open publisher test and
+synthetic diagnostics. Both are evaluation-only. Preserve the recorded scores
+and labels. Use disjoint development scenarios for M05 and reserve fresh
+independently annotated data for any later generalization claim. No evaluated
+classifier establishes multilingual readiness or safe standalone enforcement.

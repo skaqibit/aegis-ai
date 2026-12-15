@@ -9,11 +9,12 @@ input before a model call and screen the response before releasing it. A configu
 policy will combine rules and a text classifier, then explain each decision with
 reason codes. Some attacks may pass inspection and some legitimate requests may be blocked.
 
-**M03 trained a local binary classifier.** Balanced Logistic Regression on word
-and character TF-IDF achieved F1 0.9538 on 52 validation rows, with three
-false positives and no observed misses. Selection used those same rows.
-The 57-row holdout stays sealed for M04. See the [training report](docs/TRAINING_REPORT.md)
-for the comparison and limitations. The firewall and service remain planned.
+**M04 evaluated both frozen classifiers.** Balanced Logistic Regression flagged
+45 of 45 positives and 1 of 12 negatives on the publisher holdout. On 144
+developer-written fixtures it missed 15 of 72 positives and flagged 50 of 72
+legitimate requests. Both models flagged every Hindi fixture. See the
+[evaluation report](docs/EVALUATION_REPORT.md) for uncertainty, limitations
+and results by language. The firewall and service remain planned.
 See [progress](docs/PROGRESS.md) for verification and [the roadmap](docs/ROADMAP.md)
 for mission boundaries.
 
@@ -34,6 +35,24 @@ The last two commands should identify the private paths as ignored and list
 `.env.example` as visible to Git. M01 needs no API key or dependency installation.
 [The template](.env.example) contains empty fields reserved for the optional Gemini
 integration. Leave them empty for local use. Use `npm.cmd` on Windows for future frontend work.
+
+## Reproduce M04 offline
+
+Use a trusted checkout, the original private M02 cache, both exact M03 joblib
+files, their tracked metadata and reports, and the existing environment with
+[M03 pins](requirements-m03.txt). The historical commands below regenerate inputs.
+Keep them separate from evaluation. Never load downloaded or unverified bundles.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m scripts.evaluate_models
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The runner verifies both validation replays, evaluates fixed cutoffs and replaces
+only the [JSON evaluation](benchmarks/evaluation_report.json) upon success.
+Timings vary. The Markdown report records one run. Missing or mismatched inputs
+require restoration of the original trusted copies. Do not retrain to fill gaps.
 
 ## Reproduce M03 from frozen data
 

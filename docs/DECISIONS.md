@@ -31,8 +31,14 @@ and reference any entry it supersedes.
 | D13 | Keep both pipelines private. Version metadata and the local training record separately from the binaries. | Joblib requires trusted bytes. Verify the selected bundle against the trusted repository record before loading the same bytes. If that trust is uncertain, rebuild locally from reviewed inputs. |
 | D14 | Return only a binary label, score, version and duration. Reject blank or oversized input above 4,096 code points. Report influential columns by index. | The local bound limits processing cost, with no claim of quality at that length. Column indices keep vocabulary fragments private. Policy and service limits remain separate. |
 
+## M04 decisions — 2026-12-15
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D15 | Use a developer-authored parallel-language diagnostic set under the [fixed protocol](ML_STRATEGY.md). | The M04 assignment permits synthetic labels. Matched scenes control topic mix but share intent. Reserve a separately collected and independently reviewed set for future policy evaluation. |
+| D16 | Replay M02 partition logic in memory, verify D12 against the trusted M03 record and replay validation before independent scoring. | No writes to private inputs. Abort on drift. Once inspected, these results cannot support fresh claims for a policy informed by them. |
+
 ## Open implementation choices
 
-- M04 measures both frozen configurations on the reserved holdout.
 - M05–M06 finalize policy configuration, resource limits, local access controls and event retention.
 - M08 defines provider configuration and consent behavior. An empty template keeps remote use disabled.
