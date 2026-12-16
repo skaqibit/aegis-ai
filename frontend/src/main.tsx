@@ -1,0 +1,215 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { createRoot } from 'react-dom/client'
+import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
+import { LazyMotion, domAnimation, MotionConfig } from 'motion/react'
+import * as motion from 'motion/react-m'
+import {
+  Activity, ArrowRight, BookOpen, ChevronRight, Cpu, KeyRound, LayoutDashboard, LockKeyhole,
+  LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, ShieldCheck,
+  Sun, X, RefreshCw, LoaderCircle, SlidersHorizontal,
+} from 'lucide-react'
+import { ApiError, client, validPort, type Api } from './api'
+import { Session, useRead, useSession } from './data'
+import { Brand, GlassLayers } from './ui'
+import { Dashboard, Monitor } from './pages/Operations'
+import { Scanner } from './pages/Scanner'
+import { Laboratory } from './pages/Laboratory'
+import { Policy, Developer, Settings } from './pages/System'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/jetbrains-mono'
+import './style.css'
+
+const pages = [
+  { path: '/', title: 'Command Center', icon: LayoutDashboard, page: Dashboard },
+  { path: '/scanner', title: 'Threat Scanner', icon: ScanLine, page: Scanner, shared: true },
+  { path: '/monitor', title: 'Threat Monitor', icon: Activity, page: Monitor },
+  { path: '/laboratory', title: 'ML Laboratory', icon: Cpu, page: Laboratory },
+  { path: '/policy', title: 'Policy Center', icon: ShieldCheck, page: Policy },
+  { path: '/developer', title: 'Developer Hub', icon: BookOpen, page: Developer, shared: true },
+  { path: '/settings', title: 'Settings', icon: Settings2, page: Settings, shared: true },
+]
+
+function ThemeButton({ theme, toggle }: { theme: string, toggle: () => void }) {
+  const label = 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme'
+  return <button className="icon" aria-label={label} title={label} onClick={toggle}>{theme === 'dark' ? <Sun /> : <Moon />}</button>
+}
+
+function Login({ connect, initialPort, expired }: {
+  connect: (key: string, port: number) => Promise<void>, initialPort: number, expired: boolean
+}) {
+  const [port, setPort] = useState(String(initialPort))
+  const [checkedPort, setCheckedPort] = useState(port)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCheckedPort(port), 450)
+    return () => window.clearTimeout(timer)
+  }, [port])
+  const [message, setMessage] = useState(expired ? new ApiError(401).message : '')
+  const [busy, setBusy] = useState(false)
+  const valid = validPort(port)
+  const api = useMemo(() => client(valid ? Number(port) : initialPort), [valid, port, initialPort])
+  const health = useRead(api, 'health', 0, undefined, valid && checkedPort === port)
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const field = e.currentTarget.querySelector('input[type=password]') as HTMLInputElement
+    const key = field.value
+    field.value = ''
+    if (!valid || busy) return
+    if (!/^[A-Za-z0-9_-]{32,128}$/.test(key)) {
+      setMessage('Enter 32–128 letters, digits, underscores or hyphens.')
+      return
+    }
+    setBusy(true)
+    setMessage('')
+    try { await connect(key, Number(port)) }
+    catch (error) {
+      setMessage((error as ApiError).message)
+      setBusy(false)
+      health.retry()
+    }
+  }
+  return <main className="login">
+    <section className="welcome">
+      <div className="art"><Brand /><GlassLayers />
+        <div><h1>Protect the Prompt.<br/><span>Secure the Intelligence.</span></h1></div>
+      </div>
+      <form onSubmit={submit} autoComplete="off">
+        <span className="key"><KeyRound /></span>
+        <h2>Connect to AEGIS</h2>
+        <p>Enter your local API token to open the security console.</p>
+        <label>Bearer token<input type="password" required autoComplete="off" spellCheck={false}
+          disabled={busy} placeholder="Paste your token" /></label>
+        <div className="hint"><LockKeyhole />Held in memory until you disconnect or reload.</div>
+        <details open={initialPort !== 8000}>
+          <summary><SlidersHorizontal />Local connection</summary>
+          <label>API port on 127.0.0.1<input inputMode="numeric" disabled={busy} value={port}
+            onChange={e => setPort(e.target.value)} /></label>
+          {!valid && <p role="alert">Use a port from 1 to 65535.</p>}
+        </details>
+        {message && <p role="alert">{message}</p>}
+        <button className="primary" disabled={!valid || busy}>{busy ? <><LoaderCircle className="spin"/>Connecting…</> : <>Connect to console <ArrowRight /></>}</button>
+        <div className="line"><span className={'status ' + (valid && health.data ? 'up' : '')}>
+          {!valid ? 'Invalid port' : health.data ? 'Local API online' : health.error ? 'Local API unavailable' : 'Checking API…'}</span>
+          <button className="icon" type="button" onClick={health.retry} aria-label="Check API"><RefreshCw /></button></div>
+      </form>
+    </section>
+  </main>
+}
+
+function Navigation({ close }: { close?: () => void }) {
+  const { dashboard, disconnect, api, model } = useSession()
+  return <>
+    <div className="line"><Brand />{close && <button className="icon" aria-label="Close navigation" onClick={close}><X/></button>}</div>
+    <nav aria-label="Main">
+      {['Workspace', 'System'].map((group,i) => <div key={group}>
+        <h3>{group}</h3>
+        {pages.slice(i ? 5 : 0, i ? undefined : 5).filter(p => dashboard || p.shared).map(({path,title,icon: Icon}) =>
+          <NavLink key={path} to={path} end aria-label={title} title={title} onClick={close}><Icon/><span>{title}</span></NavLink>)}
+      </div>)}
+    </nav>
+    <div className="side-foot">
+      <div className="node"><Cpu/><div><strong>{model.data?.ready ? 'Model ready' : model.error ? 'Status unavailable' : model.data ? 'Model degraded' : 'Checking…'}</strong>
+        <small>{model.data?.model_version ?? '—'}</small></div></div>
+      <div className="line"><div><strong>{dashboard ? 'Dashboard' : 'Scan only'}</strong><small>127.0.0.1:{api.port}</small></div>
+        <button className="icon" aria-label="Disconnect" title="Disconnect" onClick={disconnect}><LogOut /></button></div>
+    </div>
+  </>
+}
+
+function Console() {
+  const { dashboard, theme, toggleTheme, health, model } = useSession()
+  const [compact, setCompact] = useState(false)
+  const menu = useRef<HTMLDialogElement>(null)
+  const { pathname } = useLocation()
+  const current = pages.find(p => p.path === pathname)
+  useEffect(() => {
+    document.title = (current?.title ?? 'Console') + ' · AEGIS AI'
+    window.scrollTo(0,0)
+    menu.current?.close()
+  }, [current])
+  return <div className={'shell' + (compact ? ' compact' : '')}>
+    <a href="#content" className="skip" onClick={e => { e.preventDefault(); document.getElementById('content')?.focus() }}>Skip to content</a>
+    <aside><Navigation /></aside>
+    <dialog ref={menu} className="drawer" aria-label="Navigation"><Navigation close={() => menu.current?.close()} /></dialog>
+    <div className="workspace">
+      <header>
+        <button className="icon desktop" aria-label="Toggle sidebar" aria-expanded={!compact} title="Toggle sidebar" onClick={() => setCompact(!compact)}>{compact ? <PanelLeftOpen/> : <PanelLeftClose/>}</button>
+        <button className="icon mobile" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu/></button>
+        <div className="crumb"><span>Console</span><ChevronRight/>{current?.title}</div>
+        <span className={'status ml-auto ' + (health.data ? 'up' : '')}>{health.data ? 'API online' : health.error ? 'API offline' : 'Checking'}</span>
+        <ThemeButton theme={theme} toggle={toggleTheme}/>
+      </header>
+      <main id="content" tabIndex={-1}>
+        {!dashboard && <div className="notice">Scan-only access. Dashboard data requires a dashboard token.</div>}
+        {(model.error || model.data?.ready === false) && <div className="notice" role="alert">
+          {model.error?.message ?? 'Model degraded · ' + model.data?.detector_status}
+          <button onClick={model.retry}>Check readiness</button></div>}
+        <motion.div key={pathname} initial={{ y: 4 }} animate={{ y: 0 }} transition={{duration: .16}}>
+          <Routes>
+            {pages.filter(p => dashboard || p.shared).map(({path, page: Page}) => <Route key={path} path={path} element={<Page/>}/>)}
+            <Route path="*" element={<Navigate replace to={dashboard ? '/' : '/scanner'}/>} />
+          </Routes>
+        </motion.div>
+      </main>
+    </div>
+  </div>
+}
+
+function App() {
+  const [theme, setTheme] = useState('dark')
+  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
+  const [api, setApi] = useState(() => client(8000))
+  const [access, setAccess] = useState<'login' | 'checking' | 'dashboard' | 'scan'>('login')
+  const [expired, setExpired] = useState(false)
+  const [revision, update] = useState(0)
+  const connected = access !== 'login'
+  const dashboard = access === 'dashboard'
+  const health = useRead(api, 'health', revision, undefined, connected)
+  const model = useRead(api, 'models/status', revision, undefined, connected)
+  const analytics = useRead(api, 'analytics', revision, undefined, dashboard || access === 'checking')
+  useEffect(() => {
+    if (access === 'checking' && (analytics.data || analytics.error)) {
+      setAccess(analytics.error?.status === 403 ? 'scan' : 'dashboard')
+    }
+  }, [access, analytics.data, analytics.error])
+  useEffect(() => {
+    const clear = () => { if (connected) logout(api) }
+    window.addEventListener('pagehide', clear)
+    return () => window.removeEventListener('pagehide', clear)
+  }, [api, connected])
+  function logout(session: Api, invalid = false) {
+    session.close()
+    setAccess('login')
+    setExpired(invalid)
+    setApi(client(session.port))
+    update(n => n + 1)
+    document.title = 'AEGIS AI · Security console'
+    window.location.hash = '/'
+  }
+  async function connect(key: string, port: number) {
+    let authenticated = false
+    const next = client(port, key, status => {
+      if (!authenticated) return
+      if (status === 401) logout(next, true)
+      else setAccess('scan')
+    })
+    try { await next.read('models/status') }
+    catch (e) { next.close(); throw e }
+    authenticated = true
+    setApi(next)
+    setAccess('checking')
+    update(n => n + 1)
+  }
+  const refresh = () => update(n => n + 1)
+  return <div data-theme={theme}>
+    {!connected ? <><div className="corner"><ThemeButton theme={theme} toggle={toggleTheme}/></div>
+      <Login connect={connect} initialPort={api.port} expired={expired}/></> :
+      <Session.Provider value={{ api, health, model, analytics, dashboard, theme, toggleTheme,
+        disconnect: () => logout(api), refresh, scanned: refresh }}>
+        {access === 'checking' ? <div className="skeleton" role="status" aria-label="Checking access"/> : <Console />}
+      </Session.Provider>}
+  </div>
+}
+
+createRoot(document.getElementById('root')!).render(
+  <MotionConfig reducedMotion="user"><LazyMotion features={domAnimation}><HashRouter><App/></HashRouter></LazyMotion></MotionConfig>,
+)

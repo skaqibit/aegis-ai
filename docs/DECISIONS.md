@@ -56,6 +56,14 @@ and reference any entry it supersedes.
 | D23 | Commit D19 metadata plus model version before success. Use UTC retention on startup and storage operations. | Retained dashboard totals correspond to committed scans. SQLite serializes writes and cleanup waits during idle periods. |
 | D24 | Pin LF-normalized training and evaluation snapshots for aggregate reads. Serve Swagger assets locally in development. | Drift disables metrics until review. Local documentation avoids third-party script requests during authentication. |
 
+## M07 decisions — 2026-12-16
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D25 | Use D05 with a loopback-only client, runtime Zod checks and a memory-only bearer. Check scope with analytics after model status. | No client secret configuration. Reload requires reconnecting. Scan-only credentials receive 403 on the scope check and see no dashboard data. |
+| D26 | Keep the seven M06 routes unchanged. Filter only the loaded event page. Never replay a scan automatically. | The server supplies an opaque cursor and no filter or idempotency parameter. Refresh restarts pagination. A lost response can still leave a committed event. |
+| D27 | Present M06 metrics separately by population. Extract only single-input median and P95 timings from the M04 evaluation snapshot at build time after matching D24's digest. | Timings are absent from the v1 API. Missing or changed snapshots omit the timing display. Updating the historical numbers requires a reviewed pin and rebuild. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

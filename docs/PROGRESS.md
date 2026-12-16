@@ -377,3 +377,43 @@ matched all four, so existing ignore rules suffice.
 - The server is local and input-only. No operation grants, provider, UI,
   public deployment, commit or push. No M06 blocker. See the
   [backend guide](BACKEND.md) and [M07 integration contract](API_SPECIFICATION.md).
+
+## M07 — React security console (2026-12-16 IST)
+
+### Recovery and implementation
+
+- `git status --short` was clean. `Get-ChildItem -Force` found only the
+  frontend placeholder here and an interrupted project under Documents.
+  A temporary frontend write, read and removal succeeded in the normal
+  sandbox. Reused its package manifest and lockfile with `Copy-Item`.
+  The previous source and browser test directories contained no implementation.
+- `npm.cmd --prefix frontend ci --offline --no-fund --no-audit` installed
+  188 packages. The sandbox denied the registry request for
+  `@fontsource-variable/geist` with EACCES. The approved retry of
+  `npm.cmd --prefix frontend install --save-exact --no-audit --no-fund --fetch-retries=0 react-router motion recharts @fontsource-variable/geist @fontsource-variable/jetbrains-mono`
+  added 47 packages. Approved
+  `npm.cmd --prefix frontend install -D --save-exact --no-fund --no-audit playwright@1.62.1`
+  added two. `npm.cmd --prefix frontend ls --depth=0` succeeded.
+- Implemented all seven [console pages](FRONTEND.md), runtime authentication,
+  two themes, responsive navigation and typed consumers of the unchanged
+  seven-route contract. Read-only historical timings follow D27.
+
+### Verification
+
+| Command | Observed result |
+| --- | --- |
+| `.\.venv\Scripts\python.exe -m pytest -q` | 252 passed in 19.54 s with the existing Starlette HTTPX deprecation warning. |
+| `npm.cmd --prefix frontend run typecheck` and `npm.cmd --prefix frontend run lint` | Strict TypeScript passed. Lint initially flagged browser globals added in the test. Scoped the configuration and reran successfully. |
+| `npm.cmd --prefix frontend test` | 21 Vitest checks passed, including Unicode limits, privacy, malformed data and failed requests without retries. |
+| `npm.cmd --prefix frontend run build` | Production build and type check passed. Lazy loading the chart resolved the initial chunk-size warning. |
+| `$env:CHECK_LAYOUT=1; npm.cmd --prefix frontend run e2e` | Chrome on production preview with real local M06, random keys and a disposable database. Initial network assertion caught two default loopback health probes before custom port selection. Isolated that exact unauthenticated GET and reran. Final expanded workflow passed in 9.61 s. |
+| `git diff --check`, `git status --short --untracked-files=all`, `git check-ignore` | No whitespace errors. LF conversion notices. Changes limited to frontend and documentation. Dependencies, build and layout captures ignored. |
+
+Browser checks covered invalid, dashboard and scan-only access, reload,
+disconnect, empty history, real ALLOW and REVIEW, zero coverage, 11 retained
+events over two pages, filters, details, metrics, policies, both themes and
+widths from 320 to 1440 px. Simulated network loss and HTTP 429, 503 and
+session expiry were isolated to tests. Inspected login, dashboard, mobile
+and laboratory screenshots. No real BLOCK was induced because default valid
+content uses ALLOW or REVIEW. No policy changes, provider, model changes,
+benchmark regeneration, commit or push. **M07 passed.** Stop before M08.

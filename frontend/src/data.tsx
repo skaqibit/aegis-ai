@@ -1,0 +1,40 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { RefreshCw, TriangleAlert } from 'lucide-react'
+import { type Api, ApiError } from './api'
+import type { Result, Route } from './contracts'
+
+export type Query<T> = { data?: T, error?: ApiError, retry: () => void }
+
+export function useRead<K extends Exclude<Route, 'scan'>>(api: Api, path: K, revision = 0, cursor?: string, enabled = true): Query<Result<K>> {
+  const [attempt, setAttempt] = useState(0)
+  const [result, setResult] = useState<{ key: string, data?: Result<K>, error?: ApiError }>()
+  const key = JSON.stringify([api.port, path, revision, cursor, attempt])
+  useEffect(() => {
+    if (!enabled) return
+    let current = true
+    api.read(path, cursor).then(
+      data => { if (current) setResult({ key, data }) },
+      error => { if (current) setResult({ key, error }) },
+    )
+    return () => { current = false }
+  }, [api, path, cursor, key, enabled])
+  return { ...(enabled && result?.key === key ? result : {}), retry: () => setAttempt(n => n + 1) }
+}
+
+export const Session = createContext<{
+  api: Api, dashboard: boolean, health: Query<Result<'health'>>, model: Query<Result<'models/status'>>,
+  analytics: Query<Result<'analytics'>>, refresh: () => void, scanned: () => void,
+  disconnect: () => void, theme: string, toggleTheme: () => void
+} | null>(null)
+export function useSession() {
+  const session = useContext(Session)
+  if (!session) throw Error('Missing session')
+  return session
+}
+
+export function Load<T>({ query, children }: { query: Query<T>, children: (data: T) => ReactNode }) {
+  if (query.error) return <div className="notice" role="alert"><TriangleAlert />{query.error.message}
+    <button onClick={query.retry}><RefreshCw />Retry</button></div>
+  if (!query.data) return <div className="skeleton" role="status" aria-label="Loading data"><span>Loading data…</span></div>
+  return children(query.data)
+}

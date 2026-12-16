@@ -10,8 +10,9 @@ AEGIS AI provides a [local inspection library](docs/FIREWALL_ENGINE.md).
 M05 combines a frozen text classifier, feature coverage, lexical signals
 and independent trusted authorization. A separate guard checks buffered
 responses for configured literals. The [M06 backend](docs/BACKEND.md) serves
-authenticated input scans, local SQLite events and dashboard data. There
-is no provider, operation execution or React client.
+authenticated input scans, local SQLite events and dashboard data. The
+[M07 console](docs/FRONTEND.md) presents decisions and offline evidence.
+No provider or operation execution is enabled.
 
 **M05 blocked 8/8 denied operations** on fresh developer-written cases.
 It allowed 12/24 legitimate and 4/24 suspicious inputs. Half of all inputs
@@ -42,7 +43,7 @@ git ls-files --others --cached --exclude-standard -- .env.example
 
 The last two commands should identify the private paths as ignored and list
 `.env.example` as visible to Git. [The template](.env.example) lists the
-server variables. Leave Gemini fields empty. Use `npm.cmd` for future frontend work.
+server variables. Leave Gemini fields empty.
 
 ## Run M06 on loopback
 
@@ -61,6 +62,20 @@ Check [liveness](http://127.0.0.1:8000/api/v1/health) and use the local
 [interactive docs](http://127.0.0.1:8000/docs) to check authenticated
 model status. Stop with Ctrl+C. Offline replay commands below can replace
 frozen reports, invalidating the API metrics pins. Keep those runs separate.
+
+## Open the M07 console
+
+With M06 running, open a second PowerShell at the repository root.
+Use Node 24 and install dependencies on first use.
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev
+```
+
+Open [the console](http://127.0.0.1:5173) and enter the same dashboard token
+without the Bearer prefix. Reloading clears the session. See the
+[frontend guide](docs/FRONTEND.md) for scope, limitations and tests.
 
 ## Reproduce M05 offline
 
@@ -163,7 +178,7 @@ See [ML strategy](docs/ML_STRATEGY.md) for the schema, exclusions and evaluation
 | --- | --- |
 | Inspection | Rules plus Logistic Regression with word and character TF-IDF features. Compare a Linear SVM on the same splits. |
 | Service | Python 3.12, FastAPI, SQLAlchemy and local SQLite for minimal event metadata. |
-| Interface | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Motion, Lucide and Recharts. |
+| Interface | React, TypeScript, Vite, React Router, Tailwind CSS, Motion, Lucide, Zod and Recharts. |
 | Playground | Isolated protected and unprotected runs with synthetic examples. Gemini is optional and server-side. |
 | Verification | Pytest, Playwright, held-out evaluation and measured latency. |
 

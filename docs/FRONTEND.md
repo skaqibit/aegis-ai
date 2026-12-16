@@ -1,0 +1,82 @@
+# M07 · Local security console
+
+The React console uses the [M06 API](API_SPECIFICATION.md) on IPv4 loopback.
+Use a trusted checkout and browser on a private machine. The API uses HTTP
+and is intended for a single local operator. Never put a credential into
+Vite configuration, a URL, a screenshot or a saved command.
+
+## Start
+
+Run from the repository root with Node 24, npm and the existing Python 3.12
+environment. Follow [backend setup](BACKEND.md) if the M06 dependencies or
+trusted private model are missing. In the first PowerShell terminal enter
+a private dashboard token from your secret store when prompted.
+
+```powershell
+$env:AEGIS_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Private dashboard token" -AsSecureString)).Password
+.\.venv\Scripts\python.exe -m backend.app.main
+```
+
+In a second terminal, install the lockfile on first use and launch Vite.
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev
+```
+
+Open [127.0.0.1:5173](http://127.0.0.1:5173) using this exact origin.
+Enter the same token without the Bearer prefix. M06 accepts 32–128 ASCII
+letters, digits, underscores or hyphens. Use **Local connection** only to
+select the port of a trusted local M06 process. The default is 8000.
+Check the allowed origin in the backend settings if the API is unreachable.
+Stop both processes with Ctrl+C. Clear the first terminal's credential
+with `Remove-Item Env:AEGIS_API_KEY`.
+
+## Workflow and access
+
+The [client](../frontend/src/api.ts) sends one authorization header per
+protected request, omits cookies, refuses redirects and checks response
+[schemas](../frontend/src/contracts.ts). Public liveness and authenticated
+model readiness are independent. A 401 clears the session. A scan-only key
+gets 403 on dashboard access and retains Scanner, Developer Hub and Settings.
+Reload or disconnect to clear the in-memory session. Decline browser
+password saving and avoid recording developer tools during a session.
+
+| Page | Data and controls |
+| --- | --- |
+| Command Center | `/analytics`, `/models/status` and `/health`. Retained totals span clients and policies. Latency covers engine work. A dash indicates unavailable data. Refresh for other clients' activity. |
+| Threat Scanner | One deliberate `POST /scan` per submission. The client counts original code points and JSON bytes. Language hints are optional and ignored by M06. The LR score is uncalibrated. Zero coverage invalidates the classifier label. |
+| Threat Monitor | `/events` in pages of ten. Filters apply to the displayed page. Refresh restarts at the newest events when a cursor expires. Times are UTC. The server's default retention is seven days. |
+| ML Laboratory | `/models/metrics` returns four separate offline populations. Single-input timing summaries come from the digest-checked M04 report at build time. They do not measure live scans. |
+| Policy Center | `/policies` describes the active, read-only policy. ALLOW grants no rights. REVIEW holds input. BLOCK stops processing. No execution or approval action exists. |
+| Developer Hub | Endpoint descriptions, synthetic PowerShell requests and a link to development-only Swagger. Running the scan example creates an event. |
+| Settings | Switch theme, check liveness and readiness separately, or reconnect to replace a credential or port. Preferences reset on reload. |
+
+If the scanner is busy or a request fails, check readiness and event history
+before resubmitting. A missing response can follow a successful commit.
+The console does not retry POSTs or save raw input. No sample telemetry is
+used when a route fails. The small evaluation sets and multilingual coverage
+gaps limit generalization. See the [evaluation report](EVALUATION_REPORT.md).
+
+## Verify
+
+```powershell
+npm.cmd --prefix frontend run typecheck
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend run e2e
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Build includes type checking. Playwright uses installed Chrome by default
+and supports `$env:BROWSER_CHANNEL = "msedge"` for installed Edge. It starts
+an isolated loopback Vite preview and M06 instance on temporary ports with
+random test credentials and disposable SQLite storage. The suite uses real
+scans and isolates simulated failures. It does not enable tracing or video.
+Set `$env:CHECK_LAYOUT = "1"` for optional empty-login and metadata-only
+screenshots under the ignored `frontend/.cache/` directory.
+
+M07 ends at input inspection. M08 can add an opt-in server adapter after
+defining its consent and response contracts. No provider key, chat route,
+unprotected comparison or output release path exists in this console.
