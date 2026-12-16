@@ -47,7 +47,16 @@ and reference any entry it supersedes.
 | D19 | Use bounded literal output matching and explicit metadata-only event projection. | No response buffer in the result and no event sink. Semantic leaks remain possible. Future transport must withhold unsafe buffers. |
 | D20 | Freeze source and development cases before a separate developer-written diagnostic. | Measure LR, review burden, authorization and output checks separately. Independent multilingual review remains necessary for generalization claims. |
 
+## M06 decisions — 2026-12-16
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D21 | Replace draft inspection with input-only /scan. Separate dashboard and optional scan-only bearers. | Neither principal gets operation grants. Valid default content can ALLOW or REVIEW. An alternate restrictive server policy tests BLOCK without giving callers control. |
+| D22 | Separate public liveness from protected detector readiness. Bound body bytes and simultaneous worker scans. | Missing models keep diagnostics available. Faults return 503, contention returns 429. Zero coverage remains a completed M05 result. |
+| D23 | Commit D19 metadata plus model version before success. Use UTC retention on startup and storage operations. | Retained dashboard totals correspond to committed scans. SQLite serializes writes and cleanup waits during idle periods. |
+| D24 | Pin LF-normalized training and evaluation snapshots for aggregate reads. Serve Swagger assets locally in development. | Drift disables metrics until review. Local documentation avoids third-party script requests during authentication. |
+
 ## Open implementation choices
 
-- M06 must bind grants to authenticated callers and finalize transport limits, access controls and retention.
+- Any future execution interface needs independent authenticated operation and resource checks.
 - M08 defines provider configuration and consent behavior. An empty template keeps remote use disabled.

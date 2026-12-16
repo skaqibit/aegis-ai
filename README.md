@@ -9,7 +9,9 @@ Real-Time Prompt Injection and Jailbreak Firewall
 AEGIS AI provides a [local inspection library](docs/FIREWALL_ENGINE.md).
 M05 combines a frozen text classifier, feature coverage, lexical signals
 and independent trusted authorization. A separate guard checks buffered
-responses for configured literals. No API, provider, storage or UI is active.
+responses for configured literals. The [M06 backend](docs/BACKEND.md) serves
+authenticated input scans, local SQLite events and dashboard data. There
+is no provider, operation execution or React client.
 
 **M05 blocked 8/8 denied operations** on fresh developer-written cases.
 It allowed 12/24 legitimate and 4/24 suspicious inputs. Half of all inputs
@@ -39,9 +41,26 @@ git ls-files --others --cached --exclude-standard -- .env.example
 ```
 
 The last two commands should identify the private paths as ignored and list
-`.env.example` as visible to Git. M01 needs no API key or dependency installation.
-[The template](.env.example) contains empty fields reserved for the optional Gemini
-integration. Leave them empty for local use. Use `npm.cmd` on Windows for future frontend work.
+`.env.example` as visible to Git. [The template](.env.example) lists the
+server variables. Leave Gemini fields empty. Use `npm.cmd` for future frontend work.
+
+## Run M06 on loopback
+
+Use the trusted original M03 detector. Supply a private dashboard bearer
+from your local secret store when prompted. See [setup and settings](docs/BACKEND.md)
+for token format, scope, retention and testing.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m06.txt
+.\.venv\Scripts\python.exe -m pip check
+$env:AEGIS_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Private dashboard token" -AsSecureString)).Password
+.\.venv\Scripts\python.exe -m backend.app.main
+```
+
+Check [liveness](http://127.0.0.1:8000/api/v1/health) and use the local
+[interactive docs](http://127.0.0.1:8000/docs) to check authenticated
+model status. Stop with Ctrl+C. Offline replay commands below can replace
+frozen reports, invalidating the API metrics pins. Keep those runs separate.
 
 ## Reproduce M05 offline
 
@@ -151,7 +170,7 @@ See [ML strategy](docs/ML_STRATEGY.md) for the schema, exclusions and evaluation
 ## Project guide
 
 - [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md) describe the intended boundaries.
-- [API specification](docs/API_SPECIFICATION.md) defines proposed request and response shapes.
+- [API specification](docs/API_SPECIFICATION.md) defines v1 requests, responses and the M07 contract.
 - [Security guidance](SECURITY.md) and [threat model](docs/THREAT_MODEL.md) cover safe use, testing and reporting.
 - [Dataset licenses](DATASET_LICENSES.md) and [ML strategy](docs/ML_STRATEGY.md) define acquisition and evaluation requirements.
 - [Contributor instructions](AGENTS.md) describe the mission workflow.

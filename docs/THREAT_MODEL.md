@@ -33,8 +33,30 @@ The [fresh diagnostic](FIREWALL_EVALUATION_REPORT.md) found four suspicious
 allows, including two zero-vector cases. No granted catalog lookup proceeded
 automatically. Review capacity, denial of service, correlated event metadata,
 indirect disclosure and cross-turn interactions remain unresolved. Literal
-matches offer no protection against meaning-preserving rewrites. Transport,
-identity, logging middleware and downstream release controls await integration.
+matches offer no protection against meaning-preserving rewrites.
+
+## M06 transport and storage
+
+The local bearer authenticates an access scope. It carries no operation grants
+and identifies no person. Roles, policy fields and resource claims in JSON are
+rejected. Extra headers confer no authority. Only untrusted user input can
+reach inspection. The service has no forwarding or execution path.
+
+[API tests](../tests/test_backend.py) exercise both scopes, CORS, schema
+and streamed byte limits, overload, detector and database faults, sanitized
+errors and metadata-only storage. The launcher disables access logs and
+proxy headers. Static documentation assets stay local. Development docs
+and OpenAPI are public on loopback. Keep credentials out of screenshots,
+example payloads, query strings, browser storage and build artifacts.
+
+Residual risks include bearer theft, shared dashboard history, malicious
+local clients, correlation via timing or lengths, idle retention, filesystem
+access, slow clients, disk exhaustion and SQLite writer contention. CORS
+only controls browser access. Concurrency and body limits do not bound
+connection count or provide per-caller quotas. Keep this demo on a trusted
+host. Shared or remote use needs a separate identity, transport security,
+logging, resource and data isolation review. Downstream release remains
+outside this service.
 
 Novel wording, unsupported languages and distribution shifts can produce false
 negatives or false positives. Output checks can miss sensitive information. Remote

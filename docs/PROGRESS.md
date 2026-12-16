@@ -312,3 +312,68 @@ predictions. The repeat check returned all zeros. Fresh LF digest
 | A32 | PASS | Residual risks, unsupported capabilities and sampling limitations recorded. |
 
 **M05 passed.** Stop at this boundary.
+
+## M06 — FastAPI backend (2026-12-16 IST)
+
+### Intake and dependencies
+
+Read the guidance, architecture, API, threats, reports, M05 and inference code
+and test conventions. `git status --short --branch` showed clean main,
+`git rev-parse --short HEAD` returned 968920d. Saved SHA-256 intake
+with PowerShell Get-FileHash for models, benchmarks, report documents,
+engine and inference. Python commands here use `.\.venv\Scripts\python.exe`
+(3.12.10). Baseline `-m pytest -q` passed 201 tests in 14.84 s.
+
+The sandbox blocked pip with WinError 10013. Approved
+`-m pip install --disable-pip-version-check --only-binary=:all: fastapi uvicorn "pydantic>=2,<3" "SQLAlchemy>=2,<3" httpx`
+succeeded. Installed swagger-ui-bundle with the same flags for offline docs,
+found its JS limited to OpenAPI 3.0, installed swagger-ui-py instead and ran
+`-m pip uninstall -y swagger-ui-bundle`. Captured `-m pip freeze` over M03 pins.
+`-m pip check` reported no broken requirements. TestClient works with the
+requested HTTPX, with a Starlette deprecation warning about future HTTPX2 use.
+
+### First integration
+
+Python stdin (`-`) ran TestClient against a temporary SQLite file with
+the verified engine. All seven routes, OpenAPI, Swagger HTML, CSS and JS
+returned 200. Readiness true, empty total 0, then one ALLOW and matching
+event and aggregate. Verified separate 52/57/144 classifier and 48 hybrid
+rows. The [API example](API_SPECIFICATION.md) uses this scan.
+
+### API and live verification
+
+`-m pytest -q tests/test_backend.py --tb=short` passed 40 tests in 10.55 s,
+then 50 in 13.15 s with retention, failures and contention included. Python
+stdin ran uvicorn.Server on an ephemeral 127.0.0.1 socket using backend.app.main,
+temporary SQLite, an in-process test credential and HTTPX with proxies disabled.
+Health alive, unauthenticated events 401, model ready, empty count 0, one
+ALLOW and one REVIEW, matching newest-first events and totals, 48 hybrid
+rows and execution disabled. A streamed 66,000-byte request returned 413.
+Verified graceful shutdown, state release and thread exit.
+`-m pip install --no-index --only-binary=:all: -r requirements-m06.txt`
+reported installed pins satisfied. `git check-ignore -- .env aegis.sqlite3 aegis.sqlite3-wal aegis.db-shm`
+matched all four, so existing ignore rules suffice.
+
+### M06 exit verification — PASS
+
+- Added environment override and missing-key coverage. Final `-m pytest -q`
+  passed 252 tests in 16.43 s, 51 new, no failures or skips, one HTTPX
+  deprecation warning. `-m pip check` found no broken requirements.
+- A second Python stdin loopback smoke passed after the final code changes,
+  including graceful shutdown. TestClient verified the OpenAPI security
+  declaration and local Swagger assets. Playwright was skipped because
+  there is no frontend workflow or installed browser suite in M06.
+  Interactive rendering was not browser-tested.
+- `Get-FileHash` and `Compare-Object` matched all 25 intake paths and
+  SHA-256 digests. A separate Python stdin check matched both joblib
+  digests against training_report.json, LR threshold 0.60 and SVM 0.0.
+  No training runs, engine changes or report replacements.
+- Python stdin validated eight JSON examples against their Pydantic
+  schemas and checked local documentation links and changed-file whitespace.
+  `git diff --check` initially flagged a trailing blank line in .env.example.
+  Removed it and reran successfully with only LF to CRLF notices.
+  `git status --short --branch --untracked-files=all` showed seven modified
+  and eleven new files. HEAD remains 968920d.
+- The server is local and input-only. No operation grants, provider, UI,
+  public deployment, commit or push. No M06 blocker. See the
+  [backend guide](BACKEND.md) and [M07 integration contract](API_SPECIFICATION.md).

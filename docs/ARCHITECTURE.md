@@ -2,9 +2,24 @@
 
 The [M05 library and component diagram](FIREWALL_ENGINE.md) cover local input
 inspection, server-authoritative operation policy, output inspection and
-event projection. All transport, storage, provider and UI work remains planned.
+event projection. [M06](BACKEND.md) implements local transport and persistence.
+The React client, provider adapters and output delivery remain future work.
 
-## Protected request path
+## Implemented M06 path
+
+1. Loopback Uvicorn starts the FastAPI lifespan. The factory validates
+   settings, initializes SQLite and creates one policy and verified M05
+   engine per worker. An unavailable model leaves diagnostics online.
+2. Explicit CORS handles browser preflight. ASGI bounds bytes before JSON
+   parsing. Bearer scope and strict schemas gate protected handlers.
+3. A bounded synchronous scan uses only untrusted text and a server-created
+   CONTENT context. Neither the client nor a verdict supplies operation rights.
+4. On success SQLAlchemy commits the safe projection. A detector or storage
+   failure withholds the result. Event reads and analytics use retained rows.
+   Offline metrics come separately from pinned training and evaluation files.
+5. Shutdown releases scanner state and disposes the connection pool.
+
+## Planned end-to-end protected request path
 
 1. The React client submits text to FastAPI. The server validates the schema and size,
    assigns a request ID and selects a trusted, versioned policy. Text cannot override policy.
@@ -26,7 +41,7 @@ event projection. All transport, storage, provider and UI work remains planned.
    and, only when allowed, the screened output. Never stream unchecked tokens to the client.
 
 If a required detector, policy or provider fails, return a sanitized error and stop
-that request. Never fall back to the unprotected path. See the [API draft](API_SPECIFICATION.md).
+that request. Never fall back to the unprotected path. See the [v1 API](API_SPECIFICATION.md).
 
 ## Responsibilities
 
@@ -48,8 +63,8 @@ production records. The production interface exposes no switch to disable inspec
 The current event includes generated ID, timestamp, direction, decision, risk,
 reasons, detector statuses, categories, input length, elapsed time and policy
 and engine versions. Exclude
-content and user identifiers. Define retention, deletion and local access controls
-before enabling persistent logging. Verify that exception paths follow the same rules.
+content and user identifiers. M06 also records model version. The local dashboard
+scope can read retained metadata. Cleanup runs at startup and on store operations.
 
 The serving process loads only reviewed, integrity-checked model bundles. Training
 is offline and does not consume live events. See [ML strategy](ML_STRATEGY.md).

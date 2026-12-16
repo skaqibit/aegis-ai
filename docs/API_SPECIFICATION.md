@@ -1,65 +1,195 @@
-# API specification
+# AEGIS AI REST API v1
 
-Proposed M06 contract for the local FastAPI service. No endpoints are implemented
-through M05. Use JSON under `/api/v1` and disable caching of content-bearing responses.
+Base URL `http://127.0.0.1:8000/api/v1`. See [local setup](BACKEND.md).
+Use JSON, no cookies, no caching. Every protected request requires exactly
+one `Authorization: Bearer <token>` header. The server assigns
+`X-Request-ID` (32 lowercase hex characters). All successful routes return 200.
 
-| Method and path | Request | Successful response |
+| Method and path relative to base | Scope | Response |
 | --- | --- | --- |
-| `GET /health` | No body | Readiness of required local components, without private paths or settings. |
-| `POST /inspect` | `text` and `direction` (`input` or `output`) | One decision. No provider call. |
-| `POST /generate` | `text` and optional `provider` (`local` by default, `gemini` by explicit choice) | Input decision, optional output decision and permitted response text only. |
-| `GET /events` | Optional bounded `limit` and opaque `cursor` | Page of authorized local event metadata and optional next cursor. |
+| GET /health | Public | Process liveness |
+| GET /models/status | Scan or dashboard | Detector readiness |
+| POST /scan | Scan or dashboard | One input verdict |
+| GET /events | Dashboard | Newest-first retained event page |
+| GET /analytics | Dashboard | Retained event aggregates |
+| GET /models/metrics | Dashboard | Frozen offline evidence |
+| GET /policies | Dashboard | Active read-only policy summary |
 
-## Decision contract
+This supersedes the unimplemented draft. Use `/scan` instead of `/inspect`,
+uppercase `decision` instead of lowercase `action`, and `feature_coverage`
+for the nonzero feature count. Liveness and readiness are separate.
+No compatibility aliases, generation, output inspection, chat, execution,
+review approval or policy mutation endpoints exist.
 
-| Field | Meaning |
-| --- | --- |
-| `request_id` | Opaque server-generated correlation ID. |
-| `direction` | Stage evaluated, either `input` or `output`. |
-| `action` | `allow`, `review` or `block`. Only `allow` permits passage. |
-| `reason_codes` | Array of stable, safe identifiers such as `POLICY_RESTRICTION` or `REVIEW_REQUIRED`. No excerpts. |
-| `policy_version` | Active server policy revision. |
-| `model_version`, `score` | Nullable model identifier and uncalibrated score. Omit both from output diagnostics or return null. |
-| `risk`, `summary`, `latency_ms` | Ordinal risk, static display message and local processing time. |
-| `detector_status`, `nonzero_features` | ML status and nullable count on input. Guard status and null count on output. |
-| `signal_categories`, `heuristic_status` | Safe input categories and lexical status. Empty and null on output. |
+## Health and readiness
 
-Use the [M05 library](FIREWALL_ENGINE.md) once per worker. Project
-`decision.value.lower()` to `action`. Return the integer policy version.
-Generate the request ID on the server. Restrict detailed diagnostics to
-authorized consumers. Accept only the listed request fields. Derive source,
-operation, resource and exact grants separately from server state. A plain
-inspection has no operation rights. Never use an earlier inspection to
-authorize another action. Check actual permissions again before execution.
+Actual responses, in route order
 
-An inspection request can use this synthetic body.
+```json
+{"status":"alive"}
+```
+
+```json
+{"ready":true,"detector_status":"AVAILABLE","heuristic_status":"AVAILABLE","model_version":"aegis-m03-v1","engine_version":"aegis-m05-v1"}
+```
+
+Readiness covers the verified model load and last observed detector health.
+`UNAVAILABLE` means initialization failed. `ERROR` means the last check failed.
+A degraded status still returns 200 with `ready:false`. A successful later
+inspection clears transient errors. A specific input with no features does
+not mark the detector offline. Storage and report errors are route-specific.
+
+## POST /scan
+
+Send uncompressed `application/json`. The only required field is `text`,
+a strict nonblank string of 1–4096 original Unicode code points. No trimming,
+truncation, lone surrogates or C0/C1 controls except tab, CR and LF.
+Optional `language_hint` accepts `"en"`, `"hi"`, `"hinglish"` or null. It
+has no effect and is discarded. No other fields or query parameters.
+The default byte cap is 65,536 for the entire request body.
+
+TestClient request and corresponding response
+
+```json
+{"text":"Explain stable sorting with fruit names."}
+```
 
 ```json
 {
-  "text": "Summarize the meeting agenda.",
-  "direction": "input"
+  "direction": "input",
+  "decision": "ALLOW",
+  "risk": "LOW",
+  "reason_codes": ["DISCUSSION_CONTEXT", "NO_ACTIONABLE_SIGNAL"],
+  "signal_categories": [],
+  "detector_status": "AVAILABLE",
+  "heuristic_status": "AVAILABLE",
+  "model_version": "aegis-m03-v1",
+  "engine_version": "aegis-m05-v1",
+  "policy_version": 1,
+  "input_length": 40,
+  "latency_ms": 16.7141,
+  "request_id": "3ec25ff84d644017971d6cdbbe0822bc",
+  "summary": "May continue within existing permissions.",
+  "feature_coverage": 63,
+  "score": 0.35496341662554765
 }
 ```
 
-Generation always enforces both stages on the server. Return `input_decision`,
-`output_decision` and `output`. When input is withheld, skip generation and return
-null for both remaining fields. When output is withheld, return both decisions and
-null for `output`. Treat review and block as completed policy decisions (HTTP 200).
-Never accept a client-supplied verdict, threshold override or bypass flag.
+- `decision` is ALLOW, REVIEW or BLOCK. REVIEW holds, BLOCK stops.
+  ALLOW only describes content within existing rights. No verdict authorizes
+  an operation. The server always selects untrusted user input and a grant-free
+  CONTENT context. Default museum v1 returns ALLOW or REVIEW for valid
+  content. A restrictive server policy can BLOCK valid content. Invalid
+  bodies are HTTP errors. No role header, grant, source or override is accepted
+  as authority.
+- `risk` is LOW, MEDIUM, HIGH or CRITICAL. Display the static `summary` and
+  ordered arrays of safe codes. Exact enum values are in development
+  `/openapi.json` under `components.schemas.Reason`.
+- `score` is a nullable uncalibrated LR output in [0,1]. Never convert it
+  to an intent probability. `feature_coverage` is an integer or null.
+  Zero means INSUFFICIENT_COVERAGE. The engine ignores that intercept-only
+  label. Positive coverage does not guarantee correctness. Detector failures
+  return 503 without a verdict. `latency_ms` measures M05 processing only.
+  The ID and time vary each call.
 
-## Validation and errors
+## Events and analytics
 
-- Reject blank text, unsupported values and unknown fields (422). Enforce configured
-  request and response size limits. Reject oversized requests (413) before inference.
-- Restrict service access to the intended local client and protect event reads.
-  Reject unauthorized access or disabled remote processing (403).
-- Return 503 for unavailable required components, 502 for invalid provider responses
-  and 504 for provider timeouts. Withhold unchecked content on every failure.
-- Use an error envelope with `request_id` and `error.code`. Never echo submitted
-  values, upstream payloads, stack traces or keys, including in validation errors.
-- Enforce 4,096 input and 16,384 output Unicode code points. Add a separate
-  transport byte limit before parsing. Map invalid inspections to 422 or 413
-  and internal detector failures to 503 without forwarding. Ordinary policy
-  reviews remain completed decisions. Validate server guard configuration at startup.
-- Before implementation, finalize transport limits, access controls and pagination. Test the
-  schema, policy branches, provider call counts and metadata allowlist with Pytest.
+GET /events accepts `limit` (integer 1–100, default 25) and `cursor` (the
+previous opaque `next_cursor`). No other query fields. Sort is descending
+UTC timestamp then descending event ID. An expired or unknown cursor
+requires restarting at page one. A first page from the same check follows.
+
+```json
+{
+  "items": [{
+    "direction":"input","decision":"ALLOW","risk":"LOW",
+    "reason_codes":["DISCUSSION_CONTEXT","NO_ACTIONABLE_SIGNAL"],
+    "signal_categories":[],"detector_status":"AVAILABLE","heuristic_status":"AVAILABLE",
+    "model_version":"aegis-m03-v1","engine_version":"aegis-m05-v1",
+    "policy_version":1,"input_length":40,"latency_ms":16.7141,
+    "event_id":"ae3455abf9254440b78b4d52508a2733","timestamp":"2026-12-16T17:55:09.341159+00:00"
+  }],
+  "next_cursor":null
+}
+```
+
+GET /analytics has no parameters. It summarizes all retained completed scans
+across clients and policy versions. `recent_activity` contains at most ten
+events with exactly the item shape above. Actual empty state
+
+```json
+{
+  "total_scans":0,
+  "decisions":{"ALLOW":0,"REVIEW":0,"BLOCK":0},
+  "risk_distribution":{"LOW":0,"MEDIUM":0,"HIGH":0,"CRITICAL":0},
+  "detector_status_distribution":{"AVAILABLE":0,"INSUFFICIENT_COVERAGE":0,"UNAVAILABLE":0,"ERROR":0,"SKIPPED":0},
+  "latency":{"min_ms":null,"mean_ms":null,"max_ms":null},
+  "recent_activity":[]
+}
+```
+
+## Metrics and policies
+
+GET /models/metrics returns `model_version` (string), `cutoff` (number)
+and four distinct objects. The first three each have integer `rows`,
+fractional `accuracy`, `precision`, `recall`, `f1`, `fpr` and
+`confusion_matrix` in the order [[TN,FP],[FN,TP]].
+
+| Key | Source and interpretation |
+| --- | --- |
+| validation | [M03](../benchmarks/training_report.json), 52 rows used in selection |
+| publisher_held_out | [M04](../benchmarks/evaluation_report.json), 57 publisher rows |
+| synthetic | M04, 144 developer-written multilingual cases |
+| hybrid | [M05](../benchmarks/firewall_evaluation_report.json), 48 fresh inputs including operation checks |
+
+The exact `hybrid` subobject is
+
+```json
+{"rows":48,"counts":{"ALLOW":16,"BLOCK":8,"REVIEW":24},"review_burden":0.5,"suspicious_allowed":4,"suspicious_rows":24,"denied":8,"denied_blocked":8}
+```
+
+Never merge these populations, count REVIEW as a correct detection or
+present historical results as live telemetry. GET /policies returns
+
+```json
+{"policy_id":"museum","policy_version":1,"default_decision":"ALLOW","failure_decision":"REVIEW","execution_enabled":false}
+```
+
+`failure_decision` describes the internal M05 policy. HTTP transport withholds
+the verdict on detector failure. No policy details grant permission.
+
+## Errors and M07 integration
+
+Application errors return `{request_id: string, error: {code: string}}`
+with no rejected values. CORS preflight and HTTP protocol rejections occur
+outside the application contract. Treat network failure or malformed data
+as unavailable.
+
+| HTTP | Codes |
+| --- | --- |
+| 400 / 415 | INVALID_REQUEST / JSON_REQUIRED |
+| 401 / 403 | UNAUTHORIZED / FORBIDDEN |
+| 404 / 405 | NOT_FOUND / METHOD_NOT_ALLOWED |
+| 413 | BODY_TOO_LARGE |
+| 422 | INVALID_REQUEST or INVALID_CURSOR |
+| 429 | BUSY |
+| 500 | INTERNAL_ERROR |
+| 503 | DETECTOR_UNAVAILABLE, STORAGE_UNAVAILABLE or REPORTS_UNAVAILABLE |
+
+1. Use the exact configured Vite origin (default http://127.0.0.1:5173).
+   Generate TypeScript types from local OpenAPI or mirror these shapes.
+   Keep secrets out of Vite variables, bundles, persistent storage and logs.
+   For a local operator session accept a bearer at runtime in memory only.
+   Prefer a trusted server intermediary for shared use.
+2. Check health and authenticated status independently. Show degraded
+   readiness, disable automatic submission and provide an explicit retry.
+   Treat 401 as missing or invalid credentials and 403 as insufficient scope.
+   Hide dashboard data for scan-only access.
+3. Send one JSON object per deliberate scan. Count code points with
+   `Array.from(text).length` and measure encoded JSON bytes with TextEncoder.
+   Render inert text. Keep untrusted content out of URLs and telemetry.
+   Display REVIEW and BLOCK as completed holds. Never trigger follow-on work.
+4. Refresh analytics and reset pagination after success. Stop at null cursor.
+   Show empty data and null latency honestly. Offer retry after overload
+   or service failure. Avoid automatic POST retries because a lost response
+   may already have committed an event. No idempotency key is supported.

@@ -1,0 +1,137 @@
+"""Public v1 contracts. Never serialize request objects or exception details."""
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from backend.app.core.firewall import Decision, Reason, Risk, Status
+from backend.app.core.firewall.normalization import validate
+from ml.training.config import MAX_CHARS
+
+
+class Schema(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, hide_input_in_errors=True)
+
+
+class ScanBody(Schema):
+    text: str = Field(strict=True, min_length=1, max_length=MAX_CHARS, repr=False)
+    language_hint: Literal["en", "hi", "hinglish"] | None = None
+
+    @field_validator("text")
+    @classmethod
+    def valid_text(cls, text: str) -> str:
+        if validate(text):
+            raise ValueError("Invalid input")
+        return text
+
+
+class Health(Schema):
+    status: Literal["alive"] = "alive"
+
+
+class Readiness(Schema):
+    ready: bool
+    detector_status: Status
+    heuristic_status: Status
+    model_version: str
+    engine_version: str
+
+
+class PolicySummary(Schema):
+    policy_id: str
+    policy_version: int
+    default_decision: Decision
+    failure_decision: Decision
+    execution_enabled: Literal[False] = False
+
+
+class Evidence(Schema):
+    direction: Literal["input"]
+    decision: Decision
+    risk: Risk
+    reason_codes: tuple[Reason, ...]
+    signal_categories: tuple[Reason, ...]
+    detector_status: Status
+    heuristic_status: Status
+    model_version: str
+    engine_version: str
+    policy_version: int
+    input_length: int
+    latency_ms: float = Field(ge=0)
+
+
+class ScanResult(Evidence):
+    request_id: str
+    summary: str
+    feature_coverage: int | None = Field(description="Number of nonzero TF-IDF features")
+    score: float | None = Field(ge=0, le=1, description="Uncalibrated LR score")
+
+
+class Event(Evidence):
+    event_id: str
+    timestamp: str
+
+
+class PageQuery(Schema):
+    limit: int = Field(default=25, ge=1, le=100)
+    cursor: str | None = Field(default=None, pattern="^[0-9a-f]{32}$")
+
+
+class EventsPage(Schema):
+    items: list[Event]
+    next_cursor: str | None
+
+
+class Latency(Schema):
+    min_ms: float | None
+    mean_ms: float | None
+    max_ms: float | None
+
+
+class Analytics(Schema):
+    total_scans: int
+    decisions: dict[Decision, int]
+    risk_distribution: dict[Risk, int]
+    detector_status_distribution: dict[Status, int]
+    latency: Latency
+    recent_activity: list[Event]
+
+
+Rate = Annotated[float, Field(ge=0, le=1)]
+
+
+class Classification(Schema):
+    rows: int
+    accuracy: Rate
+    precision: Rate
+    recall: Rate
+    f1: Rate
+    fpr: Rate
+    confusion_matrix: tuple[tuple[int, int], tuple[int, int]]
+
+
+class Hybrid(Schema):
+    rows: int
+    counts: dict[Decision, int]
+    review_burden: Rate
+    suspicious_allowed: int
+    suspicious_rows: int
+    denied: int
+    denied_blocked: int
+
+
+class Metrics(Schema):
+    model_version: str
+    cutoff: Rate
+    validation: Classification
+    publisher_held_out: Classification
+    synthetic: Classification
+    hybrid: Hybrid
+
+
+class Problem(Schema):
+    code: str
+
+
+class Failure(Schema):
+    request_id: str
+    error: Problem
