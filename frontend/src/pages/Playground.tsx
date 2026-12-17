@@ -4,6 +4,7 @@ import { prepare, type ApiError } from '../api'
 import type { Result } from '../contracts'
 import { useRead, useSession } from '../data'
 import { useLocale } from '../i18n'
+import { Comparison } from './Comparison'
 import { Badge, Evidence, Heading, latency, number } from '../ui'
 
 const labels = {
@@ -27,11 +28,26 @@ const labels = {
 
 export function Playground() {
   const { t } = useLocale()
+  const [compare, setCompare] = useState(false)
+  const [busy, setBusy] = useState(false)
+  return <>
+    <Heading title={t('Security Playground')} description={compare
+      ? t('Fixed synthetic examples only. No Gemini requests or saved events.')
+      : t('Local firewall first. Only ALLOW can reach Gemini. Completed scans retain metadata.')}/>
+    <div className="actions playground-mode">
+      <button disabled={busy} aria-pressed={!compare} onClick={() => setCompare(false)}>{t('Protected prompt')}</button>
+      <button disabled={busy} aria-pressed={compare} onClick={() => setCompare(true)}>{t('Compare safeguards')}</button>
+    </div>
+    {compare ? <Comparison busy={busy} setBusy={setBusy}/> : <ProtectedPrompt busy={busy} setBusy={setBusy}/>}
+  </>
+}
+
+function ProtectedPrompt({ busy, setBusy }: { busy: boolean, setBusy: (value: boolean) => void }) {
+  const { t } = useLocale()
   const { api, scanned, model } = useSession()
   const status = useRead(api, 'gemini/status')
   const [text, setText] = useState('')
   const [consent, setConsent] = useState(false)
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ApiError>()
   const [result, setResult] = useState<Result<'generate'>>()
   const { length, issue } = prepare(text, '')
@@ -58,9 +74,7 @@ export function Playground() {
     } finally { setBusy(false) }
   }
 
-  return <>
-    <Heading title={t('Security Playground')} description={t('Local firewall first. Only ALLOW can reach Gemini. Completed scans retain metadata.')}/>
-    <div className="scanner">
+  return <div className="scanner">
       <section className="composer"><form onSubmit={submit}>
         <div className="line"><h2 className="panel-title"><MessagesSquare/>{t('Prompt input')}</h2>
           <button type="button" className="plain" disabled={busy || !text} onClick={() => edit('')}><Trash2/>{t('Clear')}</button></div>
@@ -96,5 +110,4 @@ export function Playground() {
           </> : <div className="empty stage">{busy ? t('Analyzing…') : t('Awaiting analysis')}</div>}
       </section>
     </div>
-  </>
 }

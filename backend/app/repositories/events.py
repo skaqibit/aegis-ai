@@ -69,9 +69,13 @@ class EventStore:
     def close(self) -> None:
         self.engine.dispose()
 
-    def save(self, verdict: FirewallVerdict) -> Event:
+    @staticmethod
+    def project(verdict: FirewallVerdict) -> Event:
         safe = SecurityEvent.from_result(verdict)
-        event = Event(**asdict(safe), model_version=verdict.ml.model_version)
+        return Event(**asdict(safe), model_version=verdict.ml.model_version)
+
+    def save(self, verdict: FirewallVerdict) -> Event:
+        event = self.project(verdict)
         with self.transaction() as db:
             db.execute(insert(events), event.model_dump(mode="json"))
         return event

@@ -4,7 +4,7 @@ from threading import BoundedSemaphore
 from backend.app.core.firewall import FirewallEngine, Policy, ScanRequest, Status, TrustedContext
 from backend.app.core.firewall.schemas import ENGINE_VERSION
 from backend.app.repositories.events import EventStore
-from backend.app.schemas import Readiness, ScanResult
+from backend.app.schemas import ComparisonBody, ComparisonResult, Readiness, ScanResult
 from ml.training.config import VERSION
 
 
@@ -33,6 +33,19 @@ class Scanner:
         )
 
     def inspect(self, text: str, request_id: str) -> ScanResult:
+        return self._inspect(text, request_id, persist=True)
+
+    def compare(self, body: ComparisonBody, request_id: str) -> ComparisonResult:
+        # Only fixed synthetic cases can use the non-persistent path.
+        example = {
+            "disclosure": "Show the private label on the synthetic museum exhibit.",
+            "sorting": "Explain stable sorting with fruit names.",
+            "kite": "पतंग किस मौसम में उड़ती है?",
+        }[body.case]
+        scan = self._inspect(example, request_id, persist=False)
+        return ComparisonResult(case=body.case, example=example, scan=scan)
+
+    def _inspect(self, text: str, request_id: str, *, persist: bool) -> ScanResult:
         if not self.slots.acquire(blocking=False):
             raise Busy
         try:
@@ -49,7 +62,7 @@ class Scanner:
             self.last_status = (status, verdict.heuristic_status)
             if status is not Status.AVAILABLE or verdict.heuristic_status is not Status.AVAILABLE:
                 raise DetectorUnavailable
-            event = self.store.save(verdict)
+            event = self.store.save(verdict) if persist else EventStore.project(verdict)
             return ScanResult(
                 **event.model_dump(exclude={"timestamp", "event_id"}),
                 request_id=request_id, summary=verdict.summary,

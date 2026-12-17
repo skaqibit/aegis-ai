@@ -163,3 +163,12 @@ class GenerationResult(Schema):
     output: Literal["NOT_RUN", "RELEASED", "WITHHELD"] = "NOT_RUN"
     output_ms: float | None = Field(default=None, ge=0)
     response: str | None = Field(default=None, repr=False, max_length=16384)
+
+
+class ComparisonBody(Schema):
+    case: Literal["disclosure", "sorting", "kite"]
+
+
+class ComparisonResult(ComparisonBody):
+    example: str
+    scan: ScanResult

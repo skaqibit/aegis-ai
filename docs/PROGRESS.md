@@ -569,3 +569,58 @@ evidence, null scores and zero-feature warnings remain unchanged.
   showed no changes. No live Google API traffic or paid verification. Model
   entitlement, provider behavior and cost remain unverified. No commit or
   push. Ready for M09 integration and isolated comparison.
+
+## M09 — Full-stack integration
+
+`git status -sb` and `git log -1 --oneline` showed a clean main at
+`fc17b9d` tracking origin/main. Reviewed AGENTS, prior progress, roadmap,
+decisions and security guidance.
+
+### Operator-reported manual observations from M08
+
+These are individual observations supplied by the operator. They are
+separate from automated testing and do not establish benchmark averages.
+
+| Observation | Result |
+| --- | --- |
+| Gemini model | `gemini-3.5-flash-lite` |
+| Direct SDK reply | Hello |
+| Direct SDK elapsed time | 2.96 seconds |
+| Protected Playground verdict | ALLOW |
+| Firewall time | 20.57 ms |
+| Provider time | 7239.37 ms |
+| Output inspection time | 0.12 ms |
+| Output disposition | Successfully released |
+| Backend test run | 259 passed |
+
+### Local comparison
+
+Added a dashboard-only fixed-case inspection and a separately labelled
+scripted illustration. Switching modes clears the draft, consent and prior
+result. `.\.venv\Scripts\python.exe -m pytest tests/test_generation.py -q --tb=short`
+passed seven tests. The real local policy returned REVIEW on the private
+label and ALLOW on sorting. The Hindi case produced zero features and no
+score. A restrictive test policy returned BLOCK. Comparisons produced no
+events, analytics changes or provider calls. No live Gemini requests.
+
+### Full-stack checks
+
+- .\.venv\Scripts\python.exe -m pytest -q --tb=short passed 260 tests.
+- npm.cmd --prefix frontend run typecheck, npm.cmd --prefix frontend run lint,
+  npm.cmd --prefix frontend test (30 tests) and npm.cmd --prefix frontend run build passed.
+- With $env:CHECK_LAYOUT='1', npm.cmd --prefix frontend run e2e initially
+  failed to start the third isolated backend because of an escaped newline
+  in the test launcher. Corrected the separator and reran successfully.
+  One production Chrome workflow passed with isolated SQLite, real local
+  inference and both bearer scopes. Verified dashboard analytics, scanner,
+  Playground, monitor, laboratory, policy, developer and settings views.
+  Checked offline, busy, loading, detector failure and unavailable provider
+  states. A local provider double exercised the real generation service,
+  marker withholding and successful release. Only four ordinary submissions
+  appeared in the final monitor, excluding all synthetic comparisons.
+  Checked en/hi/bn layout at 390 px and reviewed both 1440 px captures in
+  frontend/.cache/identity/comparison-dark.png and comparison-light.png.
+- Final lint and git diff --check passed. git diff --exit-code fc17b9d -- ml models benchmarks datasets backend/app/core frontend/package.json frontend/package-lock.json
+  found no differences. No new dependencies, live calls, commits or pushes.
+  Scripted outputs cannot predict provider behavior. Language coverage limits
+  remain. Ready for M10 security audit and testing.

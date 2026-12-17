@@ -18,7 +18,7 @@ from backend.app.core.config import Settings
 from backend.app.core.firewall import Policy
 from backend.app.repositories.events import EventStore, InvalidCursor, StorageUnavailable
 from backend.app.schemas import (
-    Analytics, EventsPage, Failure, Health, Metrics, PageQuery, PolicySummary, Readiness,
+    Analytics, ComparisonBody, ComparisonResult, EventsPage, Failure, Health, Metrics, PageQuery, PolicySummary, Readiness,
     ScanBody, ScanResult, GenerationBody, GenerationResult, ProviderStatus,
 )
 from backend.app.services.metrics import ReportsUnavailable, metrics
@@ -158,6 +158,11 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
             policy_id=policy.policy_id, policy_version=policy.version,
             default_decision=policy.default, failure_decision=policy.failure,
         )
+
+    @router.post("/comparison", dependencies=dashboard_only)
+    def comparison(body: ComparisonBody, request: Request) -> ComparisonResult:
+        """Inspect a fixed synthetic case locally without writing an event."""
+        return request.app.state.scanner.compare(body, request.state.request_id)
 
     @router.get("/gemini/status", dependencies=dashboard_only)
     def provider_status(request: Request) -> ProviderStatus:

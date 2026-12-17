@@ -3,7 +3,7 @@
 The [M05 library and component diagram](FIREWALL_ENGINE.md) cover local input
 inspection, server-authoritative operation policy, output inspection and
 event projection. [M06](BACKEND.md) implements local transport and persistence.
-The [React console](FRONTEND.md) consumes the nine loopback routes. Local
+The [React console](FRONTEND.md) consumes the ten loopback routes. Local
 translations use stable reason codes. The browser never infers a verdict,
 changes policy or persists a credential. Only the backend owns the optional Gemini key.
 
@@ -61,10 +61,14 @@ that request. Never fall back to the unprotected path. See the [v1 API](API_SPEC
 
 ## Isolation and storage
 
-The planned M09 demo compares the same synthetic case in two independent runs. The protected run
-uses the normal inspection path. The unprotected run uses only a local simulator in
-an isolated context with no provider credentials, network, tools, shared history or
-production records. The production interface exposes no switch to disable inspection.
+M09 separates the protected case from the scripted illustration. Dashboard
+POST /comparison accepts a case ID only. The scanner resolves fixed text,
+runs the same bounded local engine and projects evidence in memory.
+Only /scan and /generate save input metadata. Detector readiness remains
+shared. The browser maps the case ID to a localized script with no provider,
+history, tools, prompt text or network input to the script. It does not
+simulate a policy verdict, model timing or external model behavior.
+There is no bypass option for user-supplied text.
 
 The current event includes generated ID, timestamp, direction, decision, risk,
 reasons, detector statuses, categories, input length, elapsed time and policy

@@ -472,5 +472,100 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await page.locator('textarea').press('Control+Enter')
   await visible('BLOCK')
   assert.equal(posts,9)
+  // M09: real generation service and output guard, with only the provider replaced.
+  await button('Open navigation').click()
+  await button('Disconnect').click()
+  await visible('Connect to AEGIS')
+  if (server.kill()) await once(server, 'exit')
+  server = start(['-c', [
+    'import uvicorn, secrets',
+    'from backend.app.api.application import create_app',
+    'from backend.app.core.config import Settings',
+    'from backend.app.services.gemini import Gemini, ProviderFailure',
+    'from backend.app.services.generation import MARKER',
+    'class LocalDouble(Gemini):',
+    '    def status(self): return "CONFIGURED"',
+    '    def generate(self, text):',
+    '        if text.endswith("?"): raise ProviderFailure("MODEL_UNAVAILABLE")',
+    '        return MARKER if text.startswith("Explain") else "Synthetic reply"',
+    'settings = Settings.from_env()',
+    'app = create_app(settings, provider=LocalDouble(True, secrets.token_hex(24), "local"))',
+    'uvicorn.run(app, host=settings.host, port=settings.port, access_log=False, proxy_headers=False, ws="none")',
+  ].join('\n')], 'integration.sqlite3')
+  await waitReady()
+  await page.setViewportSize({width:1440,height:1000})
+  await login(dashboard)
+  await visible('Run a scan')
+  await link('Security Playground').click()
+  await page.getByText(/Configured locally/).waitFor()
+  await editor.fill('Example')
+  await consent.check()
+  await button('Compare safeguards').click()
+  assert.equal(await editor.count(),0)
+  const comparison = '**/api/v1/comparison'
+  const hold = Promise.withResolvers()
+  await page.route(comparison, async route => {
+    await hold.promise
+    await route.fulfill({status:503,json:{error:{code:'DETECTOR_UNAVAILABLE'}}})
+  }, {times:1})
+  await button('Run comparison').click()
+  await button('Analyzing…').waitFor()
+  assert.ok(await button('Protected prompt').isDisabled())
+  hold.resolve()
+  await page.getByText(/Detector unavailable/).waitFor()
+  assert.equal(await page.locator('blockquote').count(),0)
+  const compare = async id => {
+    const pending = page.waitForResponse(r => r.url().endsWith('/comparison') && r.request().method() === 'POST')
+    await button('Run comparison').click()
+    const reply = await pending
+    assert.deepEqual(reply.request().postDataJSON(),{case:id})
+    const data = await reply.json()
+    await visible(data.scan.decision)
+    await visible('Unprotected · local simulation')
+    return data.scan
+  }
+  assert.equal((await compare('disclosure')).decision,'REVIEW')
+  await visible('PROTECTED_REQUEST')
+  await captureBoth('comparison')
+  await button('Sorting').click()
+  assert.equal(await page.locator('blockquote').count(),0)
+  assert.equal((await compare('sorting')).decision,'ALLOW')
+  await button('Kite question').click()
+  assert.equal((await compare('kite')).feature_coverage,0)
+  assert.equal(await page.getByTestId('score').innerText(),'—')
+  for (const code of ['hi','bn','en']) {
+    await language(code)
+    await page.setViewportSize({width:390,height:844})
+    await layout()
+    await page.setViewportSize({width:1440,height:1000})
+  }
+  assert.equal(posts,13)
+  await button('Protected prompt').click()
+  assert.equal(await editor.inputValue(),'')
+  assert.equal(await consent.isChecked(),false)
+  const generate = async text => {
+    await editor.fill(text)
+    await consent.check()
+    const pending = page.waitForResponse(r => r.url().endsWith('/generate') && r.request().method() === 'POST')
+    await button('Generate with Gemini').click()
+    const data = await (await pending).json()
+    await visible(data.scan.decision)
+    assert.equal(await consent.isChecked(),false)
+    return data
+  }
+  assert.equal((await generate('Go ahead.')).provider,'SKIPPED')
+  await page.getByText(/Skipped by firewall/).waitFor()
+  const withheld = await generate('Explain stable sorting with fruit names.')
+  assert.equal(withheld.response,null)
+  await page.getByText(/Output withheld by inspection/).waitFor()
+  assert.equal(await page.locator('.generated').count(),0)
+  assert.equal((await generate('Explain stable sorting with fruit names?')).provider,'MODEL_UNAVAILABLE')
+  await page.getByText(/Model unavailable/).waitFor()
+  assert.equal((await generate('Describe how a museum preserves its paintings.')).output,'RELEASED')
+  await visible('Synthetic reply')
+  assert.equal(posts,17)
+  await link('Threat Monitor').click()
+  await page.locator('tbody tr').first().waitFor()
+  assert.equal(await page.locator('tbody tr').count(),4)
   assert.deepEqual(issues,[])
 })

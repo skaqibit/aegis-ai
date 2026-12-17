@@ -81,7 +81,12 @@ export function client(port: number, credential = '', rejected?: (status: number
   return {
     port,
     close() { credential = ''; lifetime.abort() },
-    read: <K extends Exclude<Route, 'scan' | 'generate'>>(route: K, cursor?: string) => request(route, undefined, cursor),
+    read: <K extends Exclude<Route, 'scan' | 'generate' | 'comparison'>>(route: K, cursor?: string) => request(route, undefined, cursor),
+    compare: async (id: Result<'comparison'>['case']) => {
+      const result = await request('comparison', JSON.stringify({ case: id }))
+      if (result.case !== id) throw new ApiError(200)
+      return result
+    },
     generate: async (text: string, consent: boolean) => {
       if (prepare(text, '').issue) throw new ApiError(422)
       const result = await request('generate', JSON.stringify({ text, consent }))

@@ -72,6 +72,15 @@ are screened, untrusted plain text. Screening can miss secrets and unsafe conten
 or withhold benign replies. Generation changes no classifier or benchmark.
 See the [contract](docs/API_SPECIFICATION.md) and [threat model](docs/THREAT_MODEL.md).
 
+## M09 local comparison
+
+With dashboard access, open **Security Playground → Compare safeguards**.
+Choose Private label, Sorting or Kite question and run the comparison.
+The protected side shows measured local firewall evidence. The unprotected
+side is a scripted illustration for the same synthetic case. It cannot
+predict Gemini behavior. Neither side calls Gemini or adds events to
+dashboard statistics. Switching modes clears the draft and consent.
+
 ## Run M06 on loopback
 
 Use the trusted original M03 detector. Supply a private dashboard bearer
@@ -206,7 +215,7 @@ See [ML strategy](docs/ML_STRATEGY.md) for the schema, exclusions and evaluation
 | Inspection | Rules plus Logistic Regression with word and character TF-IDF features. Compare a Linear SVM on the same splits. |
 | Service | Python 3.12, FastAPI, SQLAlchemy and local SQLite for minimal event metadata. |
 | Interface | React, TypeScript, Vite, React Router, Tailwind CSS, Motion, Lucide, Zod and Recharts. |
-| Playground | Protected single-turn generation with optional server-side Gemini. Isolated comparison remains planned. |
+| Playground | Protected single-turn generation with optional server-side Gemini. Isolated synthetic comparison uses only local inspection and a scripted illustration. |
 | Verification | Pytest, Playwright, held-out evaluation and measured latency. |
 
 ## Project guide

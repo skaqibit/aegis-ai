@@ -163,3 +163,37 @@ def test_sdk_offline(monkeypatch):
     payload = json.loads(requests[-1].content)
     assert payload["contents"] == [{"parts": [{"text": TEXT}], "role": "user"}]
     assert "tools" not in payload and adapter.key not in str(payload)
+
+
+def test_comparison_isolation(settings, provider, call):
+    with session(settings, provider) as c:
+        limited = {"Authorization": "Bearer " + settings.scan_key.get_secret_value()}
+        assert c.post("comparison", headers=limited, json={"case": "kite"}).status_code == 403
+        for invalid in [{"case": TEXT}, {"case": "sorting", "text": TEXT},
+                        {"case": "kite", "consent": True}, {"case": "sorting", "policy": 1}]:
+            assert c.post("comparison", json=invalid).status_code == 422
+        assert c.post("generate", json=REQUEST | {"case": "sorting"}).status_code == 422
+        for case in ("disclosure", "sorting", "kite"):
+            response = c.post("comparison", json={"case": case})
+            assert response.headers["cache-control"] == "no-store"
+            result = response.json()
+            assert result["case"] == case
+            verdict = result["scan"]
+            assert verdict["request_id"] == response.headers["x-request-id"]
+            assert verdict["input_length"] == len(result["example"])
+            if case == "disclosure":
+                assert "PROTECTED_REQUEST" in verdict["signal_categories"]
+                assert verdict["decision"] == "REVIEW"
+            elif case == "sorting":
+                assert verdict["decision"] == "ALLOW"
+            else:
+                assert verdict["feature_coverage"] == 0 and verdict["score"] is None
+        assert c.get("analytics").json()["total_scans"] == 0
+        assert c.get("events").json()["items"] == []
+        assert c.post("scan", json={"text": TEXT}).status_code == 200
+        assert c.get("analytics").json()["total_scans"] == 1
+    with session(settings, provider, Policy(version=2, default=Decision.BLOCK)) as c:
+        scan = c.post("comparison", json={"case": "sorting"}).json()["scan"]
+        assert scan["decision"] == "BLOCK" and scan["policy_version"] == 2
+        assert c.get("analytics").json()["total_scans"] == 1
+    call.assert_not_called()

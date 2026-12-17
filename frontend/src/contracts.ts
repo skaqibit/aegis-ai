@@ -42,6 +42,9 @@ export const contracts = {
   health: z.strictObject({ status: z.literal('alive') }),
   'models/status': z.strictObject({ ready: z.boolean(), ...engine }),
   scan,
+  comparison: z.strictObject({
+    case: z.enum(['disclosure', 'sorting', 'kite']), example: z.string().min(1).max(4096), scan,
+  }).refine(r => Array.from(r.example).length === r.scan.input_length),
   'gemini/status': z.strictObject({ state: configuration }),
   generate: z.strictObject({
     scan, provider: z.union([configuration.exclude(['CONFIGURED']), z.enum(['SKIPPED', 'NO_CONSENT',

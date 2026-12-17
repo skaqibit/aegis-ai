@@ -131,5 +131,8 @@ series uses `login-1920-*`, `command-1920-*` and `scanner-1920-*`. The
 out the input pane. Earlier M07.2 captures remain under `frontend/.cache/glass/`.
 
 The Playground defaults to local inspection. Provider credentials stay on the
-backend. No browser connection to Google, automatic retry, chat persistence
-or unprotected comparison is implemented. See [M08 setup](../README.md#optional-m08-security-playground).
+backend. Compare safeguards unmounts the prompt form, clearing its content and consent.
+The fixed examples retain the same source language across interface changes
+so the firewall inspects identical inputs. A case change clears old evidence.
+Only the protected side uses the local API. The unprotected side displays
+a localized, explicitly labelled script. The browser never calls Google. See [M08 setup](../README.md#optional-m08-security-playground).

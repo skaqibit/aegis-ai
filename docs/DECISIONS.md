@@ -87,6 +87,12 @@ and reference any entry it supersedes.
 | D34 | Require a dashboard bearer, per-request consent and a fresh successful ALLOW scan before remote access. | Scanner credentials cannot incur provider charges. Configured status is offline. Runtime model lookup adds latency but checks capabilities before sending content. |
 | D35 | Buffer one text reply and apply the existing output guard plus document rules and credential screening. | Avoid streaming or executing unchecked content. Conservative holds can reject legitimate text. Output ML remains unvalidated. |
 
+## M09 decisions
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D36 | Accept only server-selected synthetic examples by ID on a separate dashboard route. Project live evidence without saving events. Keep the illustrative script in the UI. | Synthetic comparisons leave operational counts intact. Neither side invokes a provider. Fixed wording preserves comparisons across locales and limits the demo to three cases. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

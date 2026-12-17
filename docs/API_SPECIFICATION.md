@@ -11,6 +11,7 @@ one `Authorization: Bearer <token>` header. The server assigns
 | GET /models/status | Scan or dashboard | Detector readiness |
 | POST /scan | Scan or dashboard | One input verdict |
 | GET /gemini/status | Dashboard | Local configuration state |
+| POST /comparison | Dashboard | Fixed synthetic example and live input verdict |
 | POST /generate | Dashboard | Input verdict, provider status and screened output |
 | GET /events | Dashboard | Newest-first retained event page |
 | GET /analytics | Dashboard | Retained event aggregates |
@@ -229,3 +230,14 @@ envelopes. A scan commits one input metadata event before provider admission.
 Provider capacity can return 429 after that commit. A remote quota error instead
 returns RATE_LIMIT with the verdict. Neither event history nor analytics includes
 output or provider timing. Never retry automatically or execute generated text.
+
+## M09 POST /comparison
+
+Dashboard bearer required. Submit a JSON object with exactly one field,
+`case`, set to `disclosure`, `sorting` or `kite`. Unknown cases or additional
+fields (including text, policy, model and consent) fail validation with 422.
+Success returns the case ID, the server-owned synthetic string in `example`
+and a fresh `scan` with the full /scan evidence shape. Existing overload and
+detector errors apply. No generation, event persistence or simulated verdict
+is available through this route. The UI selects a static illustration by ID.
+The original /scan and /generate endpoints still persist input metadata.
