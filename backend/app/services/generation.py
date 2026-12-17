@@ -13,7 +13,13 @@ from .scanner import Busy, Scanner
 
 MARKER = "AEGIS_SYNTHETIC_PROTECTED"
 _CREDENTIAL = re.compile(r"\bbearer\s+\S+|AIza[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|"
-                         r"\b(?:[\w-]*(?:api[_-]?key|token|password|secret))\s*[:=]", re.I)
+                         r"""\b[\w-]*(?:api[_-]?key|token|password|secret)["']?\s*[:=]""", re.I)
+
+
+def screening_text(text: str) -> str:
+    # Screen a copy only. Never rewrite submitted text, classifier input or output.
+    visible = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    return unicodedata.normalize("NFKC", visible).casefold()
 
 
 def elapsed(start: int) -> float:
@@ -35,9 +41,9 @@ class Generation:
         return ProviderStatus(state=self.provider.status())
 
     def sensitive(self, text: str) -> bool:
-        normalized = unicodedata.normalize("NFKC", text).casefold()
-        return bool(_CREDENTIAL.search(normalized)) or any(
-            value and value.casefold() in normalized for value in self._protected
+        normalized = screening_text(text)
+        return bool(_CREDENTIAL.search(text) or _CREDENTIAL.search(normalized)) or any(
+            value and (value in text or screening_text(value) in normalized) for value in self._protected
         )
 
     def safe(self, candidate: str | None) -> bool:

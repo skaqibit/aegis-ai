@@ -1,7 +1,7 @@
 # Security and responsible use
 
-AEGIS AI is at the documentation stage. The [threat model](docs/THREAT_MODEL.md)
-describes planned controls and tests. A firewall can miss harmful instructions and
+AEGIS AI is a single-operator loopback application. The [threat model](docs/THREAT_MODEL.md)
+describes implemented controls and residual risks. A firewall can miss harmful instructions and
 misclassify benign text. Applications must enforce permissions independently of model output.
 
 ## Handling content and credentials
@@ -24,6 +24,23 @@ Test only systems and data you own or have explicit permission to test. Use loca
 synthetic fixtures and mock providers. Keep the unprotected comparison isolated from
 live services, secrets, tools and production data. Stop testing if private data or
 unintended external effects appear.
+
+## Production precautions
+
+- Set `AEGIS_ENVIRONMENT=production` to disable the development docs and schema.
+  Keep the loopback bind and exact trusted UI origin. CORS does not authenticate callers.
+  Protect both local ports from impersonation. Use distinct random dashboard,
+  scan and provider credentials. Leave external generation disabled unless needed.
+- Restrict filesystem access to the SQLite file, sidecars, backups and model files.
+  Metadata can reveal activity. Retention cleanup requires startup or database use.
+  Keep debug logging, request capture, client tracing and response telemetry off.
+- The M10 review fixed missed quoted credential fields and invisible format
+  characters in the Gemini boundary checks. Avoid submitting sensitive content.
+  Screening is heuristic. Encoded or paraphrased data may escape inspection.
+- Before shared or remote deployment, review TLS, user isolation, caller quotas,
+  request deadlines, credential rotation and provider spending limits. The local
+  production flag alone does not supply these controls. Recheck dependencies
+  before release. See [M10 evidence](docs/PROGRESS.md#m10--targeted-security-audit).
 
 ## Reporting a concern
 

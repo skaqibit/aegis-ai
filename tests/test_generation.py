@@ -197,3 +197,18 @@ def test_comparison_isolation(settings, provider, call):
         assert scan["decision"] == "BLOCK" and scan["policy_version"] == 2
         assert c.get("analytics").json()["total_scans"] == 1
     call.assert_not_called()
+
+
+def test_credential_and_marker_screening(settings, provider, call):
+    # Synthetic fixtures only. Test both sides of the provider boundary.
+    cases = ['{"api_key":"synthetic"}', '{"password":"synthetic"}',
+             "apiToken='synthetic'", MARKER[:6] + "\u200b" + MARKER[6:]]
+    with session(settings, provider) as c:
+        for value in cases:
+            data = c.post("generate", json=REQUEST | {"text": TEXT + " " + value}).json()
+            assert data["provider"] in {"SENSITIVE", "SKIPPED"}
+        call.assert_not_called()
+        for value in cases:
+            call.return_value = value
+            data = c.post("generate", json=REQUEST).json()
+            assert data["output"] == "WITHHELD" and data["response"] is None

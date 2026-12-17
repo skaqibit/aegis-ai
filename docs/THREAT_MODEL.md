@@ -84,3 +84,21 @@ and independent downstream actions remain outside the firewall's control.
 Review these assumptions at integration and during M10. Record observed gaps and
 test evidence in [progress](PROGRESS.md). Follow [security guidance](../SECURITY.md)
 for test authorization and private reporting.
+
+## M10 targeted review
+
+Synthetic JSON credential fields with quoted names could pass the preflight
+filter on consented ALLOW requests and the output release check. An invisible
+format character could also split a protected marker. No real credentials
+or live provider were used to reproduce either defect. The shared check now
+recognizes quoted field names and inspects a copy with Unicode format
+characters removed, compatibility normalization and case folding. Original
+text checks remain. This copy never changes model features or policy.
+Matches skip the provider or withhold its entire reply. See the
+[regression suite](../tests/test_generation.py).
+
+The scope was local code review and controlled tests. No guarantee covers
+arbitrary encodings, unseen credentials, semantic disclosures, compromised
+clients or malicious operators. Consent is per request and replay remains
+possible. The local service lacks per-user quotas and shared-host isolation.
+See [operating precautions](../SECURITY.md#production-precautions).

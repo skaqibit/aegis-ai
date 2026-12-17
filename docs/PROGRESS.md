@@ -624,3 +624,53 @@ events, analytics changes or provider calls. No live Gemini requests.
   found no differences. No new dependencies, live calls, commits or pushes.
   Scripted outputs cannot predict provider behavior. Language coverage limits
   remain. Ready for M10 security audit and testing.
+
+## M10 — Targeted security audit
+
+Clean main at 30a1b92 verified by `git status -sb` and
+`git rev-parse --short HEAD`. Read AGENTS and prior progress, roadmap and
+decision guidance. Reviewed local bearer scope, duplicate headers, strict
+schema and byte limits, CORS, production docs, trusted policy, zero-feature
+handling, provider gates, output guard, parameterized SQLite metadata writes,
+logging and inert UI rendering. No additional high-severity defect confirmed
+in these paths. Targeted tracked-file patterns found no matching keys, private
+key headers or populated credential assignments. No exhaustive history scan.
+
+### Confirmed findings and fixes
+
+- High potential confidentiality impact. A quoted JSON API key field reached
+  the mock provider after consent and ALLOW. Quoted API key and password
+  fields also passed output screening. The credential check now accepts a
+  closing quote before the separator.
+- A zero-width format character split the synthetic marker and defeated
+  both checks. Added a format-stripped normalized screening copy while
+  retaining original checks. No classifier or trusted decision changes.
+- With `.\.venv\Scripts\python.exe` relative to the checkout,
+  `-m pytest tests/test_generation.py -k credential_and_marker -q --tb=short`
+  failed before the fix. A synthetic in-memory guard probe also confirmed
+  release of all three samples. The regression now checks zero provider
+  calls and withheld output in the full passing suite.
+
+### Verification
+
+- `-m pip check` passed. `npm.cmd --prefix frontend audit --fetch-retries=0`
+  reported zero vulnerabilities. PowerShell Invoke-RestMethod sent the 52
+  pinned PyPI name/version pairs from requirements-m*.txt to
+  [OSV querybatch](https://google.github.io/osv.dev/post-v1-querybatch/).
+  All 52 results returned without advisory matches. Both registry checks
+  required approved network retries after sandbox failures. These are
+  point-in-time checks of known advisories.
+- `-m pytest -q --tb=short` passed 261 tests. With `npm.cmd --prefix frontend`,
+  `test` passed 30 tests, `run typecheck`, `run lint` and `run build` passed,
+  and `run e2e` passed one production Chrome workflow with isolated SQLite,
+  real local inference and simulated provider responses. No live Gemini calls.
+- `-m scripts.measure_local_latency` used four fixed cases, one warm-up cycle
+  and ten measured cycles, sequentially. Across 40 submissions, engine
+  median / nearest-rank p95 were 1.755 / 2.071 ms. In-process TestClient
+  including authentication, inspection and temporary SQLite writes measured
+  11.069 / 11.915 ms. No network, provider, cold start or concurrency.
+  This small local sample is separate from all historical ML benchmarks.
+- `git diff --check` passed. No model, historical benchmark, dependency or
+  frontend changes. Remaining risks include imperfect secret detection,
+  bearer replay, local host compromise, metadata correlation and missing
+  per-user quotas. See SECURITY.md before M11. No commit or push.
