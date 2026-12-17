@@ -26,7 +26,12 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        codeSplitting: { groups: [{ name: 'translations', test: /[\\/]src[\\/](messages|reasons)\.ts$/ }] },
+        codeSplitting: {
+          groups: [
+            { name: 'translations', test: /[\\/]src[\\/](messages|reasons)\.ts$/ },
+            { name: 'validation', test: /[\\/]node_modules[\\/]zod[\\/]/ },
+          ],
+        },
       },
     },
   },

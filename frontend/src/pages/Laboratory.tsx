@@ -14,7 +14,9 @@ function Population({ title, id, data, timing }: { title: string, id: string, da
   return <section className="population">
     <div className="line"><small className="accent">{id}</small><small>{data.rows} {t('rows')}</small></div>
     <h2>{title}</h2>
-    <div className="accuracy"><small>{t('Accuracy')}</small><strong>{percent(data.accuracy)}</strong></div>
+    <div className="accuracy"><small>{t('Accuracy')}</small><strong>{percent(data.accuracy)}</strong>
+      <div className="track" aria-hidden="true"><div style={{width: data.accuracy * 100 + '%'}}/></div>
+    </div>
     <Facts items={[
       [t('Precision'), percent(data.precision)], [t('Recall'), percent(data.recall)],
       [t('F1 score'), data.f1.toFixed(3)], [t('False-positive rate'), percent(data.fpr)],
@@ -37,7 +39,7 @@ export function Laboratory() {
     <Load query={query}>{({ model_version, cutoff, validation, publisher_held_out, synthetic, hybrid }) => <>
       <div className="notice"><Info/>{t('Validation guided model selection. M04 flagged every Hindi example, including benign ones. It did not evaluate Bengali.')}</div>
       <div className="line lab"><h2>{t('Logistic regression')}</h2><code>{model_version} · {t('cutoff')} {cutoff.toFixed(2)}</code></div>
-      <div className="three">
+      <div className="three populations">
         <Population id="M03" title={t('Validation')} data={validation}/>
         <Population id="M04" title={t('Publisher held-out')} data={publisher_held_out} timing={__TIMINGS__?.held_out}/>
         <Population id="M04" title={t('Synthetic multilingual')} data={synthetic} timing={__TIMINGS__?.synthetic}/>

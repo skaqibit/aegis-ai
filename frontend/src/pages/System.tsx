@@ -1,6 +1,6 @@
 import { LanguagePicker, useLocale } from '../i18n'
 import type { Message } from '../messages'
-import { ArrowUpRight, KeyRound, LogOut, Moon, Sun } from 'lucide-react'
+import { ArrowUpRight, KeyRound, LogOut, Moon, Sun, BookOpen, SlidersHorizontal, Code2, Server, Laptop, Cpu } from 'lucide-react'
 import { baseUrl } from '../api'
 import type { Route } from '../contracts'
 import { Load, useRead, useSession } from '../data'
@@ -12,14 +12,14 @@ export function Policy() {
   const query = useRead(api, 'policies')
   return <>
     <Heading title={t('Policy Center')} description={t('Read-only policy enforced by the local backend.')}><Refresh action={query.retry}/></Heading>
-    <div className="two">
-      <section><h2>{t('Active policy')}</h2><Load query={query}>{p => <Facts items={[
+    <div className="two policy">
+      <section><h2 className="panel-title"><SlidersHorizontal/>{t('Active policy')}</h2><Load query={query}>{p => <Facts items={[
         [t('Identifier'), p.policy_id], [t('Version'), 'v' + p.policy_version],
         [t('Default decision'), <Badge value={p.default_decision}/>], [t('Detector failure'), <Badge value={p.failure_decision}/>],
         [t('Execution'), p.execution_enabled ? t('Enabled') : t('Disabled')],
       ]}/>}</Load>
         <p>{t('Detector failure is an internal rule. The API withholds the verdict on a detector error.')}</p></section>
-      <section><h2>{t('Decision guide')}</h2>
+      <section><h2 className="panel-title"><BookOpen/>{t('Decision guide')}</h2>
         <div className="guide"><Badge value="ALLOW"/><p>{t('Content may continue within existing permissions. This grants no rights.')}</p>
           <Badge value="REVIEW"/><p>{t('Hold the input for review. The API cannot approve it.')}</p>
           <Badge value="BLOCK"/><p>{t('Stop processing. The client cannot override this decision.')}</p></div>
@@ -45,7 +45,7 @@ export function Developer() {
     <Heading title={t('Developer Hub')} description={t('Local REST API · v1')}>
       <a className="button" target="_blank" rel="noreferrer" href={new URL('/docs',base).href}>{t('FastAPI docs')}<ArrowUpRight/></a>
     </Heading>
-    <section><h2>{t('Authentication')}</h2>
+    <div className="developer"><section><h2 className="panel-title"><KeyRound/>{t('Authentication')}</h2>
       <p>{t('Supply one Authorization header with the Bearer scheme. Use your private token in the current shell only. Scan keys permit model status and scans. Other protected reads require dashboard access.')}</p>
       <h3 className="code-title">{t('PowerShell · synthetic input')}</h3>
       <pre>{`$base = "${base}"
@@ -55,9 +55,9 @@ Invoke-RestMethod "$base/models/status" -Headers $headers
 Invoke-RestMethod "$base/scan" -Method Post -Headers $headers -ContentType "application/json" -Body '{"text":"Describe a rainbow."}'`}</pre>
       <p>{t('Each completed scan creates one metadata event. Send 1–4,096 nonblank Unicode characters. Avoid automatic retries if a response is lost.')}</p>
     </section>
-    <section className="reference"><h2>{t('Endpoints')}</h2>
+    <section className="reference"><h2 className="panel-title"><Code2/>{t('Endpoints')}</h2>
       {Object.entries(endpoints).map(([path, description]) => <div key={path}><code>{path === 'scan' ? 'POST' : 'GET'} /{path}</code><p>{t(description)}</p></div>)}
-    </section>
+    </section></div>
   </>
 }
 
@@ -66,8 +66,8 @@ export function Settings() {
   const { api, theme, toggleTheme, disconnect, health, model, dashboard } = useSession()
   return <>
     <Heading title={t('Settings')} description={t('Local connection, session controls and appearance.')}/>
-    <div className="two">
-      <section><h2>{t('Session')}</h2>
+    <div className="two settings">
+      <section><h2 className="panel-title"><Laptop/>{t('Session')}</h2>
         <Facts items={[[t('Endpoint'), baseUrl(api.port)], [t('Access'), dashboard ? t('Dashboard') : t('Scan only')], [t('Credential'), t('Memory only')]]}/>
         <p>{t('Reconnect to replace your token or change the local port. Both actions clear the current session.')}</p>
         <div className="actions"><button onClick={disconnect}><KeyRound/>{t('Reconnect')}</button>
@@ -76,13 +76,13 @@ export function Settings() {
         <h3>{t('Appearance')}</h3>
         <div className="actions themes">{(['dark','light'] as const).map(mode =>
           <button key={mode} aria-pressed={mode === theme} onClick={() => mode !== theme && toggleTheme()}>
-            {mode === 'dark' ? <Moon/> : <Sun/>}{mode === 'dark' ? t('Obsidian glass') : t('Frosted glass')}</button>)}</div>
+            <i className={'swatch ' + mode} aria-hidden="true"/>{mode === 'dark' ? <Moon/> : <Sun/>}{mode === 'dark' ? t('Smoked glass') : t('Frosted glass')}</button>)}</div>
       </section>
       <div className="stack">
-        <section><div className="line"><h2>{t('Local API')}</h2><Refresh action={health.retry}/></div>
+        <section><div className="line"><h2 className="panel-title"><Server/>{t('Local API')}</h2><Refresh action={health.retry}/></div>
           <Load query={health}>{data => <Facts items={[[t('Process'), data.status]]}/>}</Load>
         </section>
-        <section><div className="line"><h2>{t('Model status')}</h2><Refresh action={model.retry}/></div>
+        <section><div className="line"><h2 className="panel-title"><Cpu/>{t('Model status')}</h2><Refresh action={model.retry}/></div>
           <Load query={model}>{m => <Facts items={[
             [t('Ready'), m.ready ? t('Yes') : t('No')], [t('Detector'), t(m.detector_status)], [t('Heuristics'), t(m.heuristic_status)],
             [t('Model'), m.model_version], [t('Engine'), m.engine_version],

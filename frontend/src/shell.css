@@ -1,0 +1,126 @@
+/* Brand and local session */
+.brand { white-space: nowrap; font-size: 19px; font-weight: 740; letter-spacing: -.035em; line-height: 1; gap: 10px }
+.brand span { display: block; width: 4.95em; height: .88em; background: var(--fg); mask: url("/wordmark.svg") center / contain no-repeat }
+.mark { width: 30px; height: 30px; flex: none; background: var(--accent); mask: url("/mark-mono.svg") center / contain no-repeat }
+.locale { position: relative; width: fit-content; flex: none }
+.locale svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none }
+.locale select { min-height: 36px; padding: 6px 28px 6px 33px; min-width: 118px }
+.corner, .preferences { display: flex; align-items: center; gap: 8px }
+.corner { position: absolute; top: 22px; right: 3vw; z-index: 1 }
+.corner select, .preferences select { border: 1px solid transparent; background-color: transparent }
+.corner select:hover, .preferences select:hover { border-color: var(--edge); background-color: var(--glass) }
+.login { min-height: 100dvh; display: grid; padding: 14px; position: relative }
+.login > .brand { position: absolute; z-index: 1; top: 45px; left: 4.5vw; font-size: 23px }
+.login .mark { width: 36px; height: 36px }
+.welcome { display: grid; grid-template-columns: 1fr 1fr; align-items: center }
+.art {
+  display: flex; position: relative; isolation: isolate; flex-direction: column; justify-content: center;
+  align-items: center; align-self: stretch; gap: 6vh; padding: 100px 3.5vw 64px;
+  background-color: var(--surface); border-radius: 20px; border: 1px solid var(--edge); overflow: hidden;
+}
+.art::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse at 50% 46%, var(--highlight), transparent 68%);
+}
+.art .lens { width: min(89%, 49vh, 535px); color: var(--accent) }
+.art h1 { font-size: clamp(27px, 3.3vw, 66px); text-align: center; font-weight: 540; line-height: 1.12; letter-spacing: -.055em }
+.art h1 span { color: var(--muted) }
+.welcome form { width: min(73%,400px); margin: 100px auto 72px }
+.welcome .kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 18px }
+.welcome h2 { font-size: 30px; line-height: 1.25; letter-spacing: -.04em }
+.welcome label { margin-top: 30px }
+.welcome details { margin: 18px 0 24px }
+.welcome details label { margin: 10px 0 }
+.welcome input { min-height: 48px }
+.welcome .primary { width: 100%; min-height: 46px; font-size: 14px; margin-top: 16px }
+.welcome form .line { padding: 14px 0 0 5px }
+.welcome .status { color: var(--muted) }
+
+/* Workspace */
+.shell { --rail: 244px; --gutter: clamp(24px, 3vw, 56px); min-height: 100dvh }
+.skip { position: fixed; left: -500px; top: 10px; z-index: 5; padding: 10px; background: var(--surface) }
+.skip:focus { left: 10px }
+aside, .drawer[open] {
+  display: flex; flex-direction: column; background: var(--rail-glass); padding: 0 12px;
+  border: 1px solid var(--edge); box-shadow: inset 0 1px var(--lip), var(--float);
+  backdrop-filter: blur(22px); border-radius: 17px;
+}
+aside {
+  position: fixed; z-index: 2; inset: 12px auto 12px 12px; width: calc(var(--rail) - 12px); overflow: hidden auto;
+  transition: width .2s ease-out, background-color var(--speed);
+}
+.drawer[open] { margin: 10px; height: calc(100dvh - 20px); width: min(290px, 92vw); background: var(--surface) }
+aside > .line, .drawer > .line { padding: 0 4px 0 9px; min-height: 74px; flex-wrap: nowrap }
+nav h3 { margin: 24px 12px 10px; font-size: 10px; letter-spacing: .115em }
+nav > div + div { margin-top: 26px; border-top: 1px solid var(--line) }
+nav a {
+  position: relative; color: var(--muted); min-height: 42px; margin: 3px 0; border-radius: 8px;
+  padding: 8px 12px; gap: 12px; font-size: 13.5px; font-weight: 510; white-space: nowrap;
+}
+nav a:hover { background: var(--track); color: var(--fg) }
+nav a.active { color: var(--accent); background: var(--tint); font-weight: 610 }
+nav a.active::before { content: ''; position: absolute; inset: 12px auto 12px 0; background: var(--accent); width: 3px; border-radius: 4px }
+nav a svg.lucide { width: 18px; height: 18px }
+.side-foot { margin-top: auto; padding-top: 40px; font-size: 13px }
+.side-foot small { display: block; margin-top: 3px; font: 11px var(--mono) }
+.node { display: flex; gap: 12px; align-items: center; padding: 10px 12px; overflow-wrap: anywhere }
+.node svg { color: var(--muted) }
+.node strong { display: flex; align-items: center; gap: 8px; font-weight: 500 }
+.node.ready strong::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green) }
+.side-foot .line { margin-top: 10px; border-top: 1px solid var(--edge); padding: 18px 4px 18px 12px }
+.workspace { margin-left: var(--rail); transition: margin-left .2s ease-out }
+header, #content { max-width: 1550px; padding-inline: var(--gutter); margin: auto }
+header { height: 76px; display: flex; align-items: center; gap: 20px }
+.crumb { display: flex; gap: 10px; align-items: center; font-size: 13px; font-weight: 500 }
+.crumb span, .crumb svg { color: var(--muted) }
+.crumb svg { width: 14px }
+header .status { padding-right: 21px; border-right: 1px solid var(--edge) }
+#content { padding-block: 19px 48px }
+.mobile { display: none }
+@media (min-width: 961px) {
+  .compact { --rail: 80px }
+  .compact aside { padding: 0 10px }
+  .compact aside .brand span, .compact aside nav span, .compact aside h3, .compact .side-foot .node, .compact .side-foot .line div { display: none }
+  .compact aside > .line { flex-direction: column; padding: 19px 0 0; gap: 14px }
+  .compact aside .line, .compact nav a { justify-content: center; padding-inline: 0 }
+  .compact nav > div { padding-top: 14px; margin-top: 9px }
+}
+@media (max-width: 960px) {
+  aside, .desktop { display: none }
+  .mobile { display: flex }
+  .workspace { margin: 0 }
+  .shell { --gutter: 22px }
+  header { gap: 11px }
+  .welcome form { width: 84% }
+  .art h1 { font-size: 26px }
+}
+@media (max-width: 760px) {
+  .login { display: flex; align-items: center; padding: 94px 22px 38px }
+  .login > .brand { top: 22px; left: 20px; font-size: 17px; gap: 7px }
+  .login .mark { width: 24px; height: 24px }
+  .corner { top: 14px; right: 12px; gap: 1px }
+  .welcome { grid-template-columns: minmax(0,1fr); width: 100%; max-width: 420px; margin: auto; gap: 26px }
+  .art { border: none; padding: 0; background: transparent; gap: 12px }
+  .art::before { display: none }
+  .art .lens { width: min(116px, 14vh) }
+  .art h1 { font-size: 21px; line-height: 1.18; letter-spacing: -.035em }
+  .welcome form { margin: 0; width: 100%; border-top: 1px solid var(--edge); padding-top: 24px }
+  .welcome h2 { font-size: 24px }
+  .welcome .kicker, .crumb { display: none }
+  .welcome label { margin-top: 20px }
+  .shell { --gutter: 16px }
+  header { height: 62px; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line) }
+  header .status { border: 0; padding: 0 }
+  header .mark { width: 23px; height: 23px }
+  .preferences { gap: 0 }
+  .locale select { min-width: 0; padding-left: 29px; padding-right: 22px; background-position: right 6px center }
+  .locale svg { left: 7px }
+  #content { padding-top: 22px }
+  .drawer nav a { min-height: 46px; font-size: 15px }
+}
+@media (max-width: 360px) {
+  header .mark { display: none }
+  header { padding-inline: 5px }
+  .login > .brand { left: 12px }
+  .corner { right: 5px }
+}

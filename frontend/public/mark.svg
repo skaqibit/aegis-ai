@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 52" fill="none">
-  <path fill="#00d9ff" d="M24 0 46 9v14L39 19v-5L24 8 9 14v9q1 12 15 20v9Q2 40 2 23V9z"/>
-  <path fill="#7375ff" d="m24 52 0-9q10-6 13-13l-9-5-4-11 22 12q-2 15-22 26"/>
-  <path fill="#00d9ff" d="m24 14-11 17 10-4 5-2z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="AEGIS AI">
+  <style>
+    path { fill: #4F46E5 }
+    @media (prefers-color-scheme: dark) { path { fill: #A5B4FC } }
+  </style>
+  <path fill-rule="evenodd" d="M0 43 18 5H30L48 43H36L32 34 24 41 16 34 12 43ZM17 24 19 30 24 34 29 30 31 24Z"/>
 </svg>

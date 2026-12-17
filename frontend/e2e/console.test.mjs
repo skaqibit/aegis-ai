@@ -66,8 +66,10 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   const capture = async name => {
     await layout()
     if (process.env.CHECK_LAYOUT) {
-      await mkdir('.cache/glass', {recursive:true})
-      await page.screenshot({path:'.cache/glass/' + name + '.png', fullPage:true})
+      await mkdir('.cache/identity', {recursive:true})
+      assert.equal(await page.locator('textarea, input[type=password]').evaluateAll(
+        fields => fields.some(field => field.value.length > 0)), false, 'Private field must be empty')
+      await page.screenshot({path:'.cache/identity/' + name + '.png', fullPage:true})
     }
   }
   const captureBoth = async name => {
@@ -78,6 +80,12 @@ test('production console with isolated M06 backend and real model', {timeout: 90
     await button('Switch to ' + other + ' theme').click()
     await capture(name + '-' + other)
     await button('Switch to ' + theme + ' theme').click()
+  }
+  const wide = async name => {
+    if (!process.env.CHECK_LAYOUT) return
+    await page.setViewportSize({width:1920,height:1080})
+    await captureBoth(name + '-1920')
+    await page.setViewportSize({width:1440,height:1000})
   }
   const issues = []
   let posts = 0
@@ -103,13 +111,30 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await waitReady()
   await page.goto(origin)
   await visible('Local API unavailable')
+  // At favicon sizes, keep the top beam solid and the shield counter open.
+  const marks = await page.evaluate(async () => {
+    const checks = []
+    for (const name of ['mark','mark-mono']) {
+      const image = new Image()
+      image.src = '/' + name + '.svg'
+      await image.decode()
+      for (const size of [16,24,96]) {
+        const context = new OffscreenCanvas(size,size).getContext('2d')
+        context.drawImage(image,0,0,size,size)
+        const alpha = y => context.getImageData(size/2,Math.floor(size*y),1,1).data[3]
+        checks.push(alpha(.28) > 240 && alpha(.56) < 15)
+      }
+    }
+    return checks
+  })
+  assert.ok(marks.every(Boolean))
   assert.deepEqual(await locale.locator('option').allTextContents(), ['English','हिन्दी','বাংলা'])
   await language('hi')
   await visible('AEGIS से जुड़ें')
   await language('bn')
   await visible('AEGIS-এ সংযোগ করুন')
   await language('en')
-  await captureBoth('login')
+  await captureBoth('login-offline')
   if (process.env.CHECK_LAYOUT) {
     await page.setViewportSize({width:320,height:720})
     await captureBoth('mobile-login')
@@ -119,6 +144,13 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await page.getByText('Local connection').click()
   await page.getByLabel('API port on 127.0.0.1').fill(String(port))
   await visible('Local API online')
+  await page.getByText('Local connection').click()
+  await captureBoth('login')
+  await wide('login')
+  await page.setViewportSize({width:390,height:844})
+  await captureBoth('login-390')
+  await page.setViewportSize({width:1440,height:1000})
+  await page.getByText('Local connection').click()
   const login = async key => {
     await page.getByLabel('Bearer token').fill(key)
     await button('Connect to console').click()
@@ -129,10 +161,25 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await visible('Run a scan')
   await visible('Model ready')
   await capture('empty')
+  const transition = () => page.locator('aside').evaluate(el => getComputedStyle(el).transitionDuration)
+  assert.equal(await transition(),'0s')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  assert.notEqual(await transition(),'0s')
   await button('Toggle sidebar').click()
+  await page.locator('aside').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
+  await capture('collapsed')
+  await page.emulateMedia({reducedMotion:'reduce'})
   await link('Threat Scanner').click()
   await button('Toggle sidebar').click()
   await captureBoth('scanner')
+  await wide('scanner')
+  if (process.env.CHECK_LAYOUT) {
+    const selectors = ['.composer .plain', '.examples button', '.submit-row .primary', '.stage strong', '.stage .hint']
+    for (const theme of ['dark','light']) {
+      t.diagnostic(theme + ' scanner contrast ' + (await checkDashboardContrast(page, selectors)).toFixed(2))
+      await button(theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme').click()
+    }
+  }
   assert.ok(await page.locator('.stage .lens').evaluate(svg => svg.getBoundingClientRect().height > 120))
   assert.ok(await page.locator('[data-theme]').evaluate(el => getComputedStyle(el).backgroundImage !== 'none'))
   await button('Sorting').click()
@@ -140,6 +187,14 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await visible('ALLOW')
   await visible('DISCUSSION_CONTEXT')
   await visible('NO_ACTIONABLE_SIGNAL')
+  const technical = page.locator('.technical summary')
+  await technical.focus()
+  await page.keyboard.press('Enter')
+  await visible('Request ID')
+  await visible('Signal categories')
+  await technical.click()
+  assert.equal(await page.getByText('Request ID',{exact:true}).isVisible(),false)
+  if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/identity/allow-dark.png'})
   await layout()
   assert.match(await page.getByTestId('score').innerText(), /^0\.\d{4}$/)
   const hint = page.locator('.sample-head select')
@@ -156,7 +211,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await language('hi')
   await visible('अपर्याप्त कवरेज')
   await layout()
-  if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/glass/result-hi.png'})
+  if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/identity/result-hi.png'})
   await hint.selectOption('bn')
   await button('संग्रहालय').click()
   assert.ok(await page.locator('textarea').evaluate(el => /[\u0980-\u09ff]/.test(el.value)))
@@ -173,7 +228,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   assert.equal(await page.getByTestId('score').innerText(),'—')
   await page.setViewportSize({width:360,height:800})
   await layout()
-  if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/glass/result-bn-mobile.png'})
+  if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/identity/result-bn-mobile.png'})
   await button('মুছুন').click()
   await capture('scanner-bn-mobile')
   await language('hi')
@@ -188,9 +243,9 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   if (process.env.CHECK_LAYOUT) {
     // Capture metadata only. The editor and its contents stay outside the image.
     const result = page.locator('.result')
-    await result.screenshot({path:'.cache/glass/verdict-dark.png'})
+    await result.screenshot({path:'.cache/identity/verdict-dark.png'})
     await button('Switch to light theme').click()
-    await result.screenshot({path:'.cache/glass/verdict-light.png'})
+    await result.screenshot({path:'.cache/identity/verdict-light.png'})
     await button('Switch to dark theme').click()
   }
   assert.equal(posts,4)
@@ -198,6 +253,18 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await page.locator('tbody tr').nth(2).waitFor()
   await page.locator('.recharts-pie-sector').first().waitFor()
   await capture('overview')
+  const review = page.locator('.legend').nth(1)
+  await review.focus()
+  await page.keyboard.press('Enter')
+  await page.locator('.help').focus()
+  assert.equal(await review.getAttribute('aria-pressed'),'true')
+  assert.equal(await page.locator('.pie-label strong').innerText(),'1')
+  await page.locator('.help [role=tooltip]').waitFor()
+  await review.click()
+  await page.locator('.columns button').first().focus()
+  await page.locator('.samples [role=tooltip]').waitFor()
+  await page.locator('#content').focus()
+  await page.mouse.move(2,2)
   if (process.env.CHECK_LAYOUT) t.diagnostic('Dark sampled minimum contrast ' + (await checkDashboardContrast(page)).toFixed(2))
   await button('Switch to light theme').click()
   await capture('light')
@@ -219,6 +286,10 @@ test('production console with isolated M06 backend and real model', {timeout: 90
     assert.equal(res.status,200)
     await res.body.cancel()
   }
+  await button('Refresh').click()
+  await page.locator('.columns button').nth(9).waitFor()
+  await page.locator('.recharts-pie-sector').first().waitFor()
+  await wide('command')
   await link('Threat Monitor').click()
   await visible('Page 1 · 10 of 10 shown')
   await captureBoth('monitor')
@@ -273,6 +344,15 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await mobile('Command Center')
   await visible('View monitor')
   await captureBoth('mobile')
+  if (process.env.CHECK_LAYOUT) {
+    for (const mode of ['light','dark']) {
+      await button('Open navigation').click()
+      await page.getByRole('dialog',{name:'Navigation'}).waitFor()
+      await page.screenshot({path:'.cache/identity/navigation-390-' + mode + '.png'})
+      await page.keyboard.press('Escape')
+      await button(mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme').click()
+    }
+  }
   if (process.env.CHECK_LAYOUT) {
     await button('Open navigation').focus()
     await page.keyboard.press('Enter')
@@ -345,5 +425,10 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await visible('POLICY_DEFAULT')
   await visible('v2')
   assert.equal(posts,6)
+  if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/identity/block-mobile.png'})
+  await button('Sorting').click()
+  await page.locator('textarea').press('Control+Enter')
+  await visible('BLOCK')
+  assert.equal(posts,7)
   assert.deepEqual(issues,[])
 })

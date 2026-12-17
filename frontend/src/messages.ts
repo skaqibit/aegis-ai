@@ -1,5 +1,14 @@
 // English source text is the key. Each pair is [Hindi, Bengali].
 export const messages = {
+  'Technical details': ['तकनीकी विवरण', 'প্রযুক্তিগত বিবরণ'],
+  'Decision evidence': ['निर्णय के आधार', 'সিদ্ধান্তের প্রমাণ'],
+  'Scans with ML features': ['एमएल विशेषताओं वाले स्कैन', 'এমএল বৈশিষ্ট্যযুক্ত স্ক্যান'],
+  'Retained scans with one or more matched TF-IDF features. Coverage does not measure accuracy.': ['सहेजे गए स्कैन जिनमें एक या अधिक TF-IDF विशेषताएँ मिलीं। कवरेज सटीकता का माप नहीं है।', 'অন্তত একটি TF-IDF বৈশিষ্ট্য মেলা সংরক্ষিত স্ক্যান। কভারেজ সঠিকতার মাপ নয়।'],
+  'No scans to analyze yet. Run your first scan to populate this view.': ['अभी कोई स्कैन नहीं है। यहाँ आँकड़े देखने के लिए पहला स्कैन करें।', 'এখনও স্ক্যান নেই। এখানে তথ্য দেখতে প্রথম স্ক্যান করুন।'],
+  'Most recent': ['सबसे हाल का', 'সর্বশেষ'],
+  'Local inspection': ['स्थानीय जाँच', 'স্থানীয় পরীক্ষা'],
+  'Smoked glass': ['गहरा काँच', 'গাঢ় কাচ'],
+  'Scanner shortcut': ['स्कैनर शॉर्टकट', 'স্ক্যানারের শর্টকাট'],
   'Interface language': ['इंटरफ़ेस की भाषा', 'ইন্টারফেসের ভাষা'],
   'Command Center': ['कमांड सेंटर', 'কমান্ড সেন্টার'],
   'Threat Scanner': ['खतरा स्कैनर', 'ঝুঁকি স্ক্যানার'],

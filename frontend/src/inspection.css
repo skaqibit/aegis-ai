@@ -1,0 +1,88 @@
+.scanner { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); padding: 0; align-items: start }
+.scanner section { background: none; border: none; box-shadow: none; backdrop-filter: none; border-radius: 0; padding-top: 0 }
+.scanner .result {
+  border-left: 1px solid var(--edge); display: flex; flex-direction: column; align-self: stretch;
+  border-radius: 0 var(--radius) var(--radius) 0; background-color: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+.composer form > .line:first-child, .result > h2 { min-height: 68px; border-bottom: 1px solid var(--line); margin-bottom: 20px }
+.composer .plain { font-size: 12px; margin-right: -6px }
+.editor { background: var(--input); border: 1px solid var(--outline); border-radius: 10px; transition: border-color var(--speed), box-shadow var(--speed) }
+.editor:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--tint) }
+.editor textarea { padding: 16px 18px; outline: none; margin: 0; min-height: clamp(212px, 28vh, 360px); border: 0; background: transparent; resize: vertical; font: 14px/1.8 var(--mono) }
+.editor .line { padding: 11px 16px; border-top: 1px solid var(--line) }
+.editor small { font: 11px var(--mono) }
+.sample-head { margin: 20px 0 12px }
+.sample-head h3 { margin: 0 }
+.sample-head label { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-size: 12px }
+.sample-head select { min-height: 34px; color: var(--fg); padding-block: 6px; font-size: 13px }
+.examples button { font-size: 13px; min-height: 34px; padding: 6px 10px; gap: 7px; box-shadow: none; background: var(--track); border-color: transparent }
+.examples svg { color: var(--muted); width: 15px; height: 15px }
+.submit-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 24px }
+.submit-row .primary { min-height: 43px; padding-inline: 18px; font-size: 14px }
+.submit-row kbd { color: var(--muted); font-size: 11px }
+.submit-row + .hint { margin-top: 16px }
+.stage { flex: 1; min-height: 300px; max-width: 40ch; align-self: center; gap: 7px; padding-bottom: 65px }
+.stage .lens { color: var(--accent); width: 154px; height: 134px; margin-bottom: 12px }
+.stage strong { font-size: 21px; font-weight: 550; letter-spacing: -.025em }
+.stage .hint { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--edge) }
+.verdict {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+  border-radius: 10px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px; animation: present .2s ease-out;
+}
+.verdict .badge { font: 650 23px/1.2 "Geist Variable", sans-serif; padding: 0; gap: 9px; background: transparent; letter-spacing: -.035em }
+.verdict .badge svg { width: 23px; height: 23px }
+.verdict strong { flex-basis: 100%; font-size: 14px; font-weight: 500; color: var(--fg) }
+.verdict-metrics { display: flex; align-items: center; gap: 14px; font: 12px var(--mono); flex-wrap: wrap }
+.verdict-metrics span { display: flex; gap: 6px; align-items: center }
+.verdict-metrics svg { width: 14px; height: 14px }
+.detectors { display: flex; flex-wrap: wrap; gap: 14px; padding: 19px 0 }
+.detectors > div { display: flex; align-items: flex-start; gap: 8px; flex: 1 0 auto; max-width: 100%; color: var(--muted); font-size: 13px }
+.detectors svg { margin-top: 2px }
+.detectors b { display: block; margin-top: 4px; font: 520 12px/1.5 var(--mono); overflow-wrap: anywhere }
+.detectors b:not(.HIGH) { color: var(--fg) }
+.coverage { padding: 14px 16px; border-radius: 9px; background: var(--track); font-size: 13px; color: var(--muted) }
+.coverage .line { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end }
+.coverage .line > div:last-child { text-align: right }
+.coverage b { display: block; color: var(--fg); font: 500 21px var(--mono); margin-top: 4px }
+.coverage p { font-size: 12px }
+.coverage.uncovered { background: color-mix(in srgb,var(--amber) 8%,transparent) }
+.uncovered b, .uncovered p { color: var(--amber) }
+.reasons { display: grid; gap: 11px }
+.reasons li { position: relative; padding-left: 16px }
+.reasons li::before { content: ''; position: absolute; top: 8px; left: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--accent) }
+.reasons p { font-size: 13px; margin: 0; color: var(--fg) }
+.reasons code { font-size: 11px }
+.versions { display: flex; gap: 8px 22px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 20px 0 14px }
+.versions code { color: var(--fg); margin-left: 5px }
+.technical { border-top: 1px solid var(--edge); padding-top: 7px }
+.technical dd { max-width: 65% }
+.technical h3 { margin-top: 10px }
+.codes { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px }
+.codes code { padding: 4px 8px; border-radius: 6px; background: var(--track); font-size: 11px }
+.detail > .badge { margin-top: 23px }
+.detail .detectors { margin-top: 20px; border-block: 1px solid var(--edge) }
+@media (min-width: 961px) and (min-height: 800px) {
+  .composer { position: sticky; top: 10px }
+}
+@media (max-width: 1150px) {
+  .submit-row kbd { display: none }
+  .submit-row .primary { width: 100% }
+}
+@media (max-width: 760px) {
+  .scanner { grid-template-columns: minmax(0,1fr) }
+  .scanner .result { border-radius: 0 0 var(--radius) var(--radius); border-left: none; border-top: 1px solid var(--edge) }
+  .composer form > .line:first-child, .result > h2 { min-height: 58px; margin-bottom: 16px }
+  .editor textarea { min-height: 178px; padding: 13px; font-size: 16px }
+  .examples { gap: 7px }
+  .examples button { min-height: 38px; font-size: 12px; padding-inline: 9px }
+  .examples button svg { display: none }
+  .sample-head { margin-top: 14px }
+  .sample-head label { gap: 6px }
+  .stage { padding: 0 6px 20px }
+  .stage .lens { width: 115px; height: 100px }
+  .detectors > div { flex-basis: 130px }
+  .verdict-metrics { font-size: 11px; gap: 8px }
+  .verdict { padding: 13px }
+}

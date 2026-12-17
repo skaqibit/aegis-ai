@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="AEGIS AI">
+  <style>
+    path { fill: #18181B }
+    @media (prefers-color-scheme: dark) { path { fill: #FAFAFA } }
+  </style>
+  <path fill-rule="evenodd" d="M0 43 18 5H30L48 43H36L32 34 24 41 16 34 12 43ZM17 24 19 30 24 34 29 30 31 24Z"/>
+</svg>

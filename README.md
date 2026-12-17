@@ -1,4 +1,4 @@
-# AEGIS AI
+# <img src="frontend/public/mark.svg" width="36" height="36" alt=""> AEGIS AI
 
 **DOOMSNIGHT 2026 · Tier 3 · Problem Statement 02**
 

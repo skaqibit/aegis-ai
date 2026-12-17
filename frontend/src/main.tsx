@@ -6,13 +6,13 @@ import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react
 import { LazyMotion, domAnimation, MotionConfig } from 'motion/react'
 import * as motion from 'motion/react-m'
 import {
-  Activity, ArrowRight, BookOpen, ChevronRight, Cpu, KeyRound, LayoutDashboard, LockKeyhole,
+  Activity, ArrowRight, BookOpen, ChevronRight, Cpu, LayoutDashboard, Info, Monitor as MonitorIcon, ChevronDown,
   LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, ShieldCheck,
   Sun, X, RefreshCw, LoaderCircle, SlidersHorizontal,
 } from 'lucide-react'
 import { ApiError, client, validPort, type Api } from './api'
 import { Session, useRead, useSession } from './data'
-import { Brand, ShieldLens } from './ui'
+import { Brand, Monogram } from './ui'
 import { Dashboard, Monitor } from './pages/Operations'
 import { Scanner } from './pages/Scanner'
 import { Laboratory } from './pages/Laboratory'
@@ -72,19 +72,20 @@ function Login({ connect, initialPort, expired }: {
     }
   }
   return <main className="login">
-    <section className="welcome">
-      <div className="art"><Brand /><ShieldLens />
+    <Brand />
+    <div className="welcome">
+      <div className="art"><Monogram large/>
         <div><h1>{t('Protect the Prompt.')}<br/><span>{t('Secure the Intelligence.')}</span></h1></div>
       </div>
       <form onSubmit={submit} autoComplete="off">
-        <span className="key"><KeyRound /></span>
+        <div className="kicker"><MonitorIcon/>{t('Local inspection')}</div>
         <h2>{t('Connect to AEGIS')}</h2>
         <p>{t('Enter your local API token to open the security console.')}</p>
         <label>{t('Bearer token')}<input type="password" required autoComplete="off" spellCheck={false}
           disabled={busy} placeholder={t('Paste your token')} /></label>
-        <div className="hint"><LockKeyhole />{t('Held in memory until you disconnect or reload.')}</div>
+        <div className="hint"><Info />{t('Held in memory until you disconnect or reload.')}</div>
         <details open={initialPort !== 8000}>
-          <summary><SlidersHorizontal />{t('Local connection')}</summary>
+          <summary><SlidersHorizontal />{t('Local connection')}<ChevronDown/></summary>
           <label>{t('API port on 127.0.0.1')}<input inputMode="numeric" disabled={busy} value={port}
             onChange={e => setPort(e.target.value)} /></label>
           {!valid && <p role="alert">{t('Use a port from 1 to 65535.')}</p>}
@@ -95,15 +96,15 @@ function Login({ connect, initialPort, expired }: {
           {!valid ? t('Invalid port') : health.data ? t('Local API online') : health.error ? t('Local API unavailable') : t('Checking API…')}</span>
           <button className="icon" type="button" onClick={health.retry} aria-label={t('Check API')}><RefreshCw /></button></div>
       </form>
-    </section>
+    </div>
   </main>
 }
 
-function Navigation({ close }: { close?: () => void }) {
+function Navigation({ close, compact, toggle }: { close?: () => void, compact?: boolean, toggle?: () => void }) {
   const { t } = useLocale()
   const { dashboard, disconnect, api, model } = useSession()
   return <>
-    <div className="line"><Brand />{close && <button className="icon" aria-label={t('Close navigation')} onClick={close}><X/></button>}</div>
+    <div className="line"><Brand />{toggle && <button className="icon desktop" aria-label={t('Toggle sidebar')} aria-expanded={!compact} title={t('Toggle sidebar')} onClick={toggle}>{compact ? <PanelLeftOpen/> : <PanelLeftClose/>}</button>}{close && <button className="icon" aria-label={t('Close navigation')} onClick={close}><X/></button>}</div>
     <nav aria-label={t('Main')}>
       {([t('Workspace'), t('System')]).map((group,i) => <div key={group}>
         <h3>{group}</h3>
@@ -112,7 +113,7 @@ function Navigation({ close }: { close?: () => void }) {
       </div>)}
     </nav>
     <div className="side-foot">
-      <div className="node"><Cpu/><div><strong>{model.data?.ready ? t('Model ready') : model.error ? t('Status unavailable') : model.data ? t('Model degraded') : t('Checking…')}</strong>
+      <div className={'node' + (model.data?.ready ? ' ready' : '')}><Cpu/><div><strong>{model.data?.ready ? t('Model ready') : model.error ? t('Status unavailable') : model.data ? t('Model degraded') : t('Checking…')}</strong>
         <small>{model.data?.model_version ?? '—'}</small></div></div>
       <div className="line"><div><strong>{dashboard ? t('Dashboard') : t('Scan only')}</strong><small>127.0.0.1:{api.port}</small></div>
         <button className="icon" aria-label={t('Disconnect')} title={t('Disconnect')} onClick={disconnect}><LogOut /></button></div>
@@ -136,22 +137,22 @@ function Console() {
   }, [current])
   return <div className={'shell' + (compact ? ' compact' : '')}>
     <a href="#content" className="skip" onClick={e => { e.preventDefault(); document.getElementById('content')?.focus() }}>{t('Skip to content')}</a>
-    <aside><Navigation /></aside>
+    <aside><Navigation compact={compact} toggle={() => setCompact(!compact)} /></aside>
     <dialog ref={menu} className="drawer" aria-label={t('Navigation')}><Navigation close={() => menu.current?.close()} /></dialog>
     <div className="workspace">
       <header>
-        <button className="icon desktop" aria-label={t('Toggle sidebar')} aria-expanded={!compact} title={t('Toggle sidebar')} onClick={() => setCompact(!compact)}>{compact ? <PanelLeftOpen/> : <PanelLeftClose/>}</button>
         <button className="icon mobile" aria-label={t('Open navigation')} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu/></button>
+        <i className="mobile mark" aria-hidden="true"/>
         <div className="crumb"><span>{t('Console')}</span><ChevronRight/>{current && t(current.title)}</div>
         <span className={'status ml-auto ' + (health.data ? 'up' : '')}>{health.data ? t('API online') : health.error ? t('API offline') : t('Checking')}</span>
-        <LanguagePicker/><ThemeButton theme={theme} toggle={toggleTheme}/>
+        <div className="preferences"><LanguagePicker/><ThemeButton theme={theme} toggle={toggleTheme}/></div>
       </header>
       <main id="content" tabIndex={-1}>
         {!dashboard && <div className="notice">{t('Scan-only access. Dashboard data requires a dashboard token.')}</div>}
         {(model.error || model.data?.ready === false) && <div className="notice" role="alert">
           {model.error ? t(model.error.message) : t('Model degraded') + ' · ' + model.data?.detector_status}
           <button onClick={model.retry}>{t('Check readiness')}</button></div>}
-        <motion.div key={pathname} initial={{ y: 4 }} animate={{ y: 0 }} transition={{duration: .16}}>
+        <motion.div key={pathname} initial={{ y: 6 }} animate={{ y: 0 }} transition={{ duration: .2, ease: 'easeOut' }}>
           <Routes>
             {pages.filter(p => dashboard || ('shared' in p && p.shared)).map(({path, page: Page}) => <Route key={path} path={path} element={<Page/>}/>)}
             <Route path="*" element={<Navigate replace to={dashboard ? '/' : '/scanner'}/>} />
@@ -214,7 +215,7 @@ function App() {
       <Login connect={connect} initialPort={api.port} expired={expired}/></> :
       <Session.Provider value={{ api, health, model, analytics, dashboard, theme, toggleTheme,
         disconnect: () => logout(api), refresh, scanned: refresh }}>
-        {access === 'checking' ? <div className="skeleton" role="status" aria-label={t('Checking access')}/> : <Console />}
+        {access === 'checking' ? <div className="skeleton" role="status" aria-label={t('Checking access')}><span>{t('Checking access')}</span></div> : <Console />}
       </Session.Provider>}
   </div>
 }

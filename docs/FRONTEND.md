@@ -1,4 +1,4 @@
-# M07.1 and M07.2 · Local security console
+# M07.3 · Local security console
 
 The React console uses the [M06 API](API_SPECIFICATION.md) on IPv4 loopback.
 Use a trusted checkout and browser on a private machine. The API uses HTTP
@@ -54,6 +54,37 @@ gets 403 on dashboard access and retains Scanner, Developer Hub and Settings.
 Reload or disconnect to clear the in-memory session. Decline browser
 password saving and avoid recording developer tools during a session.
 
+## Identity and controls
+
+The geometric A encloses a shield in negative space. Reuse the
+[accent mark](../frontend/public/mark.svg), [monochrome mark](../frontend/public/mark-mono.svg)
+or [outlined wordmark](../frontend/public/wordmark.svg). These SVGs have
+transparent backgrounds and adapt to the system color scheme. In the console
+their silhouettes use the active [theme tokens](../frontend/src/theme.css).
+The login illustration repeats the outer contour of the A. Geist and
+JetBrains Mono are bundled locally.
+
+The sidebar toggle switches between labels and icons. At widths up to
+960 px the menu opens a modal drawer. Escape dismisses the drawer and
+event details. The system reduced-motion preference disables CSS animations
+and the Motion route transition. Keyboard focus stays visible.
+
+On Command Center, focus or hover over a decision to inspect its count.
+Activate a legend row to pin it and activate again to release. The arc
+represents the share of all retained decisions. The latency bars show at most
+ten recent scans, oldest at left. Each bar is relative to the slowest in
+that sample. Hover or focus for its UTC timestamp and engine time. Mean,
+minimum and maximum describe all retained scans. Coverage uses the fraction
+of retained M06 events with an AVAILABLE ML detector. A feature match gives
+no accuracy guarantee.
+
+Use **Analyze input** or Ctrl+Enter (Command+Enter on macOS) in the editor
+to submit. The result shows the server decision, risk, time, detector
+states, feature count, score eligibility and ordered reasons. Expand
+**Technical details** for signal categories, version, length and request ID.
+The event drawer only shows retained fields. A zero-feature warning stays
+visible even when the disclosure is closed.
+
 | Page | Data and controls |
 | --- | --- |
 | Command Center | `/analytics`, `/models/status` and `/health`. Retained totals span clients and policies. Review and insufficient coverage can overlap. Latency covers engine work. A dash indicates unavailable data. Refresh for other clients' activity. |
@@ -87,10 +118,16 @@ an isolated loopback Vite preview and M06 instance on temporary ports with
 random test credentials and disposable SQLite storage. The suite uses real
 scans and isolates simulated failures. It does not enable tracing or video.
 Set `$env:CHECK_LAYOUT = "1"` for optional empty-login and metadata-only
-screenshots under the ignored `frontend/.cache/glass/` directory. The test
+screenshots under the ignored `frontend/.cache/identity/` directory. The test
 uses a separate server-side policy and temporary database for BLOCK.
 Default policy scans use the normal backend. No prompts or credentials
 are captured in the images.
+
+Desktop captures include `login-dark.png`, `login-light.png`, `overview.png`
+(dark), `light.png`, `scanner-dark.png` and `scanner-light.png`. The 1920 px
+series uses `login-1920-*`, `command-1920-*` and `scanner-1920-*`. The
+390 px drawer uses `navigation-390-*`. Separate verdict captures crop
+out the input pane. Earlier M07.2 captures remain under `frontend/.cache/glass/`.
 
 M07 ends at input inspection. M08 can add an opt-in server adapter after
 defining its consent and response contracts. No provider key, chat route,

@@ -472,3 +472,58 @@ the final pass.
 See the [coverage limitations and follow-up plan](MULTILINGUAL_PLAN.md).
 Ready for a separately authorized M08 with explicit consent, mocked failures
 and local-only verification. No training, provider integration, commits or pushes.
+
+## M07.3 — Visual identity and product design (2026-12-17 IST)
+
+### Baseline and first browser pass
+
+- `git rev-parse --short HEAD` returned 4c0a74e. Initial
+  `git --no-optional-locks status --short --branch` showed clean main
+  tracking origin/main. Reviewed contributor guidance, mission records,
+  existing UI, charts, contracts, localization and Playwright workflows.
+- Introduced an A monogram, graphite and pearl tokens, responsive floating
+  navigation, a new decision and latency view and a split inspection workspace.
+  Kept authentication, route clients, frozen model and policy unchanged.
+- `npm.cmd --prefix frontend run typecheck` and `npm.cmd --prefix frontend run lint`
+  passed. `npm.cmd --prefix frontend test` passed 28 tests.
+  `npm.cmd --prefix frontend run build` passed with a 505.49 kB main chunk
+  warning. `$env:CHECK_LAYOUT='1'; npm.cmd --prefix frontend run e2e`
+  passed in 27.11 s against real M06. Sampled contrast minima 7.23 dark
+  and 5.34 light. Reviewed login, populated dashboard, native scripts,
+  scanner, verdicts, mobile menu and laboratory at 390, 1440 and 1920 px.
+  Disabled action contrast and dense contours in the mark needed refinement.
+
+### M07.3 exit verification — PASS
+
+- Restored opaque disabled labels, opened the negative space in the
+  monogram, drew the SVG wordmark and separated Zod into a cacheable
+  validation chunk. The intermediate rerun passed in 15.68 s. Added
+  checks for reduced and normal sidebar motion and clipped the login
+  contour lines away from the shield opening.
+- Final `npm.cmd --prefix frontend run typecheck`, `npm.cmd --prefix frontend run lint`,
+  `npm.cmd --prefix frontend test` (28 passed) and `npm.cmd --prefix frontend run build`
+  passed. Main JS 412.28 kB, no size warning. No package changes.
+- `$env:CHECK_LAYOUT='1'; npm.cmd --prefix frontend run e2e` passed
+  the production Chrome workflow in 21.58 s. Verified the seven local
+  API integrations, empty history, eleven retained scans, paging,
+  scope restrictions, error paths, ALLOW, REVIEW and separate restrictive
+  test policy BLOCK. Checked en, hi, bn, absent ML coverage, keyboard
+  submission, chart focus and pinning, evidence disclosure and mobile navigation.
+  Both SVG marks retained the opening at 16, 24 and 96 px.
+- Sampled text contrast minima in dark and light were 7.23 and 5.34
+  on Command Center, 6.62 and 6.60 on Threat Scanner. Inspected updated
+  layouts including collapsed navigation and the final login. Python
+  stdin via `.\.venv\Scripts\python.exe -` verified 60 PNG headers and
+  end markers in `frontend/.cache/identity/`, three valid SVGs and
+  144 local Markdown links on the final check. See the [capture guide](FRONTEND.md).
+  No full accessibility audit, physical-device or cross-browser verification.
+- `git check-ignore frontend/.cache/identity/overview.png frontend/dist/index.html`
+  matched both paths. `git diff --check` passed with LF conversion notices.
+  `git diff --exit-code 4c0a74e -- backend ml models benchmarks datasets tests docs/EVALUATION_REPORT.md docs/TRAINING_REPORT.md docs/FIREWALL_EVALUATION_REPORT.md frontend/package.json frontend/package-lock.json`
+  returned no differences. `Get-ChildItem models -Recurse -Filter *.joblib | Get-FileHash -Algorithm SHA256`
+  matched both frozen pins. `git --no-optional-locks status --short --untracked-files=all`
+  showed frontend and documentation work only. HEAD remains 4c0a74e.
+
+Pytest skipped for this frontend-only mission. The browser used the
+existing backend and real classifier. The [multilingual limits](MULTILINGUAL_PLAN.md)
+are unchanged. No provider integration, commit or push. Stop at M07.3.

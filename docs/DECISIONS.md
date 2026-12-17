@@ -72,6 +72,14 @@ and reference any entry it supersedes.
 | D29 | Keep D18 and D21. Return a null API score without matched features. Require positive coverage and AVAILABLE before displaying any score. | The engine still ignores the intercept-only label. Older backend responses are also guarded. Clients must handle nullable scores. |
 | D30 | Explain ordered codes locally. Display the M07.2 vocabulary check separately for the measured model version. | The interface describes evidence without attributing decisions to tokens. Tiny unlabeled probes measure vocabulary overlap only. No new historical scores or model claims. |
 
+## M07.3 decisions — 2026-12-17
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D31 | Pair the aggregate decision arc with a chronological strip of up to ten actual event latencies. Keep all-retained mean, minimum and maximum separate. | The API has a recent sample and aggregate counts. It cannot establish time trends or equal sampling intervals. Empty states have no generated points. |
+| D32 | Display model readiness independently from per-input coverage. Show warnings, score eligibility, verdict and reasons before expandable technical details. | An available model may match zero features. Static API identifiers stay available while the first view emphasizes the operational decision and its limits. |
+| D33 | Render local geometric SVG assets, native controls and a shared theme token set. | Theme changes require no downloaded graphics or third-party services. Preserve keyboard and reduced-motion behavior. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

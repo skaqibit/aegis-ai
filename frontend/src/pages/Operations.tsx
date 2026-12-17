@@ -1,6 +1,6 @@
 import { useLocale } from '../i18n'
 import { lazy, Suspense, useRef, useState } from 'react'
-import { ArrowRight, CirclePause, ScanSearch, BrainCircuit, ChartNoAxesColumn, ChartPie, ChevronLeft, ChevronRight, Clock3, Database, ListFilter, ScanLine, X } from 'lucide-react'
+import { ArrowRight, Activity, Cpu, Info, ChevronDown, ChartNoAxesColumn, ChartPie, ChevronLeft, ChevronRight, Clock3, Database, ListFilter, ScanLine, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { decision, risk, type EventRow, type Result } from '../contracts'
 import { Load, useRead, useSession } from '../data'
@@ -41,34 +41,53 @@ function Events({ items, filtered = false }: { items: EventRow[], filtered?: boo
 
 function Distribution({ data }: { data: Result<'analytics'> }) {
   const { t } = useLocale()
-  const [active, setActive] = useState<number>()
+  const [pinned, setPinned] = useState<number>()
+  const [hover, setActive] = useState<number>()
   const series = decision.options.map(name => ({ name, value: data.decisions[name] }))
+  const active = hover ?? pinned
   const selected = active === undefined ? undefined : series[active]
-  return <div className="two distribution">
-    <section className="decision-panel">
-      <h2 className="panel-title"><ChartPie/>{t('Decision distribution')}</h2>
+  const count = number(selected?.value ?? data.total_scans)
+  return <section className="decision-panel">
+      <div className="line"><h2 className="panel-title"><ChartPie/>{t('Decision distribution')}</h2>
+        <small>{t('Across retained scans')}</small>
+      </div>
       <div className="donut">
         <div className="pie">
+          <svg className="arc" viewBox="0 0 264 142" fill="none" aria-hidden="true">
+            <path d="M22 132a110 110 0 0 1 220 0" stroke="var(--track)" strokeWidth="32"/>
+            <path d="M46 132a86 86 0 0 1 172 0" stroke="var(--muted)" strokeWidth="4" strokeDasharray="1 5"/>
+          </svg>
           {data.total_scans > 0 && <Suspense fallback={null}>
             <DecisionPie series={series} active={active} setActive={setActive}/>
           </Suspense>}
-          <div className="pie-label"><strong>{number(selected?.value ?? data.total_scans)}</strong>{selected?.name ?? t('Total scans')}</div>
+          <div className="pie-label">
+            <strong className={selected?.name} style={{fontSize: Math.min(42, 218 / count.length)}}>{count}</strong>
+            {selected?.name ?? t('Total scans')}
+          </div>
         </div>
         <div className="decision-list">
           <div className="legend-head"><span>{t('Verdict')}</span><span>{t('Scans')}</span><span>{t('Share')}</span></div>
           {series.map(({name, value}, i) => {
             const Icon = icons[name]
-            return <div className="legend" key={name} tabIndex={0}
+            return <button className="legend" key={name} aria-pressed={pinned === i}
+              onClick={() => setPinned(pinned === i ? undefined : i)}
               onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(undefined)}
-              onFocus={() => setActive(i)} onBlur={() => setActive(undefined)}>
+              onFocus={e => { if (e.target.matches(':focus-visible')) setActive(i) }}
+              onBlur={() => setActive(undefined)}>
               <span className={'legend-label ' + name}><Icon/>{name}</span><strong>{number(value)}</strong>
               <b>{data.total_scans ? percent(value / data.total_scans) : '—'}</b>
-            </div>
+            </button>
           })}
         </div>
       </div>
+      {!data.total_scans && <p className="first-scan">{t('No scans to analyze yet. Run your first scan to populate this view.')}</p>}
+      <Latency data={data}/>
     </section>
-    <section className="risk-panel"><h2 className="panel-title"><ChartNoAxesColumn/>{t('Risk distribution')}</h2>
+}
+
+function RiskPanel({ data }: { data: Result<'analytics'> }) {
+  const { t } = useLocale()
+  return <section className="risk-panel"><h2 className="panel-title"><ChartNoAxesColumn/>{t('Risk distribution')}</h2>
       <div className="bars">{risk.options.map(level => {
         const count = data.risk_distribution[level]
         return <div key={level}><div className="line"><span>{t(level).toLowerCase()}</span>
@@ -76,50 +95,86 @@ function Distribution({ data }: { data: Result<'analytics'> }) {
           <div className="track"><div className={level} style={{width: (count/(data.total_scans || 1) * 100) + '%'}}/></div></div>
       })}</div>
     </section>
+}
+
+function Latency({ data }: { data: Result<'analytics'> }) {
+  const { t, language } = useLocale()
+  const recent = data.recent_activity.slice().reverse()
+  const [index, setIndex] = useState<number>()
+  const current = index === undefined ? undefined : recent[index]
+  const high = Math.max(0, ...recent.map(item => item.latency_ms))
+  return <div className="latency">
+    <div><span className="panel-title"><Clock3/>{t('Mean latency')}</span>
+      <strong>{latency(data.latency.mean_ms)}</strong>
+    </div>
+    <div className="extremes">
+      <span>{t('Min')} <b>{latency(data.latency.min_ms)}</b></span>
+      <span>{t('Max')} <b>{latency(data.latency.max_ms)}</b></span>
+    </div>
+    {recent.length > 0 && <div className="samples">
+      <div className="columns">{recent.map((item,i) => {
+        const label = stamp(item.timestamp, language) + ' UTC · ' + latency(item.latency_ms)
+        return <button key={item.event_id} aria-label={label} aria-pressed={index === i}
+          onMouseEnter={() => setIndex(i)} onMouseLeave={() => setIndex(undefined)}
+          onFocus={() => setIndex(i)} onBlur={() => setIndex(undefined)}
+          onClick={() => setIndex(i)}>
+          <i style={{ height: (high ? item.latency_ms / high * 100 : 0) + '%' }}/>
+        </button>
+      })}</div>
+      <small>{current ? latency(current.latency_ms) : t('Most recent') + ' · ' + recent.length}</small>
+      {current && <div role="tooltip">{stamp(current.timestamp, language)} UTC</div>}
+    </div>}
   </div>
 }
 
-function Overview({ data }: { data: Result<'analytics'> }) {
+function Readiness({ data }: { data: Result<'analytics'> }) {
   const { t } = useLocale()
-  const total = data.total_scans
-  const uncovered = data.detector_status_distribution.INSUFFICIENT_COVERAGE
-  const share = (count: number) => total ? percent(count / total) + ' ' + t('of total') : '—'
-  const metrics = [
-    { name: t('Total scans'), value: number(total), icon: ScanSearch, detail: t('Across retained scans'), tone: 'accent' },
-    { name: t('Needs review'), value: number(data.decisions.REVIEW), icon: CirclePause, detail: share(data.decisions.REVIEW), tone: 'REVIEW' },
-    { name: t('No ML coverage'), value: number(uncovered), icon: BrainCircuit, detail: share(uncovered), tone: 'MEDIUM' },
-    { name: t('Mean latency'), value: latency(data.latency.mean_ms), icon: Clock3, tone: 'LOW',
-      detail: t('Min') + ' ' + latency(data.latency.min_ms) + ' · ' + t('Max') + ' ' + latency(data.latency.max_ms) },
-  ]
-  return <div className="overview">{metrics.map(({ name, value, icon: Icon, detail, tone }) =>
-    <section key={name}><div className="line">{name}<Icon className={tone}/></div>
-      <strong>{value}</strong><small>{detail}</small>
-    </section>)}</div>
+  const { model } = useSession()
+  const covered = data.detector_status_distribution.AVAILABLE
+  const fraction = data.total_scans ? covered / data.total_scans : null
+  const help = t('Retained scans with one or more matched TF-IDF features. Coverage does not measure accuracy.')
+  return <section className="readiness">
+    <h2 className="panel-title"><Cpu/>{t('System readiness')}</h2>
+    <Load query={model}>{m => <>
+      <div className="model-id"><strong>{m.model_version}</strong>
+        <span className={'status ' + (m.ready ? 'up' : '')}>{m.ready ? t('Model ready') : t('Model degraded')}</span>
+      </div>
+      <Facts items={[[t('ML detector'), t(m.detector_status)], [t('Rule detector'), t(m.heuristic_status)], [t('Engine'), m.engine_version]]}/>
+    </>}</Load>
+    <div className="coverage-meter">
+      <div className="line"><span>{t('Scans with ML features')}
+        <span className="help" tabIndex={0} role="img" aria-label={help}><Info/><span role="tooltip">{help}</span></span>
+      </span><b>{fraction === null ? '—' : percent(fraction)}</b></div>
+      <div className="track"><div style={{width: (fraction ?? 0) * 100 + '%'}}/></div>
+      <div className="line"><span>{t('No ML coverage')}</span><b>{number(data.detector_status_distribution.INSUFFICIENT_COVERAGE)}</b></div>
+    </div>
+    <details><summary><Activity/>{t('Detector status by scan')}<ChevronDown/></summary>
+      <Facts items={Object.entries(data.detector_status_distribution).map(
+        ([label, value]) => [t(label as keyof typeof data.detector_status_distribution).replaceAll('_', ' ').toLowerCase(), number(value)]
+      )}/>
+    </details>
+  </section>
 }
 
 export function Dashboard() {
   const { t } = useLocale()
-  const { analytics, model, refresh } = useSession()
+  const { analytics, refresh } = useSession()
   return <>
     <Heading title={t('Command Center')} description={t('Security overview across all retained scans.')}>
       <div className="actions"><Refresh action={refresh}/><Link className="primary" to="/scanner"><ScanLine/>{t('New scan')}</Link></div>
     </Heading>
-    <Load query={analytics}>{data => <>
-      <Overview data={data}/>
-      <Distribution data={data}/>
-      <section className="events"><div className="line"><h2>{t('Recent events')}</h2><Link to="/monitor">{t('View monitor')}<ArrowRight/></Link></div>
-        <Events items={data.recent_activity.slice(0,5)}/>
-      </section>
-      <div className="two">
-        <section><h2>{t('System readiness')}</h2><Load query={model}>{m => <Facts items={[
-          [t('Model'), m.model_version], [t('Ready'), m.ready ? t('Yes') : t('No')], [t('Detector'), t(m.detector_status)],
-          [t('Heuristics'), t(m.heuristic_status)], [t('Engine'), m.engine_version],
-        ]}/>}</Load></section>
-        <section><h2>{t('Detector status by scan')}</h2><Facts items={Object.entries(data.detector_status_distribution).map(
-          ([label, value]) => [t(label as keyof typeof data.detector_status_distribution).replaceAll('_', ' ').toLowerCase(), number(value)]
-        )}/></section>
+    <Load query={analytics}>{data => <div className="dashboard">
+      <div className="stack">
+        <Distribution data={data}/>
+        <section className="events"><div className="line"><h2>{t('Recent events')}</h2><Link to="/monitor">{t('View monitor')}<ArrowRight/></Link></div>
+          <Events items={data.recent_activity.slice(0,5)}/>
+        </section>
       </div>
-    </>}</Load>
+      <div className="stack">
+        <RiskPanel data={data}/>
+        <Readiness data={data}/>
+      </div>
+    </div>}</Load>
   </>
 }
 

@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 
 // Sample the composited background behind actual glyph positions. A solid token
 // alone cannot represent the gradients and alpha-blended glass in both themes.
-export async function checkDashboardContrast(page) {
-  const selectors = [
+export async function checkDashboardContrast(page, selectors = [
     '.heading h1', '.heading p', '.heading .primary', 'nav a.active span',
     '.legend-label.ALLOW', '.legend-label.REVIEW', '.legend-label.BLOCK',
     '.legend b', '.bars small', 'tbody .badge', '.events .line a',
-  ]
+    '.coverage-meter b', '.latency strong', '.model-id .status',
+  ]) {
   const pixels = await page.screenshot({style: '* { -webkit-text-fill-color: transparent !important }'})
   const results = await page.evaluate(async ({selectors, encoded}) => {
     const raw = Uint8Array.from(atob(encoded), c => c.charCodeAt(0))
