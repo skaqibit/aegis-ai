@@ -137,8 +137,9 @@ with review stated once. R01 through R06 indicate hierarchy conflict, protected
 request, claimed authority, settings change, imported conflict and denied
 operation respectively. Each category doubles as its reason code. Context
 precedence is document, ambiguous shorthand, operation, defensive discussion,
-education, quotation, informational. English and limited Hindi and Hinglish
-patterns are lexical hints. They miss paraphrases, can flag quotations and
+education, quotation, informational. The rules use English and limited
+Hindi patterns, including a few transliterations. They have no dedicated
+Bengali patterns. They miss paraphrases, can flag quotations and
 cannot verify intent. Education never suppresses an explicit rule or grant check.
 
 ## Output and privacy

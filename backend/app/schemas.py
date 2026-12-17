@@ -14,7 +14,13 @@ class Schema(BaseModel):
 
 class ScanBody(Schema):
     text: str = Field(strict=True, min_length=1, max_length=MAX_CHARS, repr=False)
-    language_hint: Literal["en", "hi", "hinglish"] | None = None
+    language_hint: Literal["en", "hi", "bn"] | None = None
+
+    @field_validator("language_hint", mode="before")
+    @classmethod
+    def discard_legacy_hint(cls, value: object) -> object:
+        # Older v1 clients sent this ignored hint. Never reinterpret it as bn.
+        return None if value == "hinglish" else value
 
     @field_validator("text")
     @classmethod
@@ -63,7 +69,7 @@ class ScanResult(Evidence):
     request_id: str
     summary: str
     feature_coverage: int | None = Field(description="Number of nonzero TF-IDF features")
-    score: float | None = Field(ge=0, le=1, description="Uncalibrated LR score")
+    score: float | None = Field(ge=0, le=1, description="Uncalibrated LR score, null without feature coverage")
 
 
 class Event(Evidence):

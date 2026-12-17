@@ -53,7 +53,8 @@ class Scanner:
             return ScanResult(
                 **event.model_dump(exclude={"timestamp", "event_id"}),
                 request_id=request_id, summary=verdict.summary,
-                score=ml.uncalibrated_score, feature_coverage=ml.nonzero_features,
+                score=ml.uncalibrated_score if ml.nonzero_features else None,
+                feature_coverage=ml.nonzero_features,
             )
         finally:
             self.slots.release()

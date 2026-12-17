@@ -1,4 +1,4 @@
-# M07 · Local security console
+# M07.1 and M07.2 · Local security console
 
 The React console uses the [M06 API](API_SPECIFICATION.md) on IPv4 loopback.
 Use a trusted checkout and browser on a private machine. The API uses HTTP
@@ -34,6 +34,18 @@ with `Remove-Item Env:AEGIS_API_KEY`.
 
 ## Workflow and access
 
+The globe control on login and in the header selects English (default),
+हिन्दी or বাংলা. Settings also exposes this control. The [catalog](../frontend/src/messages.ts)
+and [reason descriptions](../frontend/src/reasons.ts) are local. API decision
+tokens, reason codes, version IDs and sample code stay stable. Windows
+uses Nirmala UI for native scripts when available. Other systems need
+appropriate installed fonts. No remote font service is used.
+
+Choose the optional language hint separately in Threat Scanner. It selects
+the language of the next example, defaulting to English with no hint. It
+does not translate the editor, filter typed text or change inspection.
+Changing the interface language preserves the hint and current result.
+
 The [client](../frontend/src/api.ts) sends one authorization header per
 protected request, omits cookies, refuses redirects and checks response
 [schemas](../frontend/src/contracts.ts). Public liveness and authenticated
@@ -44,10 +56,10 @@ password saving and avoid recording developer tools during a session.
 
 | Page | Data and controls |
 | --- | --- |
-| Command Center | `/analytics`, `/models/status` and `/health`. Retained totals span clients and policies. Latency covers engine work. A dash indicates unavailable data. Refresh for other clients' activity. |
-| Threat Scanner | One deliberate `POST /scan` per submission. The client counts original code points and JSON bytes. Language hints are optional and ignored by M06. The LR score is uncalibrated. Zero coverage invalidates the classifier label. |
+| Command Center | `/analytics`, `/models/status` and `/health`. Retained totals span clients and policies. Review and insufficient coverage can overlap. Latency covers engine work. A dash indicates unavailable data. Refresh for other clients' activity. |
+| Threat Scanner | One deliberate `POST /scan` per submission. The client counts original code points and JSON bytes. Results explain ordered codes, rule signals, detector statuses, risk, versions and engine time. An LR score is uncalibrated and only shown with positive coverage and an available detector. |
 | Threat Monitor | `/events` in pages of ten. Filters apply to the displayed page. Refresh restarts at the newest events when a cursor expires. Times are UTC. The server's default retention is seven days. |
-| ML Laboratory | `/models/metrics` returns four separate offline populations. Single-input timing summaries come from the digest-checked M04 report at build time. They do not measure live scans. |
+| ML Laboratory | `/models/metrics` returns four separate offline populations. Single-input timings come from the digest-checked M04 report at build time. The [M07.2 probe](MULTILINGUAL_PLAN.md) is a separate static observation for aegis-m03-v1. |
 | Policy Center | `/policies` describes the active, read-only policy. ALLOW grants no rights. REVIEW holds input. BLOCK stops processing. No execution or approval action exists. |
 | Developer Hub | Endpoint descriptions, synthetic PowerShell requests and a link to development-only Swagger. Running the scan example creates an event. |
 | Settings | Switch theme, check liveness and readiness separately, or reconnect to replace a credential or port. Preferences reset on reload. |
@@ -75,7 +87,10 @@ an isolated loopback Vite preview and M06 instance on temporary ports with
 random test credentials and disposable SQLite storage. The suite uses real
 scans and isolates simulated failures. It does not enable tracing or video.
 Set `$env:CHECK_LAYOUT = "1"` for optional empty-login and metadata-only
-screenshots under the ignored `frontend/.cache/` directory.
+screenshots under the ignored `frontend/.cache/glass/` directory. The test
+uses a separate server-side policy and temporary database for BLOCK.
+Default policy scans use the normal backend. No prompts or credentials
+are captured in the images.
 
 M07 ends at input inspection. M08 can add an opt-in server adapter after
 defining its consent and response contracts. No provider key, chat route,

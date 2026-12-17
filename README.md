@@ -11,7 +11,11 @@ M05 combines a frozen text classifier, feature coverage, lexical signals
 and independent trusted authorization. A separate guard checks buffered
 responses for configured literals. The [M06 backend](docs/BACKEND.md) serves
 authenticated input scans, local SQLite events and dashboard data. The
-[M07 console](docs/FRONTEND.md) presents decisions and offline evidence.
+[M07 console](docs/FRONTEND.md) presents decisions and offline evidence in
+English, हिन्दी and বাংলা. The interface language and optional scan hint
+are independent. The frozen classifier matched no features on the six Hindi
+and six Bengali phrases in the [M07.2 diagnostic](docs/MULTILINGUAL_PLAN.md).
+An ALLOW result neither grants permission nor guarantees safety.
 No provider or operation execution is enabled.
 
 **M05 blocked 8/8 denied operations** on fresh developer-written cases.

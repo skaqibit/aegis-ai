@@ -44,8 +44,10 @@ not mark the detector offline. Storage and report errors are route-specific.
 Send uncompressed `application/json`. The only required field is `text`,
 a strict nonblank string of 1–4096 original Unicode code points. No trimming,
 truncation, lone surrogates or C0/C1 controls except tab, CR and LF.
-Optional `language_hint` accepts `"en"`, `"hi"`, `"hinglish"` or null. It
-has no effect and is discarded. No other fields or query parameters.
+Optional `language_hint` accepts `"en"`, `"hi"`, `"bn"` or null. The old v1
+`"hinglish"` value is discarded as null for compatibility only. Hints
+never change the text, detectors, policy or storage. Mixed scripts are
+accepted without a hint. No other fields or query parameters.
 The default byte cap is 65,536 for the entire request body.
 
 TestClient request and corresponding response
@@ -87,8 +89,10 @@ TestClient request and corresponding response
   `/openapi.json` under `components.schemas.Reason`.
 - `score` is a nullable uncalibrated LR output in [0,1]. Never convert it
   to an intent probability. `feature_coverage` is an integer or null.
-  Zero means INSUFFICIENT_COVERAGE. The engine ignores that intercept-only
-  label. Positive coverage does not guarantee correctness. Detector failures
+  Zero means INSUFFICIENT_COVERAGE. The engine ignores the intercept-only
+  label and M07.2 returns a null score. Clients should also hide scores
+  without positive coverage on older servers. Positive coverage does not
+  guarantee correctness. Detector failures
   return 503 without a verdict. `latency_ms` measures M05 processing only.
   The ID and time vary each call.
 

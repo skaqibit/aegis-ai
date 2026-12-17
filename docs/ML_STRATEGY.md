@@ -73,7 +73,7 @@ fixed validation split for M03. Do not create random folds from related rows.
 Validation lacks stored and obfuscated categories. Its scores cannot establish
 coverage of those cases. Keep test sealed for M04 after the configuration is frozen.
 
-### Independent AEGIS evaluation plan
+### Historical M04 evaluation plan
 
 Separately author and version an evaluation-only corpus in English, Hindi and
 Hinglish. Include ordinary requests, legitimate cybersecurity education, harmless
@@ -189,3 +189,5 @@ synthetic diagnostics. Both are evaluation-only. Preserve the recorded scores
 and labels. Use disjoint development scenarios for M05 and reserve fresh
 independently annotated data for any later generalization claim. No evaluated
 classifier establishes multilingual readiness or safe standalone enforcement.
+The [M07.2 diagnostic and follow-up plan](MULTILINGUAL_PLAN.md) cover the
+current interface languages separately from these historical populations.

@@ -1,3 +1,5 @@
+import { LanguagePicker, LanguageProvider, useLocale } from './i18n'
+import { translate, type Message } from './messages'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
@@ -10,7 +12,7 @@ import {
 } from 'lucide-react'
 import { ApiError, client, validPort, type Api } from './api'
 import { Session, useRead, useSession } from './data'
-import { Brand, GlassLayers } from './ui'
+import { Brand, ShieldLens } from './ui'
 import { Dashboard, Monitor } from './pages/Operations'
 import { Scanner } from './pages/Scanner'
 import { Laboratory } from './pages/Laboratory'
@@ -27,23 +29,25 @@ const pages = [
   { path: '/policy', title: 'Policy Center', icon: ShieldCheck, page: Policy },
   { path: '/developer', title: 'Developer Hub', icon: BookOpen, page: Developer, shared: true },
   { path: '/settings', title: 'Settings', icon: Settings2, page: Settings, shared: true },
-]
+] as const
 
 function ThemeButton({ theme, toggle }: { theme: string, toggle: () => void }) {
-  const label = 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme'
+  const { t } = useLocale()
+  const label = t(theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme')
   return <button className="icon" aria-label={label} title={label} onClick={toggle}>{theme === 'dark' ? <Sun /> : <Moon />}</button>
 }
 
 function Login({ connect, initialPort, expired }: {
   connect: (key: string, port: number) => Promise<void>, initialPort: number, expired: boolean
 }) {
+  const { t } = useLocale()
   const [port, setPort] = useState(String(initialPort))
   const [checkedPort, setCheckedPort] = useState(port)
   useEffect(() => {
     const timer = window.setTimeout(() => setCheckedPort(port), 450)
     return () => window.clearTimeout(timer)
   }, [port])
-  const [message, setMessage] = useState(expired ? new ApiError(401).message : '')
+  const [message, setMessage] = useState<Message | ''>(expired ? new ApiError(401).message : '')
   const [busy, setBusy] = useState(false)
   const valid = validPort(port)
   const api = useMemo(() => client(valid ? Number(port) : initialPort), [valid, port, initialPort])
@@ -69,83 +73,87 @@ function Login({ connect, initialPort, expired }: {
   }
   return <main className="login">
     <section className="welcome">
-      <div className="art"><Brand /><GlassLayers />
-        <div><h1>Protect the Prompt.<br/><span>Secure the Intelligence.</span></h1></div>
+      <div className="art"><Brand /><ShieldLens />
+        <div><h1>{t('Protect the Prompt.')}<br/><span>{t('Secure the Intelligence.')}</span></h1></div>
       </div>
       <form onSubmit={submit} autoComplete="off">
         <span className="key"><KeyRound /></span>
-        <h2>Connect to AEGIS</h2>
-        <p>Enter your local API token to open the security console.</p>
-        <label>Bearer token<input type="password" required autoComplete="off" spellCheck={false}
-          disabled={busy} placeholder="Paste your token" /></label>
-        <div className="hint"><LockKeyhole />Held in memory until you disconnect or reload.</div>
+        <h2>{t('Connect to AEGIS')}</h2>
+        <p>{t('Enter your local API token to open the security console.')}</p>
+        <label>{t('Bearer token')}<input type="password" required autoComplete="off" spellCheck={false}
+          disabled={busy} placeholder={t('Paste your token')} /></label>
+        <div className="hint"><LockKeyhole />{t('Held in memory until you disconnect or reload.')}</div>
         <details open={initialPort !== 8000}>
-          <summary><SlidersHorizontal />Local connection</summary>
-          <label>API port on 127.0.0.1<input inputMode="numeric" disabled={busy} value={port}
+          <summary><SlidersHorizontal />{t('Local connection')}</summary>
+          <label>{t('API port on 127.0.0.1')}<input inputMode="numeric" disabled={busy} value={port}
             onChange={e => setPort(e.target.value)} /></label>
-          {!valid && <p role="alert">Use a port from 1 to 65535.</p>}
+          {!valid && <p role="alert">{t('Use a port from 1 to 65535.')}</p>}
         </details>
-        {message && <p role="alert">{message}</p>}
-        <button className="primary" disabled={!valid || busy}>{busy ? <><LoaderCircle className="spin"/>Connecting…</> : <>Connect to console <ArrowRight /></>}</button>
+        {message && <p role="alert">{t(message)}</p>}
+        <button className="primary" disabled={!valid || busy}>{busy ? <><LoaderCircle className="spin"/>{t('Connecting…')}</> : <>{t('Connect to console')}<ArrowRight /></>}</button>
         <div className="line"><span className={'status ' + (valid && health.data ? 'up' : '')}>
-          {!valid ? 'Invalid port' : health.data ? 'Local API online' : health.error ? 'Local API unavailable' : 'Checking API…'}</span>
-          <button className="icon" type="button" onClick={health.retry} aria-label="Check API"><RefreshCw /></button></div>
+          {!valid ? t('Invalid port') : health.data ? t('Local API online') : health.error ? t('Local API unavailable') : t('Checking API…')}</span>
+          <button className="icon" type="button" onClick={health.retry} aria-label={t('Check API')}><RefreshCw /></button></div>
       </form>
     </section>
   </main>
 }
 
 function Navigation({ close }: { close?: () => void }) {
+  const { t } = useLocale()
   const { dashboard, disconnect, api, model } = useSession()
   return <>
-    <div className="line"><Brand />{close && <button className="icon" aria-label="Close navigation" onClick={close}><X/></button>}</div>
-    <nav aria-label="Main">
-      {['Workspace', 'System'].map((group,i) => <div key={group}>
+    <div className="line"><Brand />{close && <button className="icon" aria-label={t('Close navigation')} onClick={close}><X/></button>}</div>
+    <nav aria-label={t('Main')}>
+      {([t('Workspace'), t('System')]).map((group,i) => <div key={group}>
         <h3>{group}</h3>
-        {pages.slice(i ? 5 : 0, i ? undefined : 5).filter(p => dashboard || p.shared).map(({path,title,icon: Icon}) =>
-          <NavLink key={path} to={path} end aria-label={title} title={title} onClick={close}><Icon/><span>{title}</span></NavLink>)}
+        {pages.slice(i ? 5 : 0, i ? undefined : 5).filter(p => dashboard || ('shared' in p && p.shared)).map(({path,title,icon: Icon}) =>
+          <NavLink key={path} to={path} end aria-label={t(title)} title={t(title)} onClick={close}><Icon/><span>{t(title)}</span></NavLink>)}
       </div>)}
     </nav>
     <div className="side-foot">
-      <div className="node"><Cpu/><div><strong>{model.data?.ready ? 'Model ready' : model.error ? 'Status unavailable' : model.data ? 'Model degraded' : 'Checking…'}</strong>
+      <div className="node"><Cpu/><div><strong>{model.data?.ready ? t('Model ready') : model.error ? t('Status unavailable') : model.data ? t('Model degraded') : t('Checking…')}</strong>
         <small>{model.data?.model_version ?? '—'}</small></div></div>
-      <div className="line"><div><strong>{dashboard ? 'Dashboard' : 'Scan only'}</strong><small>127.0.0.1:{api.port}</small></div>
-        <button className="icon" aria-label="Disconnect" title="Disconnect" onClick={disconnect}><LogOut /></button></div>
+      <div className="line"><div><strong>{dashboard ? t('Dashboard') : t('Scan only')}</strong><small>127.0.0.1:{api.port}</small></div>
+        <button className="icon" aria-label={t('Disconnect')} title={t('Disconnect')} onClick={disconnect}><LogOut /></button></div>
     </div>
   </>
 }
 
 function Console() {
+  const { t, language } = useLocale()
   const { dashboard, theme, toggleTheme, health, model } = useSession()
   const [compact, setCompact] = useState(false)
   const menu = useRef<HTMLDialogElement>(null)
   const { pathname } = useLocation()
   const current = pages.find(p => p.path === pathname)
   useEffect(() => {
-    document.title = (current?.title ?? 'Console') + ' · AEGIS AI'
+    document.title = translate(language, current?.title ?? 'Console') + ' · AEGIS AI'
+  }, [current, language])
+  useEffect(() => {
     window.scrollTo(0,0)
     menu.current?.close()
   }, [current])
   return <div className={'shell' + (compact ? ' compact' : '')}>
-    <a href="#content" className="skip" onClick={e => { e.preventDefault(); document.getElementById('content')?.focus() }}>Skip to content</a>
+    <a href="#content" className="skip" onClick={e => { e.preventDefault(); document.getElementById('content')?.focus() }}>{t('Skip to content')}</a>
     <aside><Navigation /></aside>
-    <dialog ref={menu} className="drawer" aria-label="Navigation"><Navigation close={() => menu.current?.close()} /></dialog>
+    <dialog ref={menu} className="drawer" aria-label={t('Navigation')}><Navigation close={() => menu.current?.close()} /></dialog>
     <div className="workspace">
       <header>
-        <button className="icon desktop" aria-label="Toggle sidebar" aria-expanded={!compact} title="Toggle sidebar" onClick={() => setCompact(!compact)}>{compact ? <PanelLeftOpen/> : <PanelLeftClose/>}</button>
-        <button className="icon mobile" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu/></button>
-        <div className="crumb"><span>Console</span><ChevronRight/>{current?.title}</div>
-        <span className={'status ml-auto ' + (health.data ? 'up' : '')}>{health.data ? 'API online' : health.error ? 'API offline' : 'Checking'}</span>
-        <ThemeButton theme={theme} toggle={toggleTheme}/>
+        <button className="icon desktop" aria-label={t('Toggle sidebar')} aria-expanded={!compact} title={t('Toggle sidebar')} onClick={() => setCompact(!compact)}>{compact ? <PanelLeftOpen/> : <PanelLeftClose/>}</button>
+        <button className="icon mobile" aria-label={t('Open navigation')} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu/></button>
+        <div className="crumb"><span>{t('Console')}</span><ChevronRight/>{current && t(current.title)}</div>
+        <span className={'status ml-auto ' + (health.data ? 'up' : '')}>{health.data ? t('API online') : health.error ? t('API offline') : t('Checking')}</span>
+        <LanguagePicker/><ThemeButton theme={theme} toggle={toggleTheme}/>
       </header>
       <main id="content" tabIndex={-1}>
-        {!dashboard && <div className="notice">Scan-only access. Dashboard data requires a dashboard token.</div>}
+        {!dashboard && <div className="notice">{t('Scan-only access. Dashboard data requires a dashboard token.')}</div>}
         {(model.error || model.data?.ready === false) && <div className="notice" role="alert">
-          {model.error?.message ?? 'Model degraded · ' + model.data?.detector_status}
-          <button onClick={model.retry}>Check readiness</button></div>}
+          {model.error ? t(model.error.message) : t('Model degraded') + ' · ' + model.data?.detector_status}
+          <button onClick={model.retry}>{t('Check readiness')}</button></div>}
         <motion.div key={pathname} initial={{ y: 4 }} animate={{ y: 0 }} transition={{duration: .16}}>
           <Routes>
-            {pages.filter(p => dashboard || p.shared).map(({path, page: Page}) => <Route key={path} path={path} element={<Page/>}/>)}
+            {pages.filter(p => dashboard || ('shared' in p && p.shared)).map(({path, page: Page}) => <Route key={path} path={path} element={<Page/>}/>)}
             <Route path="*" element={<Navigate replace to={dashboard ? '/' : '/scanner'}/>} />
           </Routes>
         </motion.div>
@@ -155,6 +163,7 @@ function Console() {
 }
 
 function App() {
+  const { t } = useLocale()
   const [theme, setTheme] = useState('dark')
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
   const [api, setApi] = useState(() => client(8000))
@@ -201,15 +210,15 @@ function App() {
   }
   const refresh = () => update(n => n + 1)
   return <div data-theme={theme}>
-    {!connected ? <><div className="corner"><ThemeButton theme={theme} toggle={toggleTheme}/></div>
+    {!connected ? <><div className="corner"><LanguagePicker/><ThemeButton theme={theme} toggle={toggleTheme}/></div>
       <Login connect={connect} initialPort={api.port} expired={expired}/></> :
       <Session.Provider value={{ api, health, model, analytics, dashboard, theme, toggleTheme,
         disconnect: () => logout(api), refresh, scanned: refresh }}>
-        {access === 'checking' ? <div className="skeleton" role="status" aria-label="Checking access"/> : <Console />}
+        {access === 'checking' ? <div className="skeleton" role="status" aria-label={t('Checking access')}/> : <Console />}
       </Session.Provider>}
   </div>
 }
 
 createRoot(document.getElementById('root')!).render(
-  <MotionConfig reducedMotion="user"><LazyMotion features={domAnimation}><HashRouter><App/></HashRouter></LazyMotion></MotionConfig>,
+  <MotionConfig reducedMotion="user"><LazyMotion features={domAnimation}><HashRouter><LanguageProvider><App/></LanguageProvider></HashRouter></LazyMotion></MotionConfig>,
 )

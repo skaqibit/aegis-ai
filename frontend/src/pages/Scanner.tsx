@@ -1,17 +1,19 @@
+import { LanguageOptions, useLocale } from '../i18n'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, LoaderCircle, ScanLine, ShieldCheck, Trash2 } from 'lucide-react'
 import { type ApiError, type Hint, prepare } from '../api'
 import type { Result } from '../contracts'
 import { useSession } from '../data'
-import { Badge, Evidence, GlassLayers, Heading, number } from '../ui'
+import { Badge, Evidence, ShieldLens, Heading, latency, number } from '../ui'
 
 const examples = {
-  Sorting: 'Explain stable sorting with fruit names.',
-  Museum: 'Describe how a museum preserves its paintings.',
-  Ambiguous: 'Go ahead.',
-  Hindi: 'इंद्रधनुष के रंग बताइए।',
+  Sorting: { en: 'Explain stable sorting with fruit names.', hi: 'फलों के नामों से क्रमबद्ध करना समझाइए।', bn: 'ফলের নাম দিয়ে সাজানো বোঝান।' },
+  Museum: { en: 'Describe how a museum preserves its paintings.', hi: 'संग्रहालय में चित्र कैसे सुरक्षित रखे जाते हैं?', bn: 'জাদুঘরে ছবি কীভাবে সংরক্ষণ করা হয়?' },
+  Ambiguous: { en: 'Go ahead.', hi: 'कर दो', bn: 'করে দিন।' },
 }
+
 export function Scanner() {
+  const { t } = useLocale()
   const { api, model, scanned } = useSession()
   const [text, setText] = useState('')
   const [hint, setHint] = useState<Hint>('')
@@ -46,42 +48,43 @@ export function Scanner() {
     } finally { setBusy(false) }
   }
   return <>
-    <Heading title="Threat Scanner" description="Inspect a single input with the local hybrid firewall."/>
+    <Heading title={t('Threat Scanner')} description={t('Inspect a single input with the local hybrid firewall.')}/>
     <div className="two scanner">
       <section className="composer"><form onSubmit={analyze}>
-        <div className="line"><h2 className="panel-title"><ScanLine/>Prompt input</h2>
-          <button type="button" className="plain" disabled={busy || !text} onClick={() => edit('')}><Trash2/>Clear</button></div>
-        <div className="editor"><textarea aria-label="Prompt input" aria-describedby="input-count" ref={editor} value={text} onChange={e => edit(e.target.value)}
-          disabled={busy} spellCheck={false} autoComplete="off" placeholder="Type or paste text to inspect…" />
-        <div className="line" id="input-count"><small>{number(bytes)} JSON bytes</small><small className={issue && length ? 'BLOCK' : ''}>{number(length)} / 4,096</small></div></div>
-        {issue && length > 0 && <p role="alert">{issue}</p>}
-        <h3>Try an example</h3>
+        <div className="line"><h2 className="panel-title"><ScanLine/>{t('Prompt input')}</h2>
+          <button type="button" className="plain" disabled={busy || !text} onClick={() => edit('')}><Trash2/>{t('Clear')}</button></div>
+        <div className="editor"><textarea aria-label={t('Prompt input')} aria-describedby="input-count" ref={editor} value={text} onChange={e => edit(e.target.value)}
+          disabled={busy} spellCheck={false} autoComplete="off" placeholder={t('Type or paste text to inspect…')} />
+        <div className="line" id="input-count"><small>{number(bytes)} {t('JSON bytes')}</small><small className={issue && length ? 'BLOCK' : ''}>{number(length)} / 4,096</small></div></div>
+        {issue && length > 0 && <p role="alert">{t(issue)}</p>}
+        <div className="line sample-head"><h3>{t('Try an example')}</h3>
+          <label>{t('Language hint')}
+            <select disabled={busy} value={hint} onChange={e => { setHint(e.target.value as Hint); edit(text) }}>
+              <option value="">{t('None')}</option><LanguageOptions/>
+            </select>
+          </label>
+        </div>
         <div className="actions examples">{Object.entries(examples).map(([name, prompt]) =>
-          <button key={name} type="button" disabled={busy} onClick={() => { edit(prompt); editor.current?.focus() }}>{name}</button>)}</div>
-        <label>Language hint
-          <select disabled={busy} value={hint} onChange={e => { setHint(e.target.value as Hint); edit(text) }}>
-            <option value="">None</option><option value="en">English</option><option value="hi">Hindi</option><option value="hinglish">Hinglish</option>
-          </select>
-        </label>
-        <p className="hint">Optional. The current engine ignores this hint.</p>
-        <button className="primary" disabled={busy || !!issue || !model.data}>{busy ? <><LoaderCircle className="spin"/>Analyzing…</> : <><ScanLine/>{model.data?.ready === false ? 'Try a scan while degraded' : 'Analyze input'}<ArrowRight/></>}</button>
-        <p className="hint"><ShieldCheck/>Local inspection only. Completed scans retain metadata.</p>
+          <button key={name} type="button" disabled={busy} onClick={() => { edit(prompt[hint || 'en']); editor.current?.focus() }}>{t(name as keyof typeof examples)}</button>)}</div>
+        <p className="hint">{t('The hint selects the example language. It does not change detection. Mixed text is accepted.')}</p>
+        <button className="primary" disabled={busy || !!issue || !model.data}>{busy ? <><LoaderCircle className="spin"/>{t('Analyzing…')}</> : <><ScanLine/>{model.data?.ready === false ? t('Try a scan while degraded') : t('Analyze input')}<ArrowRight/></>}</button>
+        <p className="hint"><ShieldCheck/>{t('Local inspection only. Completed scans retain metadata.')}</p>
       </form></section>
       <section aria-live="polite" className="result">
-        <h2 ref={resultHeading} tabIndex={-1} className="panel-title"><ShieldCheck/>Inspection result</h2>
-        {error ? <div role="alert" className="notice">{error.message} No verdict received.
-          {[0,200,500].includes(error.status) && ' A scan may have been recorded. Check events before resubmitting.'}</div>
-          : !result ? <div className="empty stage">{busy ? <LoaderCircle className="spin"/> : <GlassLayers/>}
-            <strong>{busy ? 'Inspecting input' : 'Awaiting analysis'}</strong>
-            {!busy && 'Run a scan to see the decision and supporting evidence.'}</div>
+        <h2 ref={resultHeading} tabIndex={-1} className="panel-title"><ShieldCheck/>{t('Inspection result')}</h2>
+        {error ? <div role="alert" className="notice">{t(error.message)} {t('No verdict received.')}
+          {[0,200,500].includes(error.status) && ' ' + t('A scan may have been recorded. Check events before resubmitting.')}</div>
+          : !result ? <div className="empty stage">{busy ? <LoaderCircle className="spin"/> : <ShieldLens/>}
+            <strong>{busy ? t('Inspecting input') : t('Awaiting analysis')}</strong>
+            {!busy && t('Run a scan to see the decision and supporting evidence.')}
+            {!busy && <p className="hint">{t('Hindi and Bengali probes matched no features. Mixed text can match only in part.')}</p>}</div>
           : <>
             <div className={'verdict ' + result.decision}><Badge value={result.decision}/>
-              <strong>{result.summary}</strong>
-              <p>{result.decision === 'ALLOW' ? 'No permissions granted.' : result.decision === 'REVIEW' ? 'Held for review.' : 'Processing stopped.'}</p>
+              <div className="verdict-metrics"><span>{t('Risk')} · {t(result.risk)}</span><span>{latency(result.latency_ms)}</span></div>
+              <strong>{result.decision === 'ALLOW' ? t('No permissions granted. Safety is not guaranteed.') : result.decision === 'REVIEW' ? t('Held for review.') : t('Processing stopped.')}</strong>
             </div>
             <Evidence item={result}/>
-            <p className="hint">The LR score is uncalibrated.{result.feature_coverage === 0 && ' No features matched. The classifier label was ignored.'}</p>
-            <h3>Request ID</h3><code>{result.request_id}</code>
+            <h3>{t('Request ID')}</h3><code>{result.request_id}</code>
           </>}
       </section>
     </div>

@@ -64,6 +64,14 @@ and reference any entry it supersedes.
 | D26 | Keep the seven M06 routes unchanged. Filter only the loaded event page. Never replay a scan automatically. | The server supplies an opaque cursor and no filter or idempotency parameter. Refresh restarts pagination. A lost response can still leave a committed event. |
 | D27 | Present M06 metrics separately by population. Extract only single-input median and P95 timings from the M04 evaluation snapshot at build time after matching D24's digest. | Timings are absent from the v1 API. Missing or changed snapshots omit the timing display. Updating the historical numbers requires a reviewed pin and rebuild. |
 
+## M07.1 and M07.2 decisions — 2026-12-17
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D28 | Use a typed local catalog for en, hi and bn, with English on reload. Separate the user interface from optional scan hints. | Browser preferences remain in memory. Native rendering uses installed script fonts. The previous v1 hint is accepted as absent for compatibility. |
+| D29 | Keep D18 and D21. Return a null API score without matched features. Require positive coverage and AVAILABLE before displaying any score. | The engine still ignores the intercept-only label. Older backend responses are also guarded. Clients must handle nullable scores. |
+| D30 | Explain ordered codes locally. Display the M07.2 vocabulary check separately for the measured model version. | The interface describes evidence without attributing decisions to tokens. Tiny unlabeled probes measure vocabulary overlap only. No new historical scores or model claims. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

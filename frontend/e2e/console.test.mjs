@@ -34,11 +34,12 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   const root = resolve('..')
   const python = process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('AEGIS_')))
-  const server = spawn(resolve(root, python), ['-m', 'backend.app.main'], {
+  const start = (args, database) => spawn(resolve(root, python), args, {
     cwd: root, windowsHide: true, stdio: 'ignore',
     env: { ...env, AEGIS_API_KEY: dashboard, AEGIS_SCAN_KEY: scan, AEGIS_PORT: String(port),
-      AEGIS_DATABASE: join(directory,'smoke.sqlite3'), AEGIS_ORIGINS: origin },
+      AEGIS_DATABASE: join(directory,database), AEGIS_ORIGINS: origin },
   })
+  let server = start(['-m', 'backend.app.main'], 'smoke.sqlite3')
   let web, browser
   t.after(async () => {
     await browser?.close()
@@ -53,6 +54,11 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   const button = name => page.getByRole('button', {name,exact:true})
   const link = name => page.getByRole('link', {name,exact:true})
   const visible = text => page.getByText(text,{exact:true}).first().waitFor()
+  const locale = page.locator('.locale select').first()
+  const language = async code => {
+    await locale.selectOption(code)
+    await page.locator('html[lang="' + code + '"]').waitFor()
+  }
   const layout = async () => {
     await page.evaluate(() => document.fonts.ready)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),false)
@@ -87,13 +93,22 @@ test('production console with isolated M06 backend and real model', {timeout: 90
     if (r.url() === defaultHealth && r.method() === 'GET' && !r.headers().authorization) return
     if (![origin, new URL(base).origin].includes(new URL(r.url()).origin)) issues.push('external request')
   })
-  for (let i=0; i<100; i++) {
-    if (await fetch(base + '/health').then(r => r.ok).catch(() => false)) break
-    if (server.exitCode !== null || i === 99) throw Error('Backend failed to start')
-    await pause(200)
+  const waitReady = async () => {
+    for (let i=0; i<100; i++) {
+      if (await fetch(base + '/health').then(r => r.ok).catch(() => false)) return
+      if (server.exitCode !== null || i === 99) throw Error('Backend failed to start')
+      await pause(200)
+    }
   }
+  await waitReady()
   await page.goto(origin)
   await visible('Local API unavailable')
+  assert.deepEqual(await locale.locator('option').allTextContents(), ['English','हिन्दी','বাংলা'])
+  await language('hi')
+  await visible('AEGIS से जुड़ें')
+  await language('bn')
+  await visible('AEGIS-এ সংযোগ করুন')
+  await language('en')
   await captureBoth('login')
   if (process.env.CHECK_LAYOUT) {
     await page.setViewportSize({width:320,height:720})
@@ -118,16 +133,54 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await link('Threat Scanner').click()
   await button('Toggle sidebar').click()
   await captureBoth('scanner')
+  assert.ok(await page.locator('.stage .lens').evaluate(svg => svg.getBoundingClientRect().height > 120))
+  assert.ok(await page.locator('[data-theme]').evaluate(el => getComputedStyle(el).backgroundImage !== 'none'))
   await button('Sorting').click()
   await button('Analyze input').click()
   await visible('ALLOW')
   await visible('DISCUSSION_CONTEXT')
   await visible('NO_ACTIONABLE_SIGNAL')
   await layout()
-  await button('Hindi').click()
+  assert.match(await page.getByTestId('score').innerText(), /^0\.\d{4}$/)
+  const hint = page.locator('.sample-head select')
+  assert.deepEqual(await hint.locator('option').allTextContents(), ['None','English','हिन्दी','বাংলা'])
+  await hint.selectOption('hi')
+  await button('Museum').click()
   await button('Analyze input').click()
   await visible('INSUFFICIENT_COVERAGE')
   await visible('ML_INSUFFICIENT_COVERAGE')
+  assert.equal(await page.getByTestId('score').innerText(), '—')
+  await language('bn')
+  assert.equal(await hint.inputValue(),'hi')
+  await visible('অপর্যাপ্ত কভারেজ')
+  await language('hi')
+  await visible('अपर्याप्त कवरेज')
+  await layout()
+  if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/glass/result-hi.png'})
+  await hint.selectOption('bn')
+  await button('संग्रहालय').click()
+  assert.ok(await page.locator('textarea').evaluate(el => /[\u0980-\u09ff]/.test(el.value)))
+  await language('bn')
+  assert.equal(await hint.inputValue(),'bn')
+  const response = page.waitForResponse(r => r.url() === base + '/scan' && r.request().method() === 'POST')
+  await button('ইনপুট পরীক্ষা করুন').click()
+  const reply = await response
+  assert.equal(reply.request().postDataJSON().language_hint,'bn')
+  const data = await reply.json()
+  assert.equal(data.feature_coverage,0)
+  assert.equal(data.score,null)
+  await visible('অপর্যাপ্ত কভারেজ')
+  assert.equal(await page.getByTestId('score').innerText(),'—')
+  await page.setViewportSize({width:360,height:800})
+  await layout()
+  if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/glass/result-bn-mobile.png'})
+  await button('মুছুন').click()
+  await capture('scanner-bn-mobile')
+  await language('hi')
+  await capture('scanner-hi-mobile')
+  await page.setViewportSize({width:1440,height:1000})
+  await language('en')
+  await hint.selectOption('en')
   await button('Ambiguous').click()
   await button('Analyze input').click()
   await visible('REVIEW')
@@ -140,7 +193,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
     await result.screenshot({path:'.cache/glass/verdict-light.png'})
     await button('Switch to dark theme').click()
   }
-  assert.equal(posts,3)
+  assert.equal(posts,4)
   await link('Command Center').click()
   await page.locator('tbody tr').nth(2).waitFor()
   await page.locator('.recharts-pie-sector').first().waitFor()
@@ -149,8 +202,19 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await button('Switch to light theme').click()
   await capture('light')
   if (process.env.CHECK_LAYOUT) t.diagnostic('Light sampled minimum contrast ' + (await checkDashboardContrast(page)).toFixed(2))
+  for (const lang of ['hi','bn']) {
+    await language(lang)
+    await capture('overview-' + lang)
+    for (const width of [320,390,768,1024]) {
+      await page.setViewportSize({width,height:800})
+      await layout()
+      if (width === 390) await capture('overview-mobile-' + lang)
+    }
+    await page.setViewportSize({width:1440,height:1000})
+  }
+  await language('en')
   const headers = {Authorization:'Bearer ' + dashboard, 'Content-Type':'application/json'}
-  for (let i=0; i<8; i++) {
+  for (let i=0; i<7; i++) {
     const res = await fetch(base + '/scan', {method:'POST',headers,body:JSON.stringify({text:'Describe a rainbow ' + i})})
     assert.equal(res.status,200)
     await res.body.cancel()
@@ -177,6 +241,8 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await visible('Publisher held-out')
   await visible('Synthetic multilingual')
   await visible('M05 · Hybrid firewall')
+  await visible('Vocabulary coverage')
+  assert.deepEqual(await page.locator('.probe dd').allTextContents(),['6 / 6','0 / 6','0 / 6','6 / 6'])
   await visible('Single-input inference')
   await captureBoth('lab')
   const reports = '**/api/v1/models/metrics'
@@ -217,6 +283,12 @@ test('production console with isolated M06 backend and real model', {timeout: 90
       await mobile(title)
       await page.getByRole('status',{name:'Loading data'}).waitFor({state:'hidden'})
       await captureBoth('mobile-' + title.split(' ').join('-').toLowerCase())
+      for (const lang of ['hi','bn']) {
+        await language(lang)
+        await layout()
+        assert.ok(await page.locator('main h1').evaluate(el => /[\u0900-\u09ff]/.test(el.textContent)))
+      }
+      await language('en')
     }
     await mobile('Command Center')
   }
@@ -231,7 +303,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await page.route('**/api/v1/scan', route => route.fulfill({status:429,json:{error:{code:'BUSY'}}}))
   await button('Analyze input').click()
   await page.getByText(/Scanner busy/).waitFor()
-  assert.equal(posts,4)
+  assert.equal(posts,5)
   await layout()
   await page.unroute('**/api/v1/scan')
   await mobile('Settings')
@@ -253,5 +325,25 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   assert.equal(await link('Threat Monitor').count(),0)
   await button('Disconnect').click()
   await visible('Connect to AEGIS')
+  // Exercise a genuine deny with a separate trusted test policy, never a client override.
+  if (server.kill()) await once(server, 'exit')
+  server = start(['-c', [
+    'import uvicorn',
+    'from backend.app.api.application import create_app',
+    'from backend.app.core.config import Settings',
+    'from backend.app.core.firewall import Decision, Policy',
+    'settings = Settings.from_env()',
+    'app = create_app(settings, policy=Policy(version=2, default=Decision.BLOCK))',
+    'uvicorn.run(app, host=settings.host, port=settings.port, access_log=False, proxy_headers=False, ws="none")',
+  ].join('\n')], 'restrictive.sqlite3')
+  await waitReady()
+  await login(scan)
+  await button('Sorting').click()
+  await button('Analyze input').click()
+  await visible('BLOCK')
+  await visible('Processing stopped.')
+  await visible('POLICY_DEFAULT')
+  await visible('v2')
+  assert.equal(posts,6)
   assert.deepEqual(issues,[])
 })

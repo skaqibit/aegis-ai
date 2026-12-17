@@ -1,3 +1,4 @@
+import type { Language, Message } from './messages'
 import { contracts, type Result, type Route } from './contracts'
 
 export const baseUrl = (port: number) => `http://127.0.0.1:${port}/api/v1`
@@ -5,7 +6,7 @@ export function validPort(value: string) {
   return /^[1-9]\d{0,4}$/.test(value) && Number(value) <= 65535
 }
 
-export type Hint = '' | 'en' | 'hi' | 'hinglish'
+export type Hint = '' | Language
 export function prepare(text: string, hint: Hint) {
   const body = JSON.stringify(hint ? { text, language_hint: hint } : { text })
   const length = Array.from(text).length
@@ -16,14 +17,14 @@ export function prepare(text: string, hint: Hint) {
     return (n < 32 && ![9, 10, 13].includes(n)) || (n >= 127 && n <= 159) ||
       (n >= 0xd800 && n <= 0xdfff)
   })
-  const issue = length > 4096 ? 'Limit exceeded. Shorten the input to 4,096 characters.'
+  const issue: Message | '' = length > 4096 ? 'Limit exceeded. Shorten the input to 4,096 characters.'
     : invalid ? 'Remove invalid control characters or incomplete Unicode pairs.'
     : !text.trim() ? 'Enter nonblank text.'
     : bytes > 65536 ? 'The encoded request exceeds 65,536 bytes.' : ''
   return { body, length, bytes, issue }
 }
 
-const messages: Record<number, string> = {
+const messages: Record<number, Message> = {
   400: 'Invalid request. Check the submitted fields.',
   401: 'Invalid or expired credential. Enter a valid local bearer token.',
   403: 'This credential does not have dashboard access.',
@@ -33,13 +34,14 @@ const messages: Record<number, string> = {
   429: 'Scanner busy. Wait a moment before trying again.',
   503: 'Service unavailable. Check the local backend.',
 }
-const specific: Record<string, string> = {
+const specific: Record<string, Message> = {
   INVALID_CURSOR: 'This page expired. Refresh to restart at the newest events.',
   DETECTOR_UNAVAILABLE: 'Detector unavailable. Check model readiness.',
   STORAGE_UNAVAILABLE: 'Event storage unavailable. Check the local database.',
   REPORTS_UNAVAILABLE: 'Evaluation reports unavailable. Check the pinned snapshots.',
 }
 export class ApiError extends Error {
+  declare readonly message: Message
   constructor(readonly status: number, code = '') {
     super(Object.hasOwn(specific, code) ? specific[code] : messages[status] ??
       (status === 0 ? 'Local API unreachable. Check the backend, port and allowed origin.'

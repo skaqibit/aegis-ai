@@ -417,3 +417,58 @@ session expiry were isolated to tests. Inspected login, dashboard, mobile
 and laboratory screenshots. No real BLOCK was induced because default valid
 content uses ALLOW or REVIEW. No policy changes, provider, model changes,
 benchmark regeneration, commit or push. **M07 passed.** Stop before M08.
+
+## M07.1 + M07.2 — Product refinement (2026-12-17 IST)
+
+### Scan contract and coverage
+
+Started on clean main at 6ad5921 (`git --no-optional-locks status --short --branch`,
+`git rev-parse --short HEAD`). Reviewed project guidance, UI, M05 decision
+precedence and M06 contracts. Updated hint validation and suppressed the
+intercept-only API score. No policy changes. From the root using
+`.\.venv\Scripts\python.exe`, `-m scripts.probe_coverage` found zero features
+in 0/6 English, 6/6 Hindi, 6/6 Bengali and 0/6 mixed synthetic phrases.
+`-m pytest -q --tb=short` passed 253 tests in 10.95 s, with one existing
+Starlette HTTPX deprecation warning. Browser verification follows UI work.
+
+### Console and first browser pass
+
+`npm.cmd --prefix frontend run typecheck`, `run lint`, `test` and `run build`
+passed (28 Vitest checks). The first production build warned about the
+544.88 kB main chunk. Splitting the typed translation catalog into a local
+asset removed the warning. `$env:CHECK_LAYOUT='1'; npm.cmd --prefix frontend run e2e`
+passed with live M06 and isolated SQLite. Sampled dashboard contrast minima
+were 7.81 dark and 5.85 light. Manual screenshot review found an undersized
+scanner graphic and an invalid background declaration. Corrected both for
+the final pass.
+
+### M07.1 and M07.2 exit verification — PASS
+
+- `npm.cmd --prefix frontend run lint`, `npm.cmd --prefix frontend test`
+  (28 passed), `npm.cmd --prefix frontend run typecheck` and
+  `npm.cmd --prefix frontend run build` all passed. Final Vite build ran
+  the type check again and produced no size warning. No package changes.
+- `$env:CHECK_LAYOUT='1'; npm.cmd --prefix frontend run e2e` passed one
+  production Playwright workflow in 23.27 s. Installed Chrome, reduced
+  motion, ephemeral loopback ports, real verified model, random test
+  credentials and temporary databases. Covered all seven routes, ALLOW,
+  REVIEW, restrictive test policy v2 BLOCK, access boundaries, simulated
+  failures, event browsing, interface switching, independent hints and
+  suppressed zero-feature scores. No provider or external requests.
+- Layout checks covered 320–1440 px and both themes. Sampled dashboard
+  text contrast minima were 7.69 dark and 5.85 light. Inspected desktop
+  and mobile screenshots including native-script results and the corrected
+  scanner. 45 local PNGs in `frontend/.cache/glass/` include `overview.png`,
+  `light.png`, `scanner-dark.png`, `mobile-threat-scanner-light.png`,
+  `result-hi.png` and `result-bn-mobile.png`. No full accessibility audit,
+  independent translation review, physical device or other browser testing.
+- `Get-ChildItem models -Recurse -Filter *.joblib | Get-FileHash -Algorithm SHA256`
+  matched both M04 pins. `git diff --exit-code 6ad5921 -- ml models benchmarks datasets docs/EVALUATION_REPORT.md docs/TRAINING_REPORT.md docs/FIREWALL_EVALUATION_REPORT.md backend/app/core/firewall`
+  was empty. `git check-ignore frontend/.cache/glass/overview.png` confirmed
+  local screenshot exclusion. `git diff --check` passed with LF conversion
+  notices. `git --no-optional-locks status --short --untracked-files=all`
+  showed only mission changes and `git rev-parse --short HEAD` returned 6ad5921.
+
+See the [coverage limitations and follow-up plan](MULTILINGUAL_PLAN.md).
+Ready for a separately authorized M08 with explicit consent, mocked failures
+and local-only verification. No training, provider integration, commits or pushes.

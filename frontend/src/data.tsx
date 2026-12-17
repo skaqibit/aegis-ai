@@ -1,3 +1,4 @@
+import { useLocale } from './i18n'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { RefreshCw, TriangleAlert } from 'lucide-react'
 import { type Api, ApiError } from './api'
@@ -33,8 +34,9 @@ export function useSession() {
 }
 
 export function Load<T>({ query, children }: { query: Query<T>, children: (data: T) => ReactNode }) {
-  if (query.error) return <div className="notice" role="alert"><TriangleAlert />{query.error.message}
-    <button onClick={query.retry}><RefreshCw />Retry</button></div>
-  if (!query.data) return <div className="skeleton" role="status" aria-label="Loading data"><span>Loading data…</span></div>
+  const { t } = useLocale()
+  if (query.error) return <div className="notice" role="alert"><TriangleAlert />{t(query.error.message)}
+    <button onClick={query.retry}><RefreshCw />{t('Retry')}</button></div>
+  if (!query.data) return <div className="skeleton" role="status" aria-label={t('Loading data')}><span>{t('Loading data')}…</span></div>
   return children(query.data)
 }

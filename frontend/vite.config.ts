@@ -23,5 +23,12 @@ export default defineConfig({
   plugins: [react(), tailwind()],
   server: local,
   preview: local,
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: { groups: [{ name: 'translations', test: /[\\/]src[\\/](messages|reasons)\.ts$/ }] },
+      },
+    },
+  },
   define: { __TIMINGS__: JSON.stringify(historicalTimings()) },
 })

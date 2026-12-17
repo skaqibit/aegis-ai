@@ -65,3 +65,4 @@ export type Result<K extends Route> = z.infer<(typeof contracts)[K]>
 export type EventRow = z.infer<typeof event>
 export type Decision = z.infer<typeof decision>
 export type Classification = z.infer<typeof classification>
+export type Reason = Result<'scan'>['reason_codes'][number]

@@ -3,7 +3,10 @@
 The [M05 library and component diagram](FIREWALL_ENGINE.md) cover local input
 inspection, server-authoritative operation policy, output inspection and
 event projection. [M06](BACKEND.md) implements local transport and persistence.
-The React client, provider adapters and output delivery remain future work.
+The [React console](FRONTEND.md) consumes the seven loopback routes. Local
+translations use stable reason codes. The browser never infers a verdict,
+changes policy or persists a credential. Provider adapters and output
+delivery remain future work.
 
 ## Implemented M06 path
 
