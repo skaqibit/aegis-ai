@@ -1,7 +1,7 @@
 # M06 · Local FastAPI backend
 
-AEGIS AI inspects a single untrusted input. It never generates an answer,
-calls a provider, executes a tool, or grants access. See the
+The scanner is local. M08 adds [optional Gemini setup](../README.md#optional-m08-security-playground)
+for dashboard generation only. The service never executes tools or grants access. See the
 [v1 contract and M07 handoff](API_SPECIFICATION.md) and [M05 limits](FIREWALL_ENGINE.md).
 
 ## Start locally

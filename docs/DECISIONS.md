@@ -80,7 +80,13 @@ and reference any entry it supersedes.
 | D32 | Display model readiness independently from per-input coverage. Show warnings, score eligibility, verdict and reasons before expandable technical details. | An available model may match zero features. Static API identifiers stay available while the first view emphasizes the operational decision and its limits. |
 | D33 | Render local geometric SVG assets, native controls and a shared theme token set. | Theme changes require no downloaded graphics or third-party services. Preserve keyboard and reduced-motion behavior. |
 
+## M08 decisions
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D34 | Require a dashboard bearer, per-request consent and a fresh successful ALLOW scan before remote access. | Scanner credentials cannot incur provider charges. Configured status is offline. Runtime model lookup adds latency but checks capabilities before sending content. |
+| D35 | Buffer one text reply and apply the existing output guard plus document rules and credential screening. | Avoid streaming or executing unchecked content. Conservative holds can reject legitimate text. Output ML remains unvalidated. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.
-- M08 defines provider configuration and consent behavior. An empty template keeps remote use disabled.

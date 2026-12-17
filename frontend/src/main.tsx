@@ -8,12 +8,13 @@ import * as motion from 'motion/react-m'
 import {
   Activity, ArrowRight, BookOpen, ChevronRight, Cpu, LayoutDashboard, Info, Monitor as MonitorIcon, ChevronDown,
   LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, ShieldCheck,
-  Sun, X, RefreshCw, LoaderCircle, SlidersHorizontal,
+  MessagesSquare, Sun, X, RefreshCw, LoaderCircle, SlidersHorizontal,
 } from 'lucide-react'
 import { ApiError, client, validPort, type Api } from './api'
 import { Session, useRead, useSession } from './data'
 import { Brand, Monogram } from './ui'
 import { Dashboard, Monitor } from './pages/Operations'
+import { Playground } from './pages/Playground'
 import { Scanner } from './pages/Scanner'
 import { Laboratory } from './pages/Laboratory'
 import { Policy, Developer, Settings } from './pages/System'
@@ -24,6 +25,7 @@ import './style.css'
 const pages = [
   { path: '/', title: 'Command Center', icon: LayoutDashboard, page: Dashboard },
   { path: '/scanner', title: 'Threat Scanner', icon: ScanLine, page: Scanner, shared: true },
+  { path: '/playground', title: 'Security Playground', icon: MessagesSquare, page: Playground },
   { path: '/monitor', title: 'Threat Monitor', icon: Activity, page: Monitor },
   { path: '/laboratory', title: 'ML Laboratory', icon: Cpu, page: Laboratory },
   { path: '/policy', title: 'Policy Center', icon: ShieldCheck, page: Policy },
@@ -108,7 +110,7 @@ function Navigation({ close, compact, toggle }: { close?: () => void, compact?: 
     <nav aria-label={t('Main')}>
       {([t('Workspace'), t('System')]).map((group,i) => <div key={group}>
         <h3>{group}</h3>
-        {pages.slice(i ? 5 : 0, i ? undefined : 5).filter(p => dashboard || ('shared' in p && p.shared)).map(({path,title,icon: Icon}) =>
+        {pages.slice(i ? 6 : 0, i ? undefined : 6).filter(p => dashboard || ('shared' in p && p.shared)).map(({path,title,icon: Icon}) =>
           <NavLink key={path} to={path} end aria-label={t(title)} title={t(title)} onClick={close}><Icon/><span>{t(title)}</span></NavLink>)}
       </div>)}
     </nav>

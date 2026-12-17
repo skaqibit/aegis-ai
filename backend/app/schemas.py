@@ -141,3 +141,25 @@ class Problem(Schema):
 class Failure(Schema):
     request_id: str
     error: Problem
+
+
+class GenerationBody(ScanBody):
+    consent: bool = Field(default=False, strict=True)
+
+
+Configuration = Literal["DISABLED", "MISSING_KEY", "MISSING_MODEL", "SDK_MISSING", "CONFIGURED"]
+
+
+class ProviderStatus(Schema):
+    state: Configuration
+
+
+class GenerationResult(Schema):
+    scan: ScanResult
+    provider: Literal["SKIPPED", "NO_CONSENT", "SENSITIVE", "DISABLED", "MISSING_KEY",
+                      "MISSING_MODEL", "SDK_MISSING", "TIMEOUT", "RATE_LIMIT", "MODEL_UNAVAILABLE",
+                      "FAILED", "COMPLETED"]
+    provider_ms: float | None = Field(default=None, ge=0)
+    output: Literal["NOT_RUN", "RELEASED", "WITHHELD"] = "NOT_RUN"
+    output_ms: float | None = Field(default=None, ge=0)
+    response: str | None = Field(default=None, repr=False, max_length=16384)

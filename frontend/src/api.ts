@@ -62,7 +62,7 @@ export function client(port: number, credential = '', rejected?: (status: number
       const response = await fetch(baseUrl(port) + '/' + route + query, {
         headers, method: body ? 'POST' : 'GET', body, credentials: 'omit',
         cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
-        signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(12000)]),
+        signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(route === 'generate' ? 35000 : 12000)]),
       })
       const json = await response.json().catch(() => null)
       if (response.status !== 200) {
@@ -81,7 +81,13 @@ export function client(port: number, credential = '', rejected?: (status: number
   return {
     port,
     close() { credential = ''; lifetime.abort() },
-    read: <K extends Exclude<Route, 'scan'>>(route: K, cursor?: string) => request(route, undefined, cursor),
+    read: <K extends Exclude<Route, 'scan' | 'generate'>>(route: K, cursor?: string) => request(route, undefined, cursor),
+    generate: async (text: string, consent: boolean) => {
+      if (prepare(text, '').issue) throw new ApiError(422)
+      const result = await request('generate', JSON.stringify({ text, consent }))
+      if (!consent && result.provider_ms !== null) throw new ApiError(200)
+      return result
+    },
     scan: (text: string, hint: Hint) => {
       const { body, issue } = prepare(text, hint)
       if (issue) throw new ApiError(422)

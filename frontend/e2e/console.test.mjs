@@ -33,7 +33,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   const origin = 'http://' + host + ':' + webPort
   const root = resolve('..')
   const python = process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('AEGIS_')))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(AEGIS_|GEMINI_|GOOGLE_API_KEY)/i.test(name)))
   const start = (args, database) => spawn(resolve(root, python), args, {
     cwd: root, windowsHide: true, stdio: 'ignore',
     env: { ...env, AEGIS_API_KEY: dashboard, AEGIS_SCAN_KEY: scan, AEGIS_PORT: String(port),
@@ -334,6 +334,47 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await link('Settings').click()
   await visible('Memory only')
   await captureBoth('settings')
+  await link('Security Playground').click()
+  await visible('Gemini offline · disabled on the server')
+  await page.locator('textarea').fill('Explain stable sorting with fruit names.')
+  assert.ok(await page.getByRole('checkbox').isDisabled())
+  const localResponse = page.waitForResponse(r => r.url().endsWith('/generate') && r.request().method() === 'POST')
+  await button('Inspect locally').click()
+  const local = await localResponse
+  assert.equal(local.request().postDataJSON().consent,false)
+  const {scan: verdict} = await local.json()
+  await visible('ALLOW')
+  await page.getByText(/Local only · no consent/).waitFor()
+  await button('Clear').click()
+  for (const code of ['hi','bn','en']) {
+    await language(code)
+    await layout()
+  }
+  // Synthetic browser-only response. No upstream request, no live provider.
+  await link('Settings').click()
+  await page.route('**/api/v1/gemini/status', route => route.fulfill({json:{state:'CONFIGURED'}}))
+  const inert = '<b>synthetic</b>'
+  await page.route('**/api/v1/generate', route => route.fulfill({json:{
+    scan:verdict, provider:'COMPLETED', output:'RELEASED', response:inert, provider_ms:0, output_ms:0,
+  }}))
+  await link('Security Playground').click()
+  await page.getByText(/Configured locally/).waitFor()
+  const consent = page.getByRole('checkbox')
+  const editor = page.locator('textarea')
+  await editor.fill('Example')
+  await consent.check()
+  await editor.fill('Explain stable sorting with fruit names.')
+  assert.equal(await consent.isChecked(),false)
+  await consent.check()
+  const posted = page.waitForRequest(r => r.url().endsWith('/generate') && r.method() === 'POST')
+  await button('Generate with Gemini').click()
+  assert.equal((await posted).postDataJSON().consent,true)
+  await visible(inert)
+  assert.equal(await consent.isChecked(),false)
+  assert.equal(await page.locator('.generated b').count(),0)
+  await page.unroute('**/api/v1/generate')
+  await page.unroute('**/api/v1/gemini/status')
+  await link('Settings').click()
   await page.setViewportSize({width:390,height:844})
   await layout()
   const mobile = async name => {
@@ -359,7 +400,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
     await page.getByRole('dialog',{name:'Navigation'}).waitFor()
     await page.keyboard.press('Escape')
     assert.equal(await button('Open navigation').evaluate(el => el === document.activeElement),true)
-    for (const title of ['Threat Monitor','ML Laboratory','Policy Center','Developer Hub','Settings','Threat Scanner']) {
+    for (const title of ['Security Playground','Threat Monitor','ML Laboratory','Policy Center','Developer Hub','Settings','Threat Scanner']) {
       await mobile(title)
       await page.getByRole('status',{name:'Loading data'}).waitFor({state:'hidden'})
       await captureBoth('mobile-' + title.split(' ').join('-').toLowerCase())
@@ -383,7 +424,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await page.route('**/api/v1/scan', route => route.fulfill({status:429,json:{error:{code:'BUSY'}}}))
   await button('Analyze input').click()
   await page.getByText(/Scanner busy/).waitFor()
-  assert.equal(posts,5)
+  assert.equal(posts,7)
   await layout()
   await page.unroute('**/api/v1/scan')
   await mobile('Settings')
@@ -403,6 +444,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await page.getByText(/Scan-only access/).waitFor()
   await button('Open navigation').click()
   assert.equal(await link('Threat Monitor').count(),0)
+  assert.equal(await link('Security Playground').count(),0)
   await button('Disconnect').click()
   await visible('Connect to AEGIS')
   // Exercise a genuine deny with a separate trusted test policy, never a client override.
@@ -424,11 +466,11 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await visible('Processing stopped.')
   await visible('POLICY_DEFAULT')
   await visible('v2')
-  assert.equal(posts,6)
+  assert.equal(posts,8)
   if (process.env.CHECK_LAYOUT) await page.locator('.result').screenshot({path:'.cache/identity/block-mobile.png'})
   await button('Sorting').click()
   await page.locator('textarea').press('Control+Enter')
   await visible('BLOCK')
-  assert.equal(posts,7)
+  assert.equal(posts,9)
   assert.deepEqual(issues,[])
 })

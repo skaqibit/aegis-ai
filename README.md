@@ -16,7 +16,7 @@ English, हिन्दी and বাংলা. The interface language and opti
 are independent. The frozen classifier matched no features on the six Hindi
 and six Bengali phrases in the [M07.2 diagnostic](docs/MULTILINGUAL_PLAN.md).
 An ALLOW result neither grants permission nor guarantees safety.
-No provider or operation execution is enabled.
+M08 adds optional, consent-gated Gemini text generation. Tool execution stays disabled.
 
 **M05 blocked 8/8 denied operations** on fresh developer-written cases.
 It allowed 12/24 legitimate and 4/24 suspicious inputs. Half of all inputs
@@ -47,7 +47,30 @@ git ls-files --others --cached --exclude-standard -- .env.example
 
 The last two commands should identify the private paths as ignored and list
 `.env.example` as visible to Git. [The template](.env.example) lists the
-server variables. Leave Gemini fields empty.
+server variables. Leave Gemini fields empty for local-only use.
+
+## Optional M08 Security Playground
+
+1. From the repository root install the [official Google Gen AI SDK](https://ai.google.dev/gemini-api/docs/libraries)
+   with `.\.venv\Scripts\python.exe -m pip install -r requirements-m08.txt`.
+   The scanner still works with the M06 requirements alone.
+2. In the **backend process only**, supply a private `GEMINI_API_KEY` from
+   a secret store, a bare `GEMINI_MODEL` ID from the [model catalog](https://ai.google.dev/gemini-api/docs/models)
+   and `AEGIS_GEMINI_ENABLED=1`. Restart the backend. No dotenv file loads
+   automatically. Use a key distinct from both local bearer tokens. Keep these
+   variables out of the frontend terminal, Vite, screenshots and Git.
+3. Connect with dashboard access and open Security Playground. Inspect locally
+   by default. For a single external request tick the consent box and submit.
+   Use only approved, non-sensitive text. Google receives the permitted prompt
+   and may process or bill it under your account terms. A lost response can
+   still incur charges. Clear the enable flag and restart to disable access.
+
+Configuration status makes no network request. After ALLOW, consent and local
+checks, the adapter verifies [model capabilities](https://ai.google.dev/api/models)
+before sending text. No fallback model or unprotected path exists. Responses
+are screened, untrusted plain text. Screening can miss secrets and unsafe content
+or withhold benign replies. Generation changes no classifier or benchmark.
+See the [contract](docs/API_SPECIFICATION.md) and [threat model](docs/THREAT_MODEL.md).
 
 ## Run M06 on loopback
 
@@ -183,7 +206,7 @@ See [ML strategy](docs/ML_STRATEGY.md) for the schema, exclusions and evaluation
 | Inspection | Rules plus Logistic Regression with word and character TF-IDF features. Compare a Linear SVM on the same splits. |
 | Service | Python 3.12, FastAPI, SQLAlchemy and local SQLite for minimal event metadata. |
 | Interface | React, TypeScript, Vite, React Router, Tailwind CSS, Motion, Lucide, Zod and Recharts. |
-| Playground | Isolated protected and unprotected runs with synthetic examples. Gemini is optional and server-side. |
+| Playground | Protected single-turn generation with optional server-side Gemini. Isolated comparison remains planned. |
 | Verification | Pytest, Playwright, held-out evaluation and measured latency. |
 
 ## Project guide

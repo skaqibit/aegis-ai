@@ -1,0 +1,83 @@
+"""Optional Gemini Developer API. No chat history, streaming, tools or automatic retries."""
+from dataclasses import dataclass, field
+from importlib.util import find_spec
+import os
+import re
+
+from backend.app.schemas import Configuration
+
+
+class ProviderFailure(Exception):
+    """Only static codes cross the adapter boundary."""
+
+
+@dataclass(frozen=True)
+class Gemini:
+    enabled: bool
+    key: str = field(repr=False)
+    model: str = field(repr=False)
+
+    @classmethod
+    def from_env(cls) -> "Gemini":
+        return cls(os.getenv("AEGIS_GEMINI_ENABLED") == "1",
+                   os.getenv("GEMINI_API_KEY", "").strip(), os.getenv("GEMINI_MODEL", "").strip())
+
+    def status(self) -> Configuration:
+        if not self.enabled:
+            return "DISABLED"
+        if not self.key:
+            return "MISSING_KEY"
+        if not re.fullmatch(r"gemini-[a-z0-9][a-z0-9._-]{0,99}", self.model):
+            return "MISSING_MODEL"
+        try:
+            if find_spec("google.genai") is not None:
+                return "CONFIGURED"
+        except ImportError:
+            pass
+        return "SDK_MISSING"
+
+    def generate(self, text: str) -> str | None:
+        if self.status() != "CONFIGURED":
+            raise ProviderFailure("FAILED")
+        from google import genai
+        from google.genai import errors, types
+        import httpx
+        import httpx2
+
+        options = types.HttpOptions(
+            base_url="https://generativelanguage.googleapis.com/", timeout=30000,
+            client_args={"trust_env": False, "follow_redirects": False},
+            retry_options=types.HttpRetryOptions(attempts=1),
+        )
+        try:
+            with genai.Client(enterprise=False, api_key=self.key, http_options=options) as client:
+                model = client.models.get(model=self.model)
+                if "generateContent" not in (model.supported_actions or []):
+                    raise ProviderFailure("MODEL_UNAVAILABLE")
+                result = client.models.generate_content(
+                    model=self.model, contents=text,
+                    config=types.GenerateContentConfig(
+                        max_output_tokens=1024, response_mime_type="text/plain",
+                        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+                    ),
+                )
+        except (TimeoutError, httpx.TimeoutException, httpx2.TimeoutException):
+            raise ProviderFailure("TIMEOUT") from None
+        except errors.APIError as exc:
+            raise ProviderFailure({429: "RATE_LIMIT", 404: "MODEL_UNAVAILABLE",
+                                   408: "TIMEOUT", 504: "TIMEOUT"}.get(exc.code, "FAILED")) from None
+
+        if not result.candidates or len(result.candidates) != 1:
+            return None
+        candidate = result.candidates[0]
+        if candidate.finish_reason != "STOP" or not candidate.content:
+            return None
+        chunks = []
+        for part in candidate.content.parts or []:
+            if not isinstance(part.text, str) or set(part.model_dump(exclude_none=True)) - {
+                "text", "thought", "thought_signature"
+            }:
+                return None
+            if not part.thought:
+                chunks.append(part.text)
+        return "".join(chunks)

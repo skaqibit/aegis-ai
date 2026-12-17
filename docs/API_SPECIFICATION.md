@@ -10,6 +10,8 @@ one `Authorization: Bearer <token>` header. The server assigns
 | GET /health | Public | Process liveness |
 | GET /models/status | Scan or dashboard | Detector readiness |
 | POST /scan | Scan or dashboard | One input verdict |
+| GET /gemini/status | Dashboard | Local configuration state |
+| POST /generate | Dashboard | Input verdict, provider status and screened output |
 | GET /events | Dashboard | Newest-first retained event page |
 | GET /analytics | Dashboard | Retained event aggregates |
 | GET /models/metrics | Dashboard | Frozen offline evidence |
@@ -18,7 +20,7 @@ one `Authorization: Bearer <token>` header. The server assigns
 This supersedes the unimplemented draft. Use `/scan` instead of `/inspect`,
 uppercase `decision` instead of lowercase `action`, and `feature_coverage`
 for the nonzero feature count. Liveness and readiness are separate.
-No compatibility aliases, generation, output inspection, chat, execution,
+No compatibility aliases, multi-turn chat, tool execution,
 review approval or policy mutation endpoints exist.
 
 ## Health and readiness
@@ -197,3 +199,33 @@ as unavailable.
    Show empty data and null latency honestly. Offer retry after overload
    or service failure. Avoid automatic POST retries because a lost response
    may already have committed an event. No idempotency key is supported.
+
+## M08 protected generation
+
+`GET /gemini/status` returns only `state`. Possible values are `DISABLED`,
+`MISSING_KEY` (including key reuse), `MISSING_MODEL` (including invalid ID),
+`SDK_MISSING` and `CONFIGURED`. This is a local check. Credentials, entitlement,
+quota and reachability remain unverified until a permitted request.
+
+`POST /generate` accepts the scan body plus optional strict boolean `consent`
+(default false). Omit it for a local check. Each true value authorizes external
+processing for that submission alone. Duplicate JSON fields are rejected.
+Neither model selection nor a prior verdict can be supplied by the client.
+Scan-only credentials receive 403 on both routes.
+
+A successful inspection returns HTTP 200 with these fields.
+
+| Field | Meaning |
+| --- | --- |
+| scan | Full unchanged /scan result, including latency_ms, nullable score and coverage |
+| provider | SKIPPED on REVIEW/BLOCK, NO_CONSENT for local ALLOW, a configuration error state, SENSITIVE for a local secret match, or TIMEOUT, RATE_LIMIT, MODEL_UNAVAILABLE, FAILED, COMPLETED |
+| provider_ms | Elapsed adapter time including SDK setup and model lookup, null when skipped. An attempt can end before prompt transmission. |
+| output | NOT_RUN without a completed reply, WITHHELD for rejected, missing or uninspectable content, RELEASED after checks |
+| output_ms | Local output check duration or null if skipped |
+| response | Plain text only on RELEASED, otherwise null |
+
+Input errors, detector faults, storage failures and overload use existing error
+envelopes. A scan commits one input metadata event before provider admission.
+Provider capacity can return 429 after that commit. A remote quota error instead
+returns RATE_LIMIT with the verdict. Neither event history nor analytics includes
+output or provider timing. Never retry automatically or execute generated text.

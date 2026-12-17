@@ -3,10 +3,9 @@
 The [M05 library and component diagram](FIREWALL_ENGINE.md) cover local input
 inspection, server-authoritative operation policy, output inspection and
 event projection. [M06](BACKEND.md) implements local transport and persistence.
-The [React console](FRONTEND.md) consumes the seven loopback routes. Local
+The [React console](FRONTEND.md) consumes the nine loopback routes. Local
 translations use stable reason codes. The browser never infers a verdict,
-changes policy or persists a credential. Provider adapters and output
-delivery remain future work.
+changes policy or persists a credential. Only the backend owns the optional Gemini key.
 
 ## Implemented M06 path
 
@@ -22,7 +21,7 @@ delivery remain future work.
    Offline metrics come separately from pinned training and evaluation files.
 5. Shutdown releases scanner state and disposes the connection pool.
 
-## Planned end-to-end protected request path
+## M08 single-turn protected request path
 
 1. The React client submits text to FastAPI. The server validates the schema and size,
    assigns a request ID and selects a trusted, versioned policy. Text cannot override policy.
@@ -34,14 +33,18 @@ delivery remain future work.
    advisory LR evidence under explicit decision precedence. Only `allow` can
    advance within existing permissions. Return safe reasons and version IDs.
    A review holds the request without saving its text.
-4. Inspection alone ends here. For generation, a provider adapter uses a local fixture
-   by default. Gemini requires explicit opt-in and server configuration. The provider
-   receives only the approved text needed for the request.
+4. The scanner commits input metadata before any external operation. Only
+   dashboard /generate requests can continue. [Generation](../backend/app/services/generation.py)
+   requires ALLOW, literal true consent, enabled configuration, a local secret
+   check and a free provider slot. [Gemini](../backend/app/services/gemini.py)
+   checks model support before sending only the original prompt as user content.
+   No history, system secrets, tools, redirects or automatic retries. The SDK
+   uses a 12-second HTTP timeout per call and a 1,024-token output limit.
 5. Buffer the entire response in memory. Apply output rules for potential disclosures
    and unsafe content before release. Enable ML on outputs only after separate validation
    for that use. Withhold any response that fails or skips required inspection.
-6. Write minimal decision metadata through SQLAlchemy to local SQLite. Return the decision
-   and, only when allowed, the screened output. Never stream unchecked tokens to the client.
+6. Return the original verdict, timings and only eligible plain text. No
+   streaming or output storage. Provider errors leave the input verdict intact.
 
 If a required detector, policy or provider fails, return a sanitized error and stop
 that request. Never fall back to the unprotected path. See the [v1 API](API_SPECIFICATION.md).
@@ -58,7 +61,7 @@ that request. Never fall back to the unprotected path. See the [v1 API](API_SPEC
 
 ## Isolation and storage
 
-The demo compares the same synthetic case in two independent runs. The protected run
+The planned M09 demo compares the same synthetic case in two independent runs. The protected run
 uses the normal inspection path. The unprotected run uses only a local simulator in
 an isolated context with no provider credentials, network, tools, shared history or
 production records. The production interface exposes no switch to disable inspection.

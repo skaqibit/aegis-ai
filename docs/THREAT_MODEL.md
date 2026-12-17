@@ -40,7 +40,7 @@ matches offer no protection against meaning-preserving rewrites.
 The local bearer authenticates an access scope. It carries no operation grants
 and identifies no person. Roles, policy fields and resource claims in JSON are
 rejected. Extra headers confer no authority. Only untrusted user input can
-reach inspection. The service has no forwarding or execution path.
+reach inspection. The /scan endpoint has no forwarding or execution path.
 
 [API tests](../tests/test_backend.py) exercise both scopes, CORS, schema
 and streamed byte limits, overload, detector and database faults, sanitized
@@ -55,8 +55,26 @@ access, slow clients, disk exhaustion and SQLite writer contention. CORS
 only controls browser access. Concurrency and body limits do not bound
 connection count or provide per-caller quotas. Keep this demo on a trusted
 host. Shared or remote use needs a separate identity, transport security,
-logging, resource and data isolation review. Downstream release remains
-outside this service.
+logging, resource and data isolation review. No tool execution is available.
+
+## M08 external boundary
+
+A dashboard bearer can assert consent directly. The server checks the boolean
+on each request but cannot establish the human's identity or prevent replay
+by a compromised client. Keep remote use off unless explicitly needed.
+Use a dedicated restricted key and provider-side quotas. A timeout, disconnect
+or withheld response cannot recall submitted content or reverse charges.
+Disable debug body capture, SDK tracing and HTTP inspection in deployment.
+
+Only model metadata lookup and a single approved prompt can leave via the
+Gemini adapter. No client headers, history, environment dump or tool grants
+are attached. Configured credentials, obvious credential patterns and the
+synthetic marker `AEGIS_SYNTHETIC_PROTECTED` are screened locally. The output
+guard rejects invalid, oversized and marked replies. Existing document rules
+screen directives. Truncation, tool parts and inspection failures withhold
+the reply. These checks can miss obfuscation, indirect leaks, harmful advice
+and novel instructions in any language. A released answer remains untrusted.
+No output classifier performance has been established.
 
 Novel wording, unsupported languages and distribution shifts can produce false
 negatives or false positives. Output checks can miss sensitive information. Remote

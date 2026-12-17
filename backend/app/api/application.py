@@ -3,6 +3,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from hmac import compare_digest
 from importlib.metadata import distribution
+import json
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
@@ -18,10 +19,12 @@ from backend.app.core.firewall import Policy
 from backend.app.repositories.events import EventStore, InvalidCursor, StorageUnavailable
 from backend.app.schemas import (
     Analytics, EventsPage, Failure, Health, Metrics, PageQuery, PolicySummary, Readiness,
-    ScanBody, ScanResult,
+    ScanBody, ScanResult, GenerationBody, GenerationResult, ProviderStatus,
 )
 from backend.app.services.metrics import ReportsUnavailable, metrics
 from backend.app.services.scanner import Busy, DetectorUnavailable, Scanner
+from backend.app.services.generation import Generation
+from backend.app.services.gemini import Gemini
 from .transport import Transport, failure
 
 
@@ -45,7 +48,8 @@ def _local_docs(app: FastAPI) -> None:
         return FileResponse(assets / "swagger-ui.css", media_type="text/css")
 
 
-def create_app(settings: Settings | None = None, *, policy: Policy = Policy()) -> FastAPI:
+def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
+               provider: Gemini | None = None) -> FastAPI:
     config = settings or Settings.from_env()
     development = config.environment == "development"
 
@@ -58,8 +62,10 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy()) -
             except StorageUnavailable:
                 raise RuntimeError("Event storage initialization failed") from None
             app.state.scanner = Scanner(policy, config.concurrency, store)
+            app.state.generation = Generation(config, app.state.scanner, provider or Gemini.from_env())
             yield
         finally:
+            app.state.generation = None
             app.state.scanner = None
             store.close()
 
@@ -152,6 +158,25 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy()) -
             policy_id=policy.policy_id, policy_version=policy.version,
             default_decision=policy.default, failure_decision=policy.failure,
         )
+
+    @router.get("/gemini/status", dependencies=dashboard_only)
+    def provider_status(request: Request) -> ProviderStatus:
+        return request.app.state.generation.status()
+
+    async def unique_fields(request: Request) -> None:
+        # Refuse ambiguous consent or prompt fields before dispatch. FastAPI
+        # has already parsed the bounded JSON body using last-value wins.
+        def check(pairs: list[tuple[str, object]]) -> dict:
+            fields = dict(pairs)
+            if len(fields) != len(pairs):
+                raise HTTPException(400)
+            return fields
+
+        json.loads(await request.body(), object_pairs_hook=check)
+
+    @router.post("/generate", dependencies=[*dashboard_only, Depends(unique_fields)])
+    def generate(body: GenerationBody, request: Request) -> GenerationResult:
+        return request.app.state.generation.run(body, request.state.request_id)
 
     app.include_router(router)
     return app

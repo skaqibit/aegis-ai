@@ -6,7 +6,7 @@ import type { Result, Route } from './contracts'
 
 export type Query<T> = { data?: T, error?: ApiError, retry: () => void }
 
-export function useRead<K extends Exclude<Route, 'scan'>>(api: Api, path: K, revision = 0, cursor?: string, enabled = true): Query<Result<K>> {
+export function useRead<K extends Exclude<Route, 'scan' | 'generate'>>(api: Api, path: K, revision = 0, cursor?: string, enabled = true): Query<Result<K>> {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<{ key: string, data?: Result<K>, error?: ApiError }>()
   const key = JSON.stringify([api.port, path, revision, cursor, attempt])

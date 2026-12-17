@@ -89,6 +89,7 @@ visible even when the disclosure is closed.
 | --- | --- |
 | Command Center | `/analytics`, `/models/status` and `/health`. Retained totals span clients and policies. Review and insufficient coverage can overlap. Latency covers engine work. A dash indicates unavailable data. Refresh for other clients' activity. |
 | Threat Scanner | One deliberate `POST /scan` per submission. The client counts original code points and JSON bytes. Results explain ordered codes, rule signals, detector statuses, risk, versions and engine time. An LR score is uncalibrated and only shown with positive coverage and an available detector. |
+| Security Playground | Dashboard only. Reads local Gemini configuration and submits one protected request. Input edits and submission clear consent. Only screened responses render as inert text. |
 | Threat Monitor | `/events` in pages of ten. Filters apply to the displayed page. Refresh restarts at the newest events when a cursor expires. Times are UTC. The server's default retention is seven days. |
 | ML Laboratory | `/models/metrics` returns four separate offline populations. Single-input timings come from the digest-checked M04 report at build time. The [M07.2 probe](MULTILINGUAL_PLAN.md) is a separate static observation for aegis-m03-v1. |
 | Policy Center | `/policies` describes the active, read-only policy. ALLOW grants no rights. REVIEW holds input. BLOCK stops processing. No execution or approval action exists. |
@@ -129,6 +130,6 @@ series uses `login-1920-*`, `command-1920-*` and `scanner-1920-*`. The
 390 px drawer uses `navigation-390-*`. Separate verdict captures crop
 out the input pane. Earlier M07.2 captures remain under `frontend/.cache/glass/`.
 
-M07 ends at input inspection. M08 can add an opt-in server adapter after
-defining its consent and response contracts. No provider key, chat route,
-unprotected comparison or output release path exists in this console.
+The Playground defaults to local inspection. Provider credentials stay on the
+backend. No browser connection to Google, automatic retry, chat persistence
+or unprotected comparison is implemented. See [M08 setup](../README.md#optional-m08-security-playground).

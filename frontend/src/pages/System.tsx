@@ -31,6 +31,8 @@ export function Policy() {
 const endpoints: Record<Route, Message> = {
   health: 'Public liveness. Returns status only.',
   'models/status': 'Model readiness, detector and heuristic status, and versions.',
+  'gemini/status': 'Check local Gemini configuration without contacting Google.',
+  generate: 'Dashboard only. Inspect locally or request generation with explicit consent.',
   scan: 'Send text and an optional language_hint. Returns the decision, risk, summary, ordered codes, feature count, score and engine latency.',
   events: 'Pass limit (1–100) and the previous next_cursor as cursor. A null cursor ends the list.',
   analytics: 'Retained totals, decision, risk and detector counts, engine latency and recent events.',
@@ -56,7 +58,7 @@ Invoke-RestMethod "$base/scan" -Method Post -Headers $headers -ContentType "appl
       <p>{t('Each completed scan creates one metadata event. Send 1–4,096 nonblank Unicode characters. Avoid automatic retries if a response is lost.')}</p>
     </section>
     <section className="reference"><h2 className="panel-title"><Code2/>{t('Endpoints')}</h2>
-      {Object.entries(endpoints).map(([path, description]) => <div key={path}><code>{path === 'scan' ? 'POST' : 'GET'} /{path}</code><p>{t(description)}</p></div>)}
+      {Object.entries(endpoints).map(([path, description]) => <div key={path}><code>{path === 'scan' || path === 'generate' ? 'POST' : 'GET'} /{path}</code><p>{t(description)}</p></div>)}
     </section></div>
   </>
 }

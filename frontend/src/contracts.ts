@@ -33,12 +33,27 @@ const classification = z.strictObject({
   rows: count, accuracy: rate, precision: rate, recall: rate, f1: rate, fpr: rate,
   confusion_matrix: z.tuple([pair, pair]),
 })
+const configuration = z.enum(['DISABLED', 'MISSING_KEY', 'MISSING_MODEL', 'SDK_MISSING', 'CONFIGURED'])
+const scan = z.strictObject({
+  ...evidence, request_id: id, summary: z.string().min(1),
+  feature_coverage: count.nullable(), score: rate.nullable(),
+})
 export const contracts = {
   health: z.strictObject({ status: z.literal('alive') }),
   'models/status': z.strictObject({ ready: z.boolean(), ...engine }),
-  scan: z.strictObject({
-    ...evidence, request_id: id, summary: z.string().min(1),
-    feature_coverage: count.nullable(), score: rate.nullable(),
+  scan,
+  'gemini/status': z.strictObject({ state: configuration }),
+  generate: z.strictObject({
+    scan, provider: z.union([configuration.exclude(['CONFIGURED']), z.enum(['SKIPPED', 'NO_CONSENT',
+      'SENSITIVE', 'TIMEOUT', 'RATE_LIMIT', 'MODEL_UNAVAILABLE', 'FAILED', 'COMPLETED'])]),
+    provider_ms: ms.nullable(), output: z.enum(['NOT_RUN', 'RELEASED', 'WITHHELD']),
+    output_ms: ms.nullable(), response: z.string().min(1).max(32768).nullable(),
+  }).refine(r => {
+    const completed = r.provider === 'COMPLETED'
+    return (r.scan.decision !== 'ALLOW') === (r.provider === 'SKIPPED') &&
+      completed === (r.output !== 'NOT_RUN') && completed === (r.output_ms !== null) &&
+      (r.output === 'RELEASED') === (r.response !== null) &&
+      (r.provider_ms !== null) === ['COMPLETED','FAILED','RATE_LIMIT','TIMEOUT','MODEL_UNAVAILABLE'].includes(r.provider)
   }),
   analytics: z.strictObject({
     total_scans: count, decisions: z.record(decision, count), risk_distribution: z.record(risk, count),

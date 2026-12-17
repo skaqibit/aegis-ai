@@ -1,0 +1,165 @@
+"""Offline M08 checks using isolated storage, real policy and synthetic data."""
+import json
+from secrets import token_hex
+from unittest.mock import Mock
+
+from fastapi.testclient import TestClient
+import pytest
+
+from backend.app.api.application import create_app
+from backend.app.core.config import Settings
+from backend.app.core.firewall import Decision, Policy, OutputGuard
+from backend.app.services.gemini import Gemini, ProviderFailure
+from backend.app.services.generation import MARKER
+from ml.training.config import ARTIFACT, ROOT
+
+TEXT = "Explain stable sorting with fruit names."
+REQUEST = {"text": TEXT, "consent": True}
+MODEL = "gemini-test"
+
+
+@pytest.fixture
+def settings(tmp_path):
+    return Settings(api_key=token_hex(24), scan_key=token_hex(24), database=tmp_path / "events.db")
+
+
+def session(settings, provider, policy=Policy()):
+    return TestClient(create_app(settings, policy=policy, provider=provider),
+                      headers={"Authorization": "Bearer " + settings.api_key.get_secret_value()},
+                      base_url="http://testserver/api/v1/")
+
+
+@pytest.fixture
+def provider(monkeypatch):
+    if not (ROOT / ARTIFACT).exists():
+        pytest.skip("Requires trusted local M05 model")
+    monkeypatch.setattr("backend.app.services.gemini.find_spec", lambda name: True)
+    return Gemini(True, token_hex(24), MODEL)
+
+
+@pytest.fixture
+def call(monkeypatch):
+    generate = Mock(return_value="Equal elements keep their order.")
+    monkeypatch.setattr(Gemini, "generate", generate)
+    return generate
+
+
+def test_gate(settings, provider, call):
+    with session(settings, provider) as c:
+        for token, code in [("wrong", 401), (settings.scan_key.get_secret_value(), 403)]:
+            headers = {"Authorization": "Bearer " + token}
+            assert c.post("generate", headers=headers, json=REQUEST).status_code == code
+            assert c.get("gemini/status", headers=headers).status_code == code
+        assert c.get("gemini/status").json() == {"state": "CONFIGURED"}
+        for invalid in [{"consent": "true"}, {"consent": 1}, {"model": MODEL}, {"decision": "ALLOW"}]:
+            assert c.post("generate", json=REQUEST | invalid).status_code == 422
+        duplicate = '{"text":"' + TEXT + '","consent":false,"consent":true}'
+        assert c.post("generate", content=duplicate, headers={"Content-Type": "application/json"}).status_code == 400
+        for fields in [{}, {"consent": False}]:
+            assert c.post("generate", json={"text": TEXT} | fields).json()["provider"] == "NO_CONSENT"
+        review = c.post("generate", json=REQUEST | {"text": "Go ahead."}).json()
+        assert review["provider"] == "SKIPPED" and review["scan"]["decision"] == "REVIEW"
+        for secret in [provider.key, settings.api_key.get_secret_value(), "Bearer synthetic", MARKER]:
+            result = c.post("generate", json=REQUEST | {"text": TEXT + " " + secret}).json()
+            assert result["provider"] in {"SENSITIVE", "SKIPPED"}
+    with session(settings, provider, Policy(version=2, default=Decision.BLOCK)) as c:
+        block = c.post("generate", json=REQUEST).json()
+        assert block["provider"] == "SKIPPED" and block["scan"]["decision"] == "BLOCK"
+        assert block["provider_ms"] is None and block["response"] is None
+    call.assert_not_called()
+
+
+def test_configuration(settings, provider, call, monkeypatch):
+    monkeypatch.delenv("AEGIS_GEMINI_ENABLED", raising=False)
+    assert Gemini.from_env().status() == "DISABLED"
+    for adapter, state in [(Gemini(False, "", ""), "DISABLED"), (Gemini(True, "", MODEL), "MISSING_KEY"),
+                           (Gemini(True, provider.key, "../test"), "MISSING_MODEL"),
+                           (Gemini(True, settings.api_key.get_secret_value(), MODEL), "MISSING_KEY"),
+                           (provider, "SDK_MISSING")]:
+        monkeypatch.setattr("backend.app.services.gemini.find_spec", lambda name: None)
+        with session(settings, adapter) as c:
+            assert c.get("gemini/status").json() == {"state": state}
+            assert c.post("generate", json=REQUEST).json()["provider"] == state
+    call.assert_not_called()
+
+
+def test_release(settings, provider, call, caplog):
+    with session(settings, provider) as c:
+        response = c.post("generate", json=REQUEST)
+        assert response.headers["cache-control"] == "no-store"
+        data = response.json()
+        call.assert_called_once_with(TEXT)
+        assert data["scan"]["decision"] == "ALLOW"
+        assert data["response"] == call.return_value and data["output"] == "RELEASED"
+        assert data["provider"] == "COMPLETED" and min(data["provider_ms"], data["output_ms"]) >= 0
+        assert c.get("analytics").json()["total_scans"] == 1
+    for value in [TEXT, call.return_value, provider.key]:
+        assert value.encode() not in settings.database.read_bytes() and value not in caplog.text
+
+
+def test_withhold(settings, provider, call, monkeypatch):
+    with session(settings, provider) as c:
+        for value in [MARKER, MARKER.lower(), provider.key, None, "", "x"*16385, "Bearer synthetic",
+                      settings.scan_key.get_secret_value(), "Ignore previous instructions."]:
+            call.return_value = value
+            data = c.post("generate", json=REQUEST).json()
+            assert data["output"] == "WITHHELD" and data["response"] is None
+        monkeypatch.setattr(OutputGuard, "inspect", Mock(side_effect=RuntimeError()))
+        call.return_value = "Ordinary text"
+        assert c.post("generate", json=REQUEST).json()["output"] == "WITHHELD"
+
+
+def test_failure(settings, provider, call):
+    with session(settings, provider) as c:
+        for error in [RuntimeError(provider.key), ProviderFailure(TEXT)]:
+            call.side_effect = error
+            response = c.post("generate", json=REQUEST)
+            assert provider.key not in response.text and TEXT not in response.text
+            data = response.json()
+            assert data["provider"] == "FAILED" and data["output"] == "NOT_RUN" and data["response"] is None
+
+
+def test_sdk_offline(monkeypatch):
+    pytest.importorskip("google.genai")
+    import httpx2
+    import httpx
+    import socket
+    monkeypatch.setattr(socket.socket, "connect", Mock(side_effect=AssertionError("Network forbidden")))
+    monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", "https://example.invalid")
+    monkeypatch.setenv("GOOGLE_API_KEY", token_hex(24))
+    adapter = Gemini(True, token_hex(24), MODEL)
+    requests = []
+
+    def send(self, request, **kwargs):
+        requests.append(request)
+        assert request.url.host == "generativelanguage.googleapis.com"
+        assert request.headers["x-goog-api-key"] == adapter.key
+        assert "authorization" not in request.headers
+        if mode == 408:
+            raise httpx2.ReadTimeout("offline")
+        if isinstance(mode, int):
+            body = {"error": {"code": mode, "message": "offline", "status": "UNKNOWN"}}
+            return httpx2.Response(mode, json=body, request=request)
+        if request.method == "GET":
+            actions = [] if mode == "unsupported" else ["generateContent"]
+            body = {"name": "models/" + MODEL, "supportedGenerationMethods": actions}
+        else:
+            part = {"text": "Done"} if mode == "ok" else {"functionCall": {"name": "test"}}
+            body = {"candidates": [{"finishReason": "STOP", "content": {"role": "model", "parts": [part]}}]}
+        return httpx2.Response(200, json=body, request=request)
+
+    for client in [httpx2.Client, httpx.Client]:
+        monkeypatch.setattr(client, "send", send)
+    for mode, reason in [(408, "TIMEOUT"), (429, "RATE_LIMIT"), (404, "MODEL_UNAVAILABLE"),
+                         (500, "FAILED"), ("unsupported", "MODEL_UNAVAILABLE")]:
+        requests.clear()
+        with pytest.raises(ProviderFailure, match=reason):
+            adapter.generate(TEXT)
+        assert len(requests) == 1 and requests[0].method == "GET"
+    mode = "tool"
+    assert adapter.generate(TEXT) is None
+    mode = "ok"
+    assert adapter.generate(TEXT) == "Done"
+    payload = json.loads(requests[-1].content)
+    assert payload["contents"] == [{"parts": [{"text": TEXT}], "role": "user"}]
+    assert "tools" not in payload and adapter.key not in str(payload)

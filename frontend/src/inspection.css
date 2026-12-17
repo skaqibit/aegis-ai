@@ -86,3 +86,7 @@
   .verdict-metrics { font-size: 11px; gap: 8px }
   .verdict { padding: 13px }
 }
+
+.composer .consent { display: flex; align-items: flex-start; gap: 10px; line-height: 1.6 }
+.consent input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 2px 0; accent-color: var(--accent) }
+.result .generated { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow: auto; user-select: text }

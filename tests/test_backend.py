@@ -63,7 +63,7 @@ def test_lifespan_docs_and_security(config, monkeypatch):
         pool = scanner.store.engine.pool
         assert client.get(BASE + "/health").json() == {"status": "alive"}
         schema = client.get("/openapi.json").json()
-        assert len(schema["paths"]) == 7
+        assert len(schema["paths"]) == 9
         hint = schema["components"]["schemas"]["ScanBody"]["properties"]["language_hint"]
         assert hint["anyOf"][0]["enum"] == ["en", "hi", "bn"]
         assert DASH not in json.dumps(schema) and SCAN not in json.dumps(schema)

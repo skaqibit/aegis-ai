@@ -60,3 +60,26 @@ describe('transport', () => {
     expect(contracts.events.safeParse({items:[],next_cursor:'invalid'}).success).toBe(false)
   })
 })
+
+describe('protected generation', () => {
+  const scan = {
+    direction:'input', decision:'ALLOW', risk:'LOW', reason_codes:[], signal_categories:[],
+    policy_version:1, detector_status:'AVAILABLE', heuristic_status:'AVAILABLE',
+    model_version:'test', engine_version:'test', input_length:1, latency_ms:0,
+    request_id:'0'.repeat(32), summary:'test', feature_coverage:1, score:null,
+  }
+  const released = {scan, provider:'COMPLETED', provider_ms:0, output:'RELEASED', output_ms:0, response:'example'}
+  it('rejects provider text on a hold or withheld inspection', () => {
+    expect(contracts.generate.safeParse(released).success).toBe(true)
+    for (const decision of ['REVIEW','BLOCK']) {
+      expect(contracts.generate.safeParse({...released, scan:{...scan, decision}}).success).toBe(false)
+    }
+    expect(contracts.generate.safeParse({...released, output:'WITHHELD'}).success).toBe(false)
+  })
+  it('rejects unsolicited generated text without retry', async () => {
+    const fetcher = vi.fn(async () => Response.json(released))
+    vi.stubGlobal('fetch', fetcher)
+    await expect(client(8000).generate('a', false)).rejects.toMatchObject({status:200})
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+})

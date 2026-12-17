@@ -527,3 +527,45 @@ and local-only verification. No training, provider integration, commits or pushe
 Pytest skipped for this frontend-only mission. The browser used the
 existing backend and real classifier. The [multilingual limits](MULTILINGUAL_PLAN.md)
 are unchanged. No provider integration, commit or push. Stop at M07.3.
+
+## M08 — Protected Gemini generation
+
+### Intake and compatibility
+
+Clean main 99523c7 via `git status -sb` and `git rev-parse --short HEAD`.
+Reviewed repository guidance, M05 output guard, policy, security and API
+documents and Google's SDK and model catalog. Using `.\.venv\Scripts\python.exe`,
+`-V` returned 3.12.10. Sandbox WinError 10013 blocked PyPI. The approved
+retry of `-m pip install --disable-pip-version-check --only-binary=:all: --retries 1 -c requirements-m06.txt google-genai`
+installed 3.11.1 plus dependencies. `-m pip check` passed. Offline client
+construction with a random placeholder via `-c` passed. Baseline
+`-m pytest -q --tb=short` passed 253 tests in 7.61 s. No live requests.
+
+### Protected generation and Playground verification
+
+Dashboard-only configuration and generation routes use the existing scanner
+and commit one input event. Only consented ALLOW requests with local checks
+passed can reach the SDK. Reviewed the split between offline configuration,
+model lookup, generation and buffered output inspection in D34–D35. Added
+the Playground in English, हिन्दी and বাংলা. Local scanner behavior, frozen
+evidence, null scores and zero-feature warnings remain unchanged.
+
+- With `.\.venv\Scripts\python.exe`, `-m pip install --no-index -r requirements-m08.txt -q`
+  and `-m pip check` passed. `-m pytest tests/test_generation.py -q --tb=short`
+  passed six tests. Final `-m pytest -q --tb=short` passed 259 in 13.68 s.
+  Spies checked zero calls on REVIEW, trusted BLOCK and absent consent.
+  Tests exercised missing configuration, duplicate fields, credentials,
+  marker withholding, guard faults, storage privacy and sanitized errors.
+  The real SDK used mocked HTTP with socket connections blocked for model
+  support, text and tool replies, timeouts, quota, missing model and 500.
+- `npm.cmd --prefix frontend run typecheck`, `npm.cmd --prefix frontend run lint`,
+  `npm.cmd --prefix frontend test` (30 tests) and
+  `npm.cmd --prefix frontend run build` passed.
+  With `$env:CHECK_LAYOUT='1'`, `npm.cmd --prefix frontend run e2e` passed
+  one production Chrome workflow against isolated FastAPI, SQLite and real
+  local inference. Verified disabled Gemini, dashboard scope and en/hi/bn
+  layouts. Browser route mocks verified consent reset and inert text rendering.
+- `git diff --check` passed. `git diff --exit-code 99523c7 -- ml models datasets benchmarks backend/app/core/firewall`
+  showed no changes. No live Google API traffic or paid verification. Model
+  entitlement, provider behavior and cost remain unverified. No commit or
+  push. Ready for M09 integration and isolated comparison.
