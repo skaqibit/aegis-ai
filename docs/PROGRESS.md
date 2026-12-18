@@ -674,3 +674,61 @@ key headers or populated credential assignments. No exhaustive history scan.
   frontend changes. Remaining risks include imperfect secret detection,
   bearer replay, local host compromise, metadata correlation and missing
   per-user quotas. See SECURITY.md before M11. No commit or push.
+
+## M11 — Deployment readiness and documentation
+
+18 December 2026 · VOIDx0. `Get-Location`, `git status -sb` and
+`git log -1 --oneline` verified the expected AEGIS-AI root, clean main
+tracking origin/main and 3861dca. Reviewed AGENTS, roadmap, decisions,
+architecture and the M10 acceptance evidence. Updated the README and
+added [the local demo runbook](DEMO.md). No application changes.
+
+### Installation and verification
+
+- Python 3.12.10 in the existing `.venv`. With `.\.venv\Scripts\python.exe`,
+  `-m pip install --no-index --only-binary=:all: -r requirements-m08.txt -q`
+  and `-m pip check` passed. This verifies installed pins. No empty Python
+  environment or fresh PyPI download was tested.
+- Node 24.22.3 and npm 11.19.1. Copied the frontend package files into
+  an empty ignored staging folder. `npm.cmd --prefix "$stage" ci --offline --no-audit --no-fund --logs-max=0`
+  installed 237 packages from cache. `npm.cmd --prefix "$stage" ls --depth=0 --logs-max=0`
+  passed. Removed the disposable copy. Existing dependencies stayed in place.
+- `.\.venv\Scripts\python.exe -m pytest -q --tb=short` passed 261 tests.
+  With `npm.cmd --prefix frontend`, `test` passed 30 tests, `run typecheck`,
+  `run lint` and `run build` passed, and `run e2e` passed one production
+  Chrome workflow with real local inference and provider doubles.
+
+### Loopback smoke check
+
+An isolated Python subprocess harness launched `-m backend.app.main` and
+Vite preview on 127.0.0.1 ports 8000 and 5173. Used a random bearer,
+temporary SQLite and no Gemini variables. Confirmed health, unauthenticated
+401, exact CORS origin, detector ready, metrics, ALLOW, REVIEW, DISABLED
+provider state and local-only NO_CONSENT. Three input events survived an
+API restart. Production returned 404 for docs and schema, development 200.
+The first completed probe hit WinError 32 during temporary cleanup after
+forced shutdown. The approved process check found no remaining listeners.
+Retested the same app with graceful Uvicorn shutdown and the README preview
+command, including index assets. All checks and cleanup passed. Removed the
+original scratch database using its creating sandbox. No operator database
+was used. No live Gemini call or public deployment.
+
+The runbook's standalone default-policy test returned BLOCK, denied and
+POLICY_RESTRICTION for a restricted erase operation without executing it.
+The browser's content endpoint does not accept operation grants.
+
+### Hygiene and release boundary
+
+`git ls-files`, `git check-ignore -v` and a path-only credential pattern
+scan found no tracked private env file, matching secrets, runtime databases,
+raw or processed data, model binaries or generated install/build directories.
+Only the empty credential template is tracked. This was a current-tree check.
+`Get-FileHash -Algorithm SHA256 models/*.joblib` matched both training pins.
+A Markdown path, image and anchor check resolved all repository links.
+Checked the 17 public links with browser fetches and HTTP header checks.
+Four header requests required a network retry. Local links were checked
+against their intended launch modes. `git diff --check` passed.
+
+The demo needs the private trusted detector. Full evaluation requires the
+original private cache and both frozen artifacts. No acquisition, training,
+policy changes, dependency upgrades, commits or pushes. Ready for M12.

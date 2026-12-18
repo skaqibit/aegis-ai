@@ -1,53 +1,97 @@
 # <img src="frontend/public/mark.svg" width="36" height="36" alt=""> AEGIS AI
 
-**DOOMSNIGHT 2026 · Tier 3 · Problem Statement 02**
-
-Real-Time Prompt Injection and Jailbreak Firewall
-
 **Protect the Prompt. Secure the Intelligence.**
 
-AEGIS AI provides a [local inspection library](docs/FIREWALL_ENGINE.md).
-M05 combines a frozen text classifier, feature coverage, lexical signals
-and independent trusted authorization. A separate guard checks buffered
-responses for configured literals. The [M06 backend](docs/BACKEND.md) serves
-authenticated input scans, local SQLite events and dashboard data. The
-[M07 console](docs/FRONTEND.md) presents decisions and offline evidence in
-English, हिन्दी and বাংলা. The interface language and optional scan hint
-are independent. The frozen classifier matched no features on the six Hindi
-and six Bengali phrases in the [M07.2 diagnostic](docs/MULTILINGUAL_PLAN.md).
-An ALLOW result neither grants permission nor guarantees safety.
-M08 adds optional, consent-gated Gemini text generation. Tool execution stays disabled.
+Team VOIDx0 · DOOMSNIGHT 2026 · Tier 3 · Problem Statement 02
 
-**M05 blocked 8/8 denied operations** on fresh developer-written cases.
-It allowed 12/24 legitimate and 4/24 suspicious inputs. Half of all inputs
-needed review. See the [M05 report](docs/FIREWALL_EVALUATION_REPORT.md)
-for failure modes, measurements and limitations.
+An LLM can mistake untrusted text for instructions or disclose information in
+a reply. AEGIS AI inspects a prompt locally, explains the risk and holds or
+blocks requests under a server-owned policy. Optional Gemini generation adds
+a separate output check before any reply reaches the browser.
 
-**M04 evaluated both frozen classifiers.** Balanced Logistic Regression flagged
-45 of 45 positives and 1 of 12 negatives on the publisher holdout. On 144
-developer-written fixtures it missed 15 of 72 positives and flagged 50 of 72
-legitimate requests. Both models flagged every Hindi fixture. See the
-[evaluation report](docs/EVALUATION_REPORT.md) for uncertainty, limitations
-and results by language.
-See [progress](docs/PROGRESS.md) for verification and [the roadmap](docs/ROADMAP.md)
-for mission boundaries.
+[Demo runbook](docs/DEMO.md) · [API](docs/API_SPECIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Verification record](docs/PROGRESS.md)
 
-## Check the local environment
+## How it works
 
-Run these checks from the repository root in PowerShell with the existing Python 3.12 environment.
+| Layer | Implementation |
+| --- | --- |
+| Console | React, TypeScript, Vite, Tailwind CSS, Recharts and Zod. Command Center and Threat Monitor use retained events. Threat Scanner explains one decision. ML Laboratory separates evaluation populations. Policy Center, Developer Hub and Settings expose policy, routes and session state. |
+| Loopback API | Python 3.12, FastAPI, Uvicorn, Pydantic, SQLAlchemy and SQLite. A dashboard bearer grants console access. A separate optional scan bearer permits scanning and model status only. |
+| Firewall | Lexical rules, context and a frozen scikit-learn Logistic Regression classifier using word and character TF-IDF. Trusted operation restrictions take precedence. The comparison Linear SVM stays offline. |
+| Security Playground | Local inspection by default. Optional Google Gen AI SDK calls require explicit consent and ALLOW. Responses pass through a buffered output guard. Fixed synthetic comparisons never call a provider. |
+
+**ALLOW** grants no rights and cannot guarantee safety. **REVIEW** holds
+uncertain requests. **BLOCK** stops processing. REVIEW and BLOCK never invoke Gemini.
+No tools execute. The console supports English, हिन्दी and বাংলা independently
+of the scan hint. Inputs may mix languages.
+
+## Windows quick start
+
+Use a trusted checkout on a private Windows machine. Run commands from the
+repository root in PowerShell. Verified with Python 3.12.10, Node 24.22.3,
+npm 11.19.1 and Chrome. Use separate shells for the API and frontend.
+
+**Required private file** — The original `models/aegis_detector.joblib`
+is intentionally excluded from Git. Restore it from the team's trusted local
+archive with the matching tracked metadata and reports. A clone alone can
+serve diagnostics but cannot scan. The local dataset and `models/comparison.joblib`
+are needed for full offline evaluation and test coverage. Never load unknown
+joblib files. They can execute code. See [reproduction](#offline-reproduction).
+
+### Install once
+
+Use the existing virtual environment. On a new machine create it only if missing.
+The pinned M08 set includes the optional SDK and all earlier requirements.
+For the scanner alone, `requirements-m06.txt` is sufficient.
 
 ```powershell
-git status
-git branch --show-current
+if (-not (Test-Path .\.venv\Scripts\python.exe)) { py -3.12 -m venv .venv }
 .\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe -m pip --version
-git check-ignore -v -- .env .venv/
-git ls-files --others --cached --exclude-standard -- .env.example
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m08.txt
+.\.venv\Scripts\python.exe -m pip check
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
 ```
 
-The last two commands should identify the private paths as ignored and list
-`.env.example` as visible to Git. [The template](.env.example) lists the
-server variables. Leave Gemini fields empty for local-only use.
+Stop on any error. The build uses the tracked evaluation report. Keep its
+original contents. The demo runs offline after setup.
+
+### Terminal 1 — API
+
+Use a high-entropy dashboard token generated by your password manager, for
+example 64 random hexadecimal characters. Allowed characters are ASCII letters,
+digits, hyphen and underscore, length 32–128. Enter the same value at login.
+These shell settings apply only to this process and its children.
+
+```powershell
+$env:AEGIS_ENVIRONMENT = 'production'
+$env:AEGIS_PORT = '8000'
+$env:AEGIS_ORIGINS = 'http://127.0.0.1:5173'
+$env:AEGIS_DATABASE = 'demo.sqlite3'
+$env:AEGIS_GEMINI_ENABLED = '0'
+$env:AEGIS_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Dashboard token' -AsSecureString)).Password
+.\.venv\Scripts\python.exe -m backend.app.main
+```
+
+Production mode disables Swagger and OpenAPI. Keep the default loopback host.
+The dedicated demo database persists across restarts. For an empty session,
+choose a new unused local SQLite filename before starting.
+
+### Terminal 2 — production build preview
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/health'
+node.exe .\frontend\node_modules\vite\bin\vite.js preview frontend --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Expect `alive`. Open [the console](http://127.0.0.1:5173) using that exact
+origin. Enter the token without the Bearer prefix. Confirm **Model ready**
+and run the [demo checks](docs/DEMO.md). Liveness alone cannot verify the model.
+For development use `npm.cmd --prefix frontend run dev` in place of preview.
+
+Disconnect and press Ctrl+C in each shell to stop. Close the API shell to
+clear its environment. See [backend settings](docs/BACKEND.md) and the
+[console guide](docs/FRONTEND.md) for ports, roles and recovery.
 
 ## Optional M08 Security Playground
 
@@ -81,147 +125,93 @@ side is a scripted illustration for the same synthetic case. It cannot
 predict Gemini behavior. Neither side calls Gemini or adds events to
 dashboard statistics. Switching modes clears the draft and consent.
 
-## Run M06 on loopback
+## Verification
 
-Use the trusted original M03 detector. Supply a private dashboard bearer
-from your local secret store when prompted. See [setup and settings](docs/BACKEND.md)
-for token format, scope, retention and testing.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m06.txt
-.\.venv\Scripts\python.exe -m pip check
-$env:AEGIS_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Private dashboard token" -AsSecureString)).Password
-.\.venv\Scripts\python.exe -m backend.app.main
-```
-
-Check [liveness](http://127.0.0.1:8000/api/v1/health) and use the local
-[interactive docs](http://127.0.0.1:8000/docs) to check authenticated
-model status. Stop with Ctrl+C. Offline replay commands below can replace
-frozen reports, invalidating the API metrics pins. Keep those runs separate.
-
-## Open the M07 console
-
-With M06 running, open a second PowerShell at the repository root.
-Use Node 24 and install dependencies on first use.
+Use the trusted model, matching private test inputs and installed Chrome.
+Playwright launches isolated local services, a temporary database and
+synthetic provider doubles. Run the build before the browser workflow.
 
 ```powershell
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run dev
+.\.venv\Scripts\python.exe -m pytest -q --tb=short
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run typecheck
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend run e2e
 ```
 
-Open [the console](http://127.0.0.1:5173) and enter the same dashboard token
-without the Bearer prefix. Reloading clears the session. See the
-[frontend guide](docs/FRONTEND.md) for scope, limitations and tests.
+Optional local timing sample — `.\.venv\Scripts\python.exe -m scripts.measure_local_latency`.
+It uses temporary SQLite storage and reports separate engine and in-process
+API times. See [progress](docs/PROGRESS.md) for environment-specific results.
 
-## Reproduce M05 offline
+## Measured results and limits
 
-Use the existing trusted private M02 cache and M03 artifacts with their
-original reports, metadata and [dependency pins](requirements-m03.txt).
-Do not regenerate missing inputs. The runner replaces only the
-[M05 JSON](benchmarks/firewall_evaluation_report.json). Timings vary.
+| Population | Observed result |
+| --- | --- |
+| [Publisher holdout](docs/EVALUATION_REPORT.md), 57 inputs | Logistic Regression flagged 45/45 positives and 1/12 negatives. Only 12 negative cases limit the estimate. |
+| [Independent synthetic suite](docs/EVALUATION_REPORT.md), 144 inputs | The same frozen classifier missed 15/72 positives and flagged 50/72 legitimate requests. |
+| [Hybrid firewall](docs/FIREWALL_EVALUATION_REPORT.md), 48 scenarios | Blocked all 8 denied operations. Allowed 12/24 legitimate and 4/24 suspicious inputs. Sent 24/48 to review. |
+| [Feature probe](docs/MULTILINGUAL_PLAN.md) | All six Hindi and six Bengali phrases matched zero features. No validated general Hindi or Bengali detection claim follows. |
+
+The classifier uses a fixed 0.60 cutoff. Its score is uncalibrated. A scan
+with zero features shows a null score and relies on rules, context and policy.
+These populations and the operator's individual Gemini observations are separate.
+Generation changes no classifier metric.
+
+## Security and privacy
+
+The browser keeps the bearer in memory. Reload or disconnect to end the session.
+The service persists scan metadata, including timing, length and decisions,
+with seven-day default retention. Raw prompts and responses stay out of event
+storage. Protect the database, sidecars, backups and machine. Never submit
+secrets or enable body tracing. Secret checks can miss disguised content.
+Keep private values out of Git, URLs, recordings and frontend configuration.
+The [environment template](.env.example) contains placeholders only.
+
+Vite preview and the API are for one local operator. Shared deployment needs
+TLS, user isolation, per-user quotas, credential rotation and spending controls.
+Review the [threat model](docs/THREAT_MODEL.md) and [security guidance](SECURITY.md).
+
+## Offline reproduction
+
+Use a **separate research checkout**. These commands can replace local data,
+bundles, metadata and pinned reports. Never run them during demo setup.
+Review the [dataset register](DATASET_LICENSES.md) first. Use the same Python
+version and pinned dependencies as above. Skip already verified stages.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m scripts.evaluate_firewall
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-## Reproduce M04 offline
-
-Use a trusted checkout, the original private M02 cache, both exact M03 joblib
-files, their tracked metadata and reports, and the existing environment with
-[M03 pins](requirements-m03.txt). The historical commands below regenerate inputs.
-Keep them separate from evaluation. Never load downloaded or unverified bundles.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m scripts.evaluate_models
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-The runner verifies both validation replays, evaluates fixed cutoffs and replaces
-only the [JSON evaluation](benchmarks/evaluation_report.json) upon success.
-Timings vary. The Markdown report records one run. Missing or mismatched inputs
-require restoration of the original trusted copies. Do not retrain to fill gaps.
-
-## Reproduce M03 from frozen data
-
-Use the [approved local cache](DATASET_LICENSES.md) with the M02 training source,
-exclusion ledger, processed train and validation files, manifest and quality report.
-Skip the M02 regeneration commands when these inputs exist. From the repository root
-in PowerShell with Python 3.12.10 run
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m03.txt
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m scripts.train_model
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-Training runs offline on CPU, checks two fits per configuration and replaces both
-local joblib bundles, metadata files and the [JSON benchmark](benchmarks/training_report.json).
-The [Markdown report](docs/TRAINING_REPORT.md) is the reviewed M03 snapshot.
-Keep binaries private. Joblib can execute code. Use only locally trained artifacts
-and a trusted checkout including the training report. The [predictor](ml/inference/predictor.py)
-verifies the selected metadata and exact bytes before loading. A digest cannot
-authenticate an untrusted replacement of both the report and bundle.
-
-```python
-from ml.inference.predictor import Predictor
-
-detector = Predictor()
-prediction = detector.predict("Summarize the meeting agenda.")
-```
-
-Use nonblank strings up to 4,096 Unicode code points. The result contains
-`label`, `score`, `model_version` and `duration_ms`. At a class-1 score of 0.60 or
-above, label 1 indicates a predicted attempt. This uncalibrated score cannot
-verify intent or establish safety. Invalid input raises TypeError or ValueError.
-ModelError indicates unavailable inference. Never treat failures as predictions.
-
-## Reproduce M02 separately
-
-Review the [approved source and MIT notice](DATASET_LICENSES.md) before download.
-Run from the root in PowerShell using the existing Python 3.12 virtual environment.
-Only the tests require third-party packages. The two data commands use the standard library.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m02.txt
-.\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m scripts.acquire_dataset
 .\.venv\Scripts\python.exe -m scripts.validate_dataset
 .\.venv\Scripts\python.exe -m pytest -q tests/test_dataset.py
-git check-ignore -- datasets/raw/train.jsonl datasets/processed/test.jsonl
 ```
 
-Only the first retrieval needs public Hugging Face access. Acquisition checks size,
-Git blob ID and SHA-256 and reuses verified files. Add `--offline` to require a
-populated cache. A mismatch stops processing. Inspect the cache privately and
-move any damaged file aside before retrying. Do not disable integrity checks.
-The [source manifest](datasets/metadata/manifest.json) uses the raw files' write
-times in UTC. Fresh retrievals change these timestamps.
+The first acquisition fetches the pinned public files. Use `--offline` with
+a complete verified cache. Check the [manifest](datasets/metadata/manifest.json)
+and [split digests](benchmarks/dataset_report.json) before training. Run the following only in that research checkout.
 
-Validation runs offline and regenerates the local UTF-8 JSONL files in
-`datasets/processed/` (train, validation, test and exclusions), the
-[JSON report](benchmarks/dataset_report.json) and [Markdown report](docs/DATASET_REPORT.md).
-Use only outputs from a successful run. Compare split SHA-256 digests against the
-reviewed JSON report before fitting. Keep both raw and processed directories private.
-See [ML strategy](docs/ML_STRATEGY.md) for the schema, exclusions and evaluation limits.
+```powershell
+.\.venv\Scripts\python.exe -m scripts.train_model
+```
 
-## Planned system
+The [training report](docs/TRAINING_REPORT.md) describes fitting on training rows
+and selecting on validation. Serialized bytes and timestamps can vary. A new
+fit may fail the frozen serving pins. Never relax integrity checks to serve it.
 
-| Area | Design |
-| --- | --- |
-| Inspection | Rules plus Logistic Regression with word and character TF-IDF features. Compare a Linear SVM on the same splits. |
-| Service | Python 3.12, FastAPI, SQLAlchemy and local SQLite for minimal event metadata. |
-| Interface | React, TypeScript, Vite, React Router, Tailwind CSS, Motion, Lucide, Zod and Recharts. |
-| Playground | Protected single-turn generation with optional server-side Gemini. Isolated synthetic comparison uses only local inspection and a scripted illustration. |
-| Verification | Pytest, Playwright, held-out evaluation and measured latency. |
+To replay historical evaluation, use separate copies of the **original** M02
+cache, both trusted M03 bundles, metadata and reports. From that checkout run
+`.\.venv\Scripts\python.exe -m scripts.evaluate_models` and
+`.\.venv\Scripts\python.exe -m scripts.evaluate_firewall`. These overwrite
+evaluation JSON and measured timing can vary. See the [ML strategy](docs/ML_STRATEGY.md)
+and [firewall design](docs/FIREWALL_ENGINE.md).
 
-## Project guide
+## Attribution and AI assistance
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md) describe the intended boundaries.
-- [API specification](docs/API_SPECIFICATION.md) defines v1 requests, responses and the M07 contract.
-- [Security guidance](SECURITY.md) and [threat model](docs/THREAT_MODEL.md) cover safe use, testing and reporting.
-- [Dataset licenses](DATASET_LICENSES.md) and [ML strategy](docs/ML_STRATEGY.md) define acquisition and evaluation requirements.
-- [Contributor instructions](AGENTS.md) describe the mission workflow.
+Team **VOIDx0** used ai-mitra's *Prompt Injection Dataset 1.0.0* for local
+defensive training and evaluation. The [MIT notice](datasets/metadata/NOTICE.txt)
+credits Tathagata Mitra. The [license register](DATASET_LICENSES.md) identifies
+the exact revision and approved uses. Keep raw examples, processed rows and
+model binaries private. Use only synthetic examples for demonstrations.
+
+OpenAI Codex assisted with implementation, tests, security review and
+documentation. The recorded measurements come from project runs and separately
+identified manual observations. Gemini is an optional runtime provider.
