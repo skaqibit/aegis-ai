@@ -93,6 +93,14 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D36 | Accept only server-selected synthetic examples by ID on a separate dashboard route. Project live evidence without saving events. Keep the illustrative script in the UI. | Synthetic comparisons leave operational counts intact. Neither side invokes a provider. Fixed wording preserves comparisons across locales and limits the demo to three cases. |
 
+## M15 Phase B decisions — 2026-12-21
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D37 | Start `develop/v2.0` at the peeled `v1.0.0` commit. Preserve both private binaries under the existing ignored model tree. | Git protects the reviewed code and reports. The [recovery procedure](V2_FOUNDATION.md) also needs trusted local bytes. A same-disk copy cannot survive disk loss. |
+| D38 | Keep D12–D16 frozen. Give future research its own environment and write-once run directories. | Historical scripts reuse fixed output paths. Separate [research outputs](V2_RESEARCH.md) prevent accidental replacement and preserve comparisons at the cost of additional storage. |
+| D39 | Plan an owned loopback instance with protected optional Gemini storage for Phase C. Retain D21, D25 and D34–D35. | A public health response cannot prove ownership. The [launcher plan](LAUNCHER_PLAN.md) keeps manual dashboard sign-in and fresh consent. Session changes need M16 review. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

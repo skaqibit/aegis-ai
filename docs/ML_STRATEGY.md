@@ -191,3 +191,9 @@ independently annotated data for any later generalization claim. No evaluated
 classifier establishes multilingual readiness or safe standalone enforcement.
 The [M07.2 diagnostic and follow-up plan](MULTILINGUAL_PLAN.md) cover the
 current interface languages separately from these historical populations.
+
+## V2 research handoff
+
+Preserve the historical outputs above. Follow the [V2 research protocol](V2_RESEARCH.md)
+for new candidate order, partition controls, private run directories and promotion gates.
+M15 Phase B establishes the design only.

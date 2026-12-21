@@ -1,7 +1,10 @@
 # Mission roadmap
 
 Work on one mission at a time. Record evidence and unresolved issues in
-[progress](PROGRESS.md) before advancing. Only M01 is in scope for this recovery.
+[progress](PROGRESS.md) before advancing. A roadmap entry is a plan.
+Each implementation phase requires separate authorization.
+
+## V1 mission record
 
 | ID | Mission | Exit evidence |
 | --- | --- | --- |
@@ -18,6 +21,37 @@ Work on one mission at a time. Record evidence and unresolved issues in
 | M11 | Deployment and documentation | Reproducible setup, configuration, operational limits, recovery instructions and deployment smoke check. |
 | M12 | PPT and demo preparation | Presentation and rehearsed synthetic demo with measured results, limitations and attributions. |
 | M13 | Final submission verification | Clean setup and test evidence, artifact and secret review, licensing check and submission checklist. |
+
+The progress log records M01–M11. M12 and M13 were planned. No M14 scope
+or M12–M14 verification evidence was located in that log. Leave those
+outcomes unverified unless contemporary evidence becomes available.
+The [v1.0.0 baseline](V2_FOUNDATION.md) is independently identified by Git and file digests.
+
+## AEGIS AI 2.0 · proposed sequence
+
+M15 Phase A was the accepted read-only audit. Phase B establishes the
+[engineering foundation](V2_FOUNDATION.md). Phase C is the proposed
+[Windows launcher](LAUNCHER_PLAN.md). Persistent browser sessions start
+no earlier than M16. See the [research protocol](V2_RESEARCH.md) for M17–M23.
+
+| ID | Mission | Exit evidence |
+| --- | --- | --- |
+| M15 | Engineering foundation and Windows launcher | B verifies branch, private recovery copies, ignore rules and plans. C separately proves owned startup, protected key setup, offline readiness and clean shutdown. |
+| M16 | Authentication and sessions | Explicit scope, expiry, revocation, rotation, origin and CSRF tests, retained v1 client compatibility. |
+| M17 | Isolated GPU environment | Reproducible lock, synthetic CUDA and memory checks, unchanged runtime. |
+| M18 | Dataset governance and expansion | Approved sources, reviewed multilingual labels, grouped splits, sealed independent evaluation and overlap report. |
+| M19 | Reproducible classifier pipeline | Frozen LR reference, improved sparse baseline and repeatable DistilBERT candidate with run manifests. |
+| M20 | Model comparisons | BERT-base, multilingual DistilBERT and multilingual BERT in order, with resource and quality comparisons. |
+| M21 | Independent evaluation | Validation-only threshold selection and calibration, frozen candidate, held-out results with confidence intervals. |
+| M22 | Hybrid policy evaluation | Fresh scenarios measure review burden and suspicious allows separately. Denials and required reviews hold. |
+| M23 | Multilingual validation | Independent native review and per-language, script and mixed-language error bounds on fresh data. |
+| M24 | Indirect injection and RAG | Retrieval ACLs, trusted provenance, passage and assembled-context inspection tested on isolated synthetic cases. |
+| M25 | Agent boundaries | Simulated tool calls require exact grants, argument checks, execution-time reauthorization and bounded budgets. |
+| M26 | Output safety | Independent output evaluation covers clean releases, disclosures, incomplete replies and guard faults. |
+| M27 | Research console | Version-aware detector evidence, population-specific metrics and clear separation from live events. |
+| M28 | MLOps and continuous integration | Reproducible checks without production secrets, provenance verification, controlled promotion and tested rollback. |
+| M29 | Windows packaging | Clean-install, upgrade, removal and recovery checks on a supported Windows target. |
+| M30 | Independent release review | Security review, licensing and compatibility evidence, reproducible release candidate and explicit release decision. |
 
 If a check fails, document the failure and resolve it within the mission or record
 the blocker. Keep planned metrics separate from observed results.

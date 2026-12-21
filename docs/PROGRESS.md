@@ -732,3 +732,60 @@ against their intended launch modes. `git diff --check` passed.
 The demo needs the private trusted detector. Full evaluation requires the
 original private cache and both frozen artifacts. No acquisition, training,
 policy changes, dependency upgrades, commits or pushes. Ready for M12.
+
+## V1 release record and M15 Phase A
+
+The historical log ends at M11. M12 and M13 appear in the roadmap.
+M14 has no recorded scope here. M12–M14 outcomes remain unverified.
+The owner accepted the separate read-only M15 Phase A audit. No files
+were changed in that phase. Correction to its frontend table from
+`Get-Content frontend/package.json` — Tailwind CSS and its Vite plugin
+are both pinned to 4.3.5.
+
+## M15 Phase B — V2 engineering foundation · 2026-12-21
+
+Reviewed AGENTS, the historical record, roadmap and decisions. See the
+[release inventory and rollback procedure](V2_FOUNDATION.md),
+[research protocol](V2_RESEARCH.md) and [Phase C plan](LAUNCHER_PLAN.md).
+
+### Baseline and branch
+
+- `Get-Location` and `git rev-parse --show-toplevel` identified the expected
+  AEGIS-AI root. `git --no-optional-locks -c core.fsmonitor=false status --short --branch --untracked-files=all`
+  showed clean main tracking the local origin/main reference.
+- `git rev-parse HEAD refs/heads/main refs/tags/v1.0.0 'refs/tags/v1.0.0^{commit}'`
+  confirmed commit `dfb3c2f78db97755bac1d96d6a886108b061c206` and annotated
+  tag object `a2dc36793544277f0db7faa16bf2e8cc38490e37`.
+- Before switching, `.\.venv\Scripts\python.exe -IBS -` used standard-library
+  checks from stdin. Both binaries matched their metadata, training and
+  evaluation records and frozen model pins. All four benchmark files matched
+  `git show v1.0.0:<path>` bytes. The dataset report matched the M04 fingerprint
+  and the remaining three matched the API's LF-normalized pins.
+- `git switch --no-track -c develop/v2.0 'refs/tags/v1.0.0^{commit}'` succeeded
+  with permission for Git metadata. The new branch was clean at the same
+  commit before local preservation work. Main and the release tag stayed fixed.
+
+### Preservation and checks
+
+- Python stdin via the same interpreter checked the destination was ignored
+  and created `models/backups/v1.0.0/dfb3c2f/` exclusively. Only the two
+  allowlisted joblib files were copied with exclusive creation. Byte equality,
+  distinct file identities, sizes and SHA-256 matched. No deserialization.
+- Ran the inventory's `Get-FileHash -Algorithm SHA256` checks on both original
+  and backup pairs and all four reports. All matched. `git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+  returned zero. The local copies share the release disk. A full rollback
+  rehearsal and independent off-device recovery remain unverified.
+- `git check-ignore -v` and Python-driven `git check-ignore --no-index --stdin`
+  verified 33 private path probes. `git ls-files -ci --exclude-standard`
+  returned no paths. All 140 tracked files, new documents and sample public
+  source and metadata paths remained visible.
+- Python stdin checked local links, headings, milestone order and six documented
+  fingerprints. `git diff --check` passed with Git's LF-to-CRLF notices.
+  `git --no-optional-locks status --short --untracked-files=all` showed only
+  documentation and ignore changes. No staged files or implementation blockers.
+
+Skipped application startup, Pytest, frontend builds and browser suites for
+this documentation, ignore and preservation phase. Some tests fit temporary
+models or create databases. No environment changes, acquisition, training,
+provider or network calls, launcher implementation, commit or push. Stop at
+Phase B pending explicit approval.

@@ -1,6 +1,8 @@
 # Python environments, bytecode and packaging
 .venv/
 venv/
+/.venv-train/
+/.venv-research/
 __pycache__/
 *.py[cod]
 *.pyd
@@ -24,6 +26,9 @@ node_modules/
 *.env.*
 !.env.example
 .secrets/
+/.credentials/
+/.credentials.json
+/.credentials.local
 secrets/
 secrets.*
 credentials.*
@@ -61,6 +66,7 @@ logs/
 !/datasets/metadata/manifest.json
 !/datasets/metadata/NOTICE.txt
 /models/*
+# Includes models/backups/<release>/<commit>/ on both v1 and v2.
 !/models/.gitkeep
 !/models/*.md
 !/models/model_metadata.json
@@ -76,6 +82,18 @@ logs/
 *.h5
 *.npz
 *.npy
+
+# V2 private research workspace and common root-level training outputs.
+# Keep source, reviewed metadata and historical reports visible.
+/.research/
+/runs/
+/checkpoints/
+/weights/
+/.huggingface/
+/.hf-cache/
+/hf_cache/
+/pytorch_model.bin
+/pytorch_model-*-of-*.bin
 
 # Test, analysis and browser artifacts
 .pytest_cache/
