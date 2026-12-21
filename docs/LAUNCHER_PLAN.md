@@ -1,10 +1,12 @@
 # M15 Phase C · Secure one-click Windows launcher
 
-**Design only.** Phase B creates no launcher, vault entries, sessions or
-runtime changes. Phase C requires explicit approval. The goal is a single
-shortcut from a trusted, prepared installation to the existing login screen.
-The operator still supplies the dashboard bearer in the browser. Persistent
-browser sessions are deferred to M16.
+**Phase B proposal retained for comparison.** Follow the
+[implemented Phase C guide](WINDOWS_LAUNCHER.md) for operation and
+[D40–D43](DECISIONS.md) for final choices. The supervisor owns one
+in-process server and its exclusive socket. This removes the proposed
+child handshake and process tree. Only optional Gemini configuration
+persists in Credential Manager. Dashboard bearers are generated per run
+and revealed on demand. The following plan describes the original options.
 
 ## Trust and compatibility
 
@@ -166,9 +168,8 @@ available for rollback. Defer packaging and distribution to M29.
 
 ## M16 session boundary
 
-Propose an explicit authenticated scope endpoint. The current UI infers
-dashboard access from analytics and can display dashboard navigation when
-that check fails unexpectedly. Keep unknown scope restricted. Enforce
+Propose an explicit authenticated scope endpoint. Phase C restricts the
+UI to scanner navigation unless the analytics check succeeds. Enforce
 permissions on every backend request and preserve scan-only bearer clients.
 
 Evaluate short-lived in-memory credentials against opaque server-side

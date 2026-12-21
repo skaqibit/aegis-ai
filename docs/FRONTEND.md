@@ -1,5 +1,10 @@
 # M07.3 · Local security console
 
+For [Windows launcher mode](WINDOWS_LAUNCHER.md), use the production
+build on the supervisor's origin. The launcher page fixes the API port
+and checks its public generation against liveness before protected calls.
+This helps detect stale tabs. The following manual mode retains its port selector.
+
 The React console uses the [M06 API](API_SPECIFICATION.md) on IPv4 loopback.
 Use a trusted checkout and browser on a private machine. The API uses HTTP
 and is intended for a single local operator. Never put a credential into
@@ -51,6 +56,8 @@ protected request, omits cookies, refuses redirects and checks response
 [schemas](../frontend/src/contracts.ts). Public liveness and authenticated
 model readiness are independent. A 401 clears the session. A scan-only key
 gets 403 on dashboard access and retains Scanner, Developer Hub and Settings.
+Only a valid analytics result enables dashboard navigation. An inconclusive
+scope check leaves that navigation hidden. Server checks apply on every call.
 Reload or disconnect to clear the in-memory session. Decline browser
 password saving and avoid recording developer tools during a session.
 

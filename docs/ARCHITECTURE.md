@@ -7,6 +7,14 @@ The [React console](FRONTEND.md) consumes the ten loopback routes. Local
 translations use stable reason codes. The browser never infers a verdict,
 changes policy or persists a credential. Only the backend owns the optional Gemini key.
 
+## M15 Windows entry point
+
+The [launcher](WINDOWS_LAUNCHER.md) supervises the production API and
+verified static console in one process on one exclusively bound loopback
+socket. It verifies readiness before browser launch, keeps control outside
+HTTP and uses a separate per-installation event database. The manual M06
+path remains available. Launcher startup fails closed on detector failure.
+
 ## Implemented M06 path
 
 1. Loopback Uvicorn starts the FastAPI lifespan. The factory validates
@@ -39,7 +47,8 @@ changes policy or persists a credential. Only the backend owns the optional Gemi
    check and a free provider slot. [Gemini](../backend/app/services/gemini.py)
    checks model support before sending only the original prompt as user content.
    No history, system secrets, tools, redirects or automatic retries. The SDK
-   uses a 12-second HTTP timeout per call and a 1,024-token output limit.
+   sets a 30-second HTTP timeout per call and a 1,024-token output limit.
+   The 35-second browser generation timeout can expire before both calls finish.
 5. Buffer the entire response in memory. Apply output rules for potential disclosures
    and unsafe content before release. Enable ML on outputs only after separate validation
    for that use. Withhold any response that fails or skips required inspection.

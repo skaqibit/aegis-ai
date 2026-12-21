@@ -29,9 +29,10 @@ The [v1.0.0 baseline](V2_FOUNDATION.md) is independently identified by Git and f
 
 ## AEGIS AI 2.0 · proposed sequence
 
-M15 Phase A was the accepted read-only audit. Phase B establishes the
-[engineering foundation](V2_FOUNDATION.md). Phase C is the proposed
-[Windows launcher](LAUNCHER_PLAN.md). Persistent browser sessions start
+M15 Phase A was the accepted read-only audit. Phase B established the
+[engineering foundation](V2_FOUNDATION.md). Phase C implements the
+[Windows launcher](WINDOWS_LAUNCHER.md). See [verification limits](PROGRESS.md).
+Persistent browser sessions start
 no earlier than M16. See the [research protocol](V2_RESEARCH.md) for M17–M23.
 
 | ID | Mission | Exit evidence |

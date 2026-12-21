@@ -2,6 +2,14 @@ import type { Language, Message } from './messages'
 import { contracts, type Result, type Route } from './contracts'
 
 export const baseUrl = (port: number) => `http://127.0.0.1:${port}/api/v1`
+// Launcher pages are tied to the serving origin. This public generation ID
+// detects stale tabs after restart. It grants no access.
+export const launchId = typeof document === 'undefined' ? undefined :
+  document.querySelector<HTMLMetaElement>('meta[name="aegis-instance"]')?.content
+
+export function initialApiPort() {
+  return launchId === undefined ? 8000 : Number(location.port)
+}
 export function validPort(value: string) {
   return /^[1-9]\d{0,4}$/.test(value) && Number(value) <= 65535
 }
@@ -52,6 +60,8 @@ export class ApiError extends Error {
 // The token stays inside this session. No cookies, redirects, caching or automatic retries.
 export function client(port: number, credential = '', rejected?: (status: number) => void) {
   if (!validPort(String(port))) throw new ApiError(400)
+  if (launchId !== undefined && (!/^[0-9a-f]{32}$/.test(launchId) ||
+    location.origin !== `http://127.0.0.1:${port}`)) throw new ApiError(400)
   const lifetime = new AbortController()
   async function request<K extends Route>(route: K, body?: string, cursor?: string): Promise<Result<K>> {
     const headers = new Headers()
@@ -59,11 +69,21 @@ export function client(port: number, credential = '', rejected?: (status: number
     if (body) headers.set('Content-Type', 'application/json')
     const query = route === 'events' ? '?limit=10' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '') : ''
     try {
+      if (launchId && route !== 'health') {
+        const probe = await fetch(baseUrl(port) + '/health', {
+          credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
+          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(3000)]),
+        })
+        if (probe.status !== 200 || probe.headers.get('X-Aegis-Instance') !== launchId) {
+          throw new ApiError(0)
+        }
+      }
       const response = await fetch(baseUrl(port) + '/' + route + query, {
         headers, method: body ? 'POST' : 'GET', body, credentials: 'omit',
         cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
         signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(route === 'generate' ? 35000 : 12000)]),
       })
+      if (launchId && response.headers.get('X-Aegis-Instance') !== launchId) throw new ApiError(0)
       const json = await response.json().catch(() => null)
       if (response.status !== 200) {
         if (!lifetime.signal.aborted && (response.status === 401 || response.status === 403)) {

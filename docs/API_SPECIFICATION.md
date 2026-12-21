@@ -1,6 +1,12 @@
 # AEGIS AI REST API v1
 
-Base URL `http://127.0.0.1:8000/api/v1`. See [local setup](BACKEND.md).
+Manual base URL `http://127.0.0.1:8000/api/v1`. See [local setup](BACKEND.md).
+The [Windows launcher](WINDOWS_LAUNCHER.md) serves the UI at its printed
+loopback origin and the same routes under `/api/v1`. It adds the public
+`X-Aegis-Instance` generation header to API responses. It grants no access.
+The launcher rejects mismatched or duplicate Host and, when supplied,
+Origin headers with an empty 403 before the v1 JSON and request ID layer.
+
 Use JSON, no cookies, no caching. Every protected request requires exactly
 one `Authorization: Bearer <token>` header. The server assigns
 `X-Request-ID` (32 lowercase hex characters). All successful routes return 200.

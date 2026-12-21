@@ -101,6 +101,15 @@ and reference any entry it supersedes.
 | D38 | Keep D12–D16 frozen. Give future research its own environment and write-once run directories. | Historical scripts reuse fixed output paths. Separate [research outputs](V2_RESEARCH.md) prevent accidental replacement and preserve comparisons at the cost of additional storage. |
 | D39 | Plan an owned loopback instance with protected optional Gemini storage for Phase C. Retain D21, D25 and D34–D35. | A public health response cannot prove ownership. The [launcher plan](LAUNCHER_PLAN.md) keeps manual dashboard sign-in and fresh consent. Session changes need M16 review. |
 
+## M15 Phase C decisions — 2026-12-21
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D40 | Use one supervised Python process, one exclusive loopback socket and same-origin production assets pinned by digest. | Removes the service child, second port and credential-bearing IPC. Verify the live listener, public entry and in-process authenticated model status. Intentional builds require manifest review. Keep Vite for manual use. |
+| D41 | Use one current-user Windows generic credential per installation for the optional Gemini key, model and enable preference. | Credential Manager avoids managing a current-user DPAPI file, ACLs, atomic updates and deletion. Both designs trust the Windows account. Require explicit save and separate consent. A vault failure allows local scanning. |
+| D42 | Generate a fresh dashboard bearer each run. Reveal it on demand in a local dialog. Restrict dashboard navigation to a successful analytics check. | No stored dashboard secret or automatic login. A public instance header detects stale tabs but offers no cryptographic proof. Server scopes stay authoritative. Expiry and revocation need M16 review. |
+| D43 | Use per-installation Windows locks, generation-specific cooperative control and separate profile event storage. | Never rely on PID reuse, an open port or a stale file for process control. A bounded shutdown may interrupt work. The manual database stays separate. See [recovery](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback). |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

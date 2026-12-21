@@ -10,7 +10,7 @@ import {
   LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, ShieldCheck,
   MessagesSquare, Sun, X, RefreshCw, LoaderCircle, SlidersHorizontal,
 } from 'lucide-react'
-import { ApiError, client, validPort, type Api } from './api'
+import { ApiError, client, initialApiPort, launchId, validPort, type Api } from './api'
 import { Session, useRead, useSession } from './data'
 import { Brand, Monogram } from './ui'
 import { Dashboard, Monitor } from './pages/Operations'
@@ -86,12 +86,12 @@ function Login({ connect, initialPort, expired }: {
         <label>{t('Bearer token')}<input type="password" required autoComplete="off" spellCheck={false}
           disabled={busy} placeholder={t('Paste your token')} /></label>
         <div className="hint"><Info />{t('Held in memory until you disconnect or reload.')}</div>
-        <details open={initialPort !== 8000}>
+        {!launchId && <details open={initialPort !== 8000}>
           <summary><SlidersHorizontal />{t('Local connection')}<ChevronDown/></summary>
           <label>{t('API port on 127.0.0.1')}<input inputMode="numeric" disabled={busy} value={port}
             onChange={e => setPort(e.target.value)} /></label>
           {!valid && <p role="alert">{t('Use a port from 1 to 65535.')}</p>}
-        </details>
+        </details>}
         {message && <p role="alert">{t(message)}</p>}
         <button className="primary" disabled={!valid || busy}>{busy ? <><LoaderCircle className="spin"/>{t('Connecting…')}</> : <>{t('Connect to console')}<ArrowRight /></>}</button>
         <div className="line"><span className={'status ' + (valid && health.data ? 'up' : '')}>
@@ -169,7 +169,7 @@ function App() {
   const { t } = useLocale()
   const [theme, setTheme] = useState('dark')
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
-  const [api, setApi] = useState(() => client(8000))
+  const [api, setApi] = useState(() => client(initialApiPort()))
   const [access, setAccess] = useState<'login' | 'checking' | 'dashboard' | 'scan'>('login')
   const [expired, setExpired] = useState(false)
   const [revision, update] = useState(0)
@@ -180,7 +180,7 @@ function App() {
   const analytics = useRead(api, 'analytics', revision, undefined, dashboard || access === 'checking')
   useEffect(() => {
     if (access === 'checking' && (analytics.data || analytics.error)) {
-      setAccess(analytics.error?.status === 403 ? 'scan' : 'dashboard')
+      setAccess(analytics.data ? 'dashboard' : 'scan')
     }
   }, [access, analytics.data, analytics.error])
   useEffect(() => {

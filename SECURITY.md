@@ -1,5 +1,12 @@
 # Security and responsible use
 
+For [Windows launcher operation and recovery](docs/WINDOWS_LAUNCHER.md),
+use a private desktop and trusted checkout. Verify the live launcher and
+exact loopback origin before typing the per-run dashboard bearer. Never
+share the private dialog or enter a Gemini key in the dashboard. Close old
+tabs on shutdown. Windows Credential Manager trusts the current user.
+Remembering a key never authorizes external processing.
+
 AEGIS AI is a single-operator loopback application. The [threat model](docs/THREAT_MODEL.md)
 describes implemented controls and residual risks. A firewall can miss harmful instructions and
 misclassify benign text. Applications must enforce permissions independently of model output.

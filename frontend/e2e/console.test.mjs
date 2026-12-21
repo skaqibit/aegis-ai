@@ -157,6 +157,14 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   }
   await login(token())
   await page.getByText(/Invalid or expired/).waitFor()
+  const scope = '**/api/v1/analytics'
+  await page.route(scope, route => route.fulfill({status:503,json:{error:{code:'STORAGE_UNAVAILABLE'}}}))
+  await login(dashboard)
+  await page.getByText(/Scan-only access/).waitFor()
+  assert.equal(await link('Command Center').count(), 0)
+  assert.equal(await link('Security Playground').count(), 0)
+  await button('Disconnect').first().click()
+  await page.unroute(scope)
   await login(dashboard)
   await visible('Run a scan')
   await visible('Model ready')

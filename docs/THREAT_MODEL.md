@@ -1,5 +1,14 @@
 # Threat model
 
+The [M15 launcher boundary](WINDOWS_LAUNCHER.md#storage-and-trust-boundary)
+assumes a private local profile, trusted browser and reviewed installation.
+The retained exclusive socket and in-process verification prevent attaching
+to a foreign liveness endpoint. The browser generation check detects stale
+instances but cannot defeat malicious replay or port takeover after exit.
+Same-user code can access generic credentials and disrupt launcher state.
+Treat abrupt shutdown as potentially interrupting storage or provider work.
+Review expiry, rotation, revocation and CSRF separately in [M16](LAUNCHER_PLAN.md#m16-session-boundary).
+
 ## Scope and trust boundaries
 
 Protect user content, provider credentials, policy integrity, trained artifacts,

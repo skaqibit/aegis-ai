@@ -2,14 +2,16 @@
 
 **Protect the Prompt. Secure the Intelligence.**
 
-Team VOIDx0 · DOOMSNIGHT 2026 · Tier 3 · Problem Statement 02
+**Owner and Developer** — SK AQIB (0xAqib)
+
+**Development** — Independent Personal Project
 
 An LLM can mistake untrusted text for instructions or disclose information in
 a reply. AEGIS AI inspects a prompt locally, explains the risk and holds or
 blocks requests under a server-owned policy. Optional Gemini generation adds
 a separate output check before any reply reaches the browser.
 
-[Demo runbook](docs/DEMO.md) · [API](docs/API_SPECIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Verification record](docs/PROGRESS.md)
+[Windows launcher](docs/WINDOWS_LAUNCHER.md) · [API](docs/API_SPECIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Verification record](docs/PROGRESS.md)
 
 ## How it works
 
@@ -27,12 +29,26 @@ of the scan hint. Inputs may mix languages.
 
 ## Windows quick start
 
+After [one-time setup](#install-once), double-click **Start-AEGIS.cmd**.
+Keep the launcher window open. When the browser opens, check the exact
+loopback address against the launcher. In the launcher press **R** for a
+private Windows dialog. Type the temporary bearer into the dashboard, then
+close the dialog. The bearer changes on every fresh start.
+
+**Status-AEGIS.cmd** checks the launcher. **Stop-AEGIS.cmd** requests
+shutdown. **Configure-AEGIS.cmd** optionally saves, replaces, disables or
+removes Gemini credentials. Local scanning needs no provider. Saving a key
+never authorizes a submission. Read the [operator guide](docs/WINDOWS_LAUNCHER.md)
+for first-time setup, private login, offline options, recovery and limitations.
+
+### Prerequisites
+
 Use a trusted checkout on a private Windows machine. Run commands from the
 repository root in PowerShell. Verified with Python 3.12.10, Node 24.22.3,
-npm 11.19.1 and Chrome. Use separate shells for the API and frontend.
+npm 11.19.1 and Chrome. The optional manual workflow below uses separate shells.
 
 **Required private file** — The original `models/aegis_detector.joblib`
-is intentionally excluded from Git. Restore it from the team's trusted local
+is intentionally excluded from Git. Restore it from a trusted local
 archive with the matching tracked metadata and reports. A clone alone can
 serve diagnostics but cannot scan. The local dataset and `models/comparison.joblib`
 are needed for full offline evaluation and test coverage. Never load unknown
@@ -54,7 +70,11 @@ npm.cmd --prefix frontend run build
 ```
 
 Stop on any error. The build uses the tracked evaluation report. Keep its
-original contents. The demo runs offline after setup.
+original contents. The launcher verifies the production assets against
+`launcher/assets.json`. It performs no install, download or build. Use
+Start-AEGIS.cmd after setup or follow the manual workflow below.
+
+## Manual v1 compatibility mode
 
 ### Terminal 1 — API
 
@@ -206,7 +226,9 @@ and [firewall design](docs/FIREWALL_ENGINE.md).
 
 ## Attribution and AI assistance
 
-Team **VOIDx0** used ai-mitra's *Prompt Injection Dataset 1.0.0* for local
+The [original hackathon demo](docs/DEMO.md) was developed for DOOMSNIGHT
+2026, Tier 3, Problem Statement 02. Team **VOIDx0** used ai-mitra's
+*Prompt Injection Dataset 1.0.0* for local
 defensive training and evaluation. The [MIT notice](datasets/metadata/NOTICE.txt)
 credits Tathagata Mitra. The [license register](DATASET_LICENSES.md) identifies
 the exact revision and approved uses. Keep raw examples, processed rows and

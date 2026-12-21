@@ -1,6 +1,8 @@
 # AEGIS AI 2.0 · Engineering foundation
 
-Team VOIDx0 · SK AQIB (0xAqib) · M15 Phase B · 21 December 2026
+AEGIS AI · Independent Personal Project · Owner and Developer SK AQIB (0xAqib)
+
+M15 Phase B · 21 December 2026 · [Phase C implementation](WINDOWS_LAUNCHER.md)
 
 AEGIS AI 2.0 aims to make local AI security inspection practical for a single
 Windows operator and reproducible for researchers. Keep local scanning useful

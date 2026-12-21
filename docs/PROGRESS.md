@@ -789,3 +789,73 @@ this documentation, ignore and preservation phase. Some tests fit temporary
 models or create databases. No environment changes, acquisition, training,
 provider or network calls, launcher implementation, commit or push. Stop at
 Phase B pending explicit approval.
+
+## M15 Phase C — Secure Windows launcher · 2026-12-21
+
+Implemented [Start, Stop, Status and Configure](WINDOWS_LAUNCHER.md)
+on `develop/v2.0`. The [decisions](DECISIONS.md) cover one same-origin
+runtime, optional Windows Credential Manager storage, temporary dashboard
+login, conservative scope inference and cooperative shutdown. Active project
+ownership is SK AQIB (0xAqib), independent development. Preserved the
+historical hackathon record.
+
+### Local verification
+
+Ran from the repository root in PowerShell with the existing environment.
+Test commands used process-local filtering of provider, AEGIS, Vite and
+test overrides, offline npm settings, synthetic credentials, temporary
+profiles or databases and local test services. No live provider calls.
+
+| Command | Observed result |
+| --- | --- |
+| `git --no-optional-locks status --short`, `git branch --show-current`, `git rev-parse HEAD` | Initially clean `develop/v2.0` at `20a557470d943f9ea3912941bdece12fe8c5e922`. HEAD unchanged after verification. |
+| `.\.venv\Scripts\python.exe -IBS -` with inline pathlib, hashlib and Git checks | Before and after, main and peeled v1.0.0 at dfb3c2f, annotated tag a2dc367 unchanged. Both model digests matched metadata and frozen pins. Four reports matched v1.0.0 byte for byte. Both ignored recovery copies matched distinct original files. See [inventory](V2_FOUNDATION.md). |
+| `.\.venv\Scripts\python.exe -B -m pip --disable-pip-version-check check` | No broken requirements. |
+| `npm.cmd --prefix frontend run typecheck` and `npm.cmd --prefix frontend run lint` | Both exited zero. |
+| `npm.cmd --prefix frontend test` | 30 Vitest checks passed. |
+| `npm.cmd --prefix frontend run build` and [console_files check](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback) | Production build succeeded. Rebuild verified against all 19 pinned assets. |
+| `.\.venv\Scripts\python.exe -B -m pytest -q --tb=short` | 282 passed including the 21 launcher cases. Existing suite includes small synthetic fixtures. No new model experiment. |
+| `npm.cmd --prefix frontend run e2e` | Both Playwright workflows passed in Chrome. Manual v1 flow includes simulated analytics 503. Launcher flow exercised the built UI, manual bearer input, disabled Gemini, local inspection, empty browser storage, reload and missing instance marker. |
+| `.\.venv\Scripts\python.exe -IBS -` with temporary CMD copies | Windows cmd.exe returned exit 1 for all four missing-runtime paths. With interpreter path substituted and a stub entry point, each dispatched the expected isolated action in a path with spaces. |
+| `git diff --check` | Passed with Git line-ending notices. No staged changes. |
+
+### Automated integration and mocked coverage
+
+Real Windows CLI subprocesses with isolated test hooks completed two
+offline start, status, duplicate start, stop and repeated stop cycles.
+Real locks, exclusive sockets, Uvicorn, detector loading and temporary
+SQLite storage ran locally. Thread contention, stale PID text, simulated
+lock loss, a foreign occupied port, corrupt disposable files, rejected
+readiness and partial startup exercised recovery. A delayed in-flight
+inspection completed during shutdown without provider use.
+
+The credential store lifecycle used an in-memory store and mocked Win32
+adapter. Two default starts reused a synthetic record and a third fell back
+to disabled on read failure. Each had a different dashboard bearer.
+Keypresses, private dialog and browser dispatch used doubles. Playwright
+opened the captured address independently. No operator credentials or
+private runtime database were used for these tests.
+
+The focused acceptance rerun of
+`.\.venv\Scripts\python.exe -B -m pytest -q tests/test_launcher.py -p no:cacheprovider --tb=no`
+passed all 21 tests in 13.70 seconds.
+
+### Owner-reported manual acceptance
+
+SK AQIB (0xAqib) reported all 24 checks below passed on Windows. These
+results are separate from the automated and mocked checks above.
+
+| Area | Checks reported as passed |
+| --- | --- |
+| Desktop startup | One-click startup, automatic browser launch, dashboard authentication, model readiness, local firewall scanning and Gemini-disabled operation. |
+| Desktop lifecycle | Duplicate startup handling, graceful shutdown, safe restart and event persistence after restart. |
+| Native Windows Credential Manager with synthetic credentials | Initial absence, cancellation without SAVE, masked entry, native storage and read-back, and persistence of the disabled state. |
+| Configuration changes | Enable, startup with Gemini CONFIGURED, persistence across restart, synthetic credential replacement, disable and startup with Gemini DISABLED. |
+| Cleanup | Credential removal, confirmed absence after removal and local-only startup after removal. |
+
+### Verification limits
+
+CONFIGURED indicates local configuration only. No live Gemini generation
+was attempted and Google API connectivity remains unverified. The owner
+did not confirm disposable-profile isolation. Cross-account isolation,
+forced shutdown timeout and crashes during writes remain unverified.
