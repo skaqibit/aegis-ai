@@ -41,7 +41,7 @@ importing `backend.app.main`. Restart to rotate credentials or change settings.
 | Variable | Default | Validation and effect |
 | --- | --- | --- |
 | AEGIS_API_KEY | required | Bearer with scan, status and dashboard reads. Use 32–128 ASCII letters, digits, underscore or hyphen. |
-| AEGIS_SCAN_KEY | disabled | Optional distinct bearer with the same format. Only scan and model status. |
+| AEGIS_SCAN_KEY | disabled | Optional distinct bearer with the same format. Scan, model status and own authentication lifecycle only. |
 | AEGIS_ENVIRONMENT | development | production disables docs and schema, still loopback only. |
 | AEGIS_HOST / AEGIS_PORT | 127.0.0.1 / 8000 | IPv4 loopback only, port 1–65535. |
 | AEGIS_DATABASE | aegis.sqlite3 | Dedicated local file with .sqlite3, .sqlite or .db extension in an existing private directory. |
@@ -49,6 +49,18 @@ importing `backend.app.main`. Restart to rotate credentials or change settings.
 | AEGIS_RETENTION_DAYS | 7 | 1–365 rolling 24-hour periods. |
 | AEGIS_MAX_BODY_BYTES | 65536 | 256–1048576 bytes including JSON syntax and escapes. |
 | AEGIS_CONCURRENCY | 2 | 1–16 simultaneous scans per worker, including commit. |
+| AEGIS_SESSIONS_ENABLED | true | Set false on manual startup to disable new session issuance. Direct bearers continue to work. |
+| AEGIS_SESSION_IDLE_SECONDS | 900 | 1–3600, no greater than the absolute lifetime. |
+| AEGIS_SESSION_ABSOLUTE_SECONDS | 14400 | 1–86400 from original login, unchanged by rotation. |
+| AEGIS_SESSION_LIMIT_PER_SCOPE | 3 | 1–32 concurrent sessions each for dashboard and scan. |
+
+These environment settings apply to the manual backend. The Windows
+launcher constructs settings directly with the session defaults. It
+retains its existing environment allowlist. See [authentication](API_SPECIFICATION.md#m16-b-authentication)
+for the explicit API key exchange. Restarting invalidates all sessions.
+No database migration or Credential Manager change is needed. If a
+configured key was exposed, replace it before restarting. An unchanged
+manual key can still be used to request a new session.
 
 Keep both credentials out of source, build variables, browser storage,
 URLs and logs. Invalid configuration or inaccessible schema at startup

@@ -378,6 +378,14 @@ def test_live_scope_host_protection_and_drain(tmp_path, monkeypatch, capsys):
             assert client.get("/api/v1/analytics").status_code == 403
             client.headers["Authorization"] = "Bearer " + service.dashboard
             assert client.get("/api/v1/analytics").json()["total_scans"] == 0
+            assert client.post("/api/v1/auth/login", json={}).status_code == 403
+            grant = client.post("/api/v1/auth/login", headers={"Origin": origin}, json={})
+            assert grant.status_code == 200 and "set-cookie" not in grant.headers
+            token = grant.json()["token"]
+            session = {"Authorization": "Bearer " + token, "Origin": origin}
+            assert client.get("/api/v1/auth/me", headers=session).json()["scope"] == "dashboard"
+            assert client.post("/api/v1/auth/logout", headers=session, json={}).status_code == 200
+            assert client.get("/api/v1/analytics", headers=session).status_code == 401
             with ThreadPoolExecutor(max_workers=1) as pool:
                 future = pool.submit(client.post, "/api/v1/generate",
                                      json={"text":"Explain stable sorting with fruit names."})
@@ -396,7 +404,7 @@ def test_live_scope_host_protection_and_drain(tmp_path, monkeypatch, capsys):
         service.control.close()
     assert not service.thread.is_alive() and not service.error
     output = capsys.readouterr()
-    assert not any(value in output.out + output.err for value in (config.key, scan, service.dashboard))
+    assert not any(value in output.out + output.err for value in (config.key, scan, service.dashboard, token))
 
 
 @windows

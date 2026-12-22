@@ -1,7 +1,6 @@
 """FastAPI v1 factory. Secrets stay in server configuration."""
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from hmac import compare_digest
 from importlib.metadata import distribution
 import json
 from typing import Annotated
@@ -11,7 +10,6 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.app.core.config import Settings
@@ -23,6 +21,8 @@ from backend.app.schemas import (
 )
 from backend.app.services.metrics import ReportsUnavailable, metrics
 from backend.app.services.scanner import Busy, DetectorUnavailable, Scanner
+from backend.app.services.sessions import Forbidden, SessionLimit, SessionManager, Unauthorized
+from . import auth
 from backend.app.services.generation import Generation
 from backend.app.services.gemini import Gemini
 from .transport import Transport, failure
@@ -63,7 +63,13 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
                 raise RuntimeError("Event storage initialization failed") from None
             app.state.scanner = Scanner(policy, config.concurrency, store)
             app.state.generation = Generation(config, app.state.scanner, provider or Gemini.from_env())
-            yield
+            manager = SessionManager(config)
+            app.state.sessions = manager
+            try:
+                yield
+            finally:
+                manager.close()
+                app.state.sessions = None
         finally:
             app.state.generation = None
             app.state.scanner = None
@@ -73,6 +79,7 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
         title="AEGIS AI", version="1.0.0", lifespan=lifespan, redirect_slashes=False,
         docs_url=None, redoc_url=None, openapi_url="/openapi.json" if development else None,
     )
+    app.state.auth_authority = config.host if config.port == 80 else f"{config.host}:{config.port}"
     if development:
         _local_docs(app)
     app.add_middleware(Transport, limit=config.max_body_bytes)
@@ -88,6 +95,7 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
         return failure(request.state.request_id, exc.status_code, code)
 
     errors = {
+        Unauthorized: (401, "UNAUTHORIZED"), Forbidden: (403, "FORBIDDEN"), SessionLimit: (429, "BUSY"),
         RequestValidationError: (422, "INVALID_REQUEST"), InvalidCursor: (422, "INVALID_CURSOR"),
         Busy: (429, "BUSY"), DetectorUnavailable: (503, "DETECTOR_UNAVAILABLE"),
         ReportsUnavailable: (503, "REPORTS_UNAVAILABLE"), StorageUnavailable: (503, "STORAGE_UNAVAILABLE"),
@@ -99,46 +107,28 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
     for kind in errors:
         app.add_exception_handler(kind, known_error)
 
-    def authenticate(
-        request: Request,
-        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))],
-    ) -> bool:
-        if not credentials or len(request.headers.getlist("authorization")) != 1:
-            raise HTTPException(401)
-        supplied = credentials.credentials.encode()
-        dashboard = compare_digest(supplied, config.api_key.get_secret_value().encode())
-        scanner = config.scan_key and compare_digest(supplied, config.scan_key.get_secret_value().encode())
-        if not dashboard and not scanner:
-            raise HTTPException(401)
-        if request.scope["path"] != "/api/v1/events" and request.query_params:
-            raise HTTPException(400)
-        if len(request.query_params) != len(request.query_params.multi_items()):
-            raise HTTPException(400)
-        return dashboard
-
-    def dashboard_access(dashboard: Annotated[bool, Depends(authenticate)]) -> None:
-        if not dashboard:
-            raise HTTPException(403)
-
     @app.get("/api/v1/health")
     async def health() -> Health:
         return Health()
 
     router = APIRouter(
-        prefix="/api/v1", dependencies=[Depends(authenticate)],
+        prefix="/api/v1", dependencies=[Depends(auth.authenticate)],
         responses={status: {"model": Failure} for status in (400, 401, 403, 413, 415, 422, 429, 500, 503)},
     )
+
+    router.include_router(auth.router)
 
     @router.get("/models/status")
     def status(request: Request) -> Readiness:
         return request.app.state.scanner.readiness()
 
     @router.post("/scan")
-    def scan(body: ScanBody, request: Request) -> ScanResult:
+    def scan(body: ScanBody, request: Request, principal: auth.Authenticated) -> ScanResult:
         """Inspect untrusted text. No decision grants permissions or executes operations."""
+        auth.activity(request, principal)
         return request.app.state.scanner.inspect(body.text, request.state.request_id)
 
-    dashboard_only = [Depends(dashboard_access)]
+    dashboard_only = [Depends(auth.dashboard_access)]
 
     @router.get("/events", dependencies=dashboard_only)
     def events(request: Request, page: Annotated[PageQuery, Query()]) -> EventsPage:
@@ -160,8 +150,9 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
         )
 
     @router.post("/comparison", dependencies=dashboard_only)
-    def comparison(body: ComparisonBody, request: Request) -> ComparisonResult:
+    def comparison(body: ComparisonBody, request: Request, principal: auth.Authenticated) -> ComparisonResult:
         """Inspect a fixed synthetic case locally without writing an event."""
+        auth.activity(request, principal)
         return request.app.state.scanner.compare(body, request.state.request_id)
 
     @router.get("/gemini/status", dependencies=dashboard_only)
@@ -180,8 +171,11 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
         json.loads(await request.body(), object_pairs_hook=check)
 
     @router.post("/generate", dependencies=[*dashboard_only, Depends(unique_fields)])
-    def generate(body: GenerationBody, request: Request) -> GenerationResult:
-        return request.app.state.generation.run(body, request.state.request_id)
+    def generate(body: GenerationBody, request: Request, principal: auth.Authenticated) -> GenerationResult:
+        auth.activity(request, principal)
+        manager = auth.sessions(request)
+        recheck = (lambda: manager.check(principal)) if principal.family is not None else None
+        return request.app.state.generation.run(body, request.state.request_id, recheck=recheck)
 
     app.include_router(router)
     return app

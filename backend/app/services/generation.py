@@ -1,19 +1,23 @@
 """Trusted, single-turn inspection boundary. Never store or log candidate output."""
+from collections.abc import Callable
 import re
 from threading import BoundedSemaphore
 from time import perf_counter_ns
 import unicodedata
 
 from backend.app.core.config import Settings
+from backend.app.core.auth_models import SESSION_PREFIX
 from backend.app.core.firewall import Authorization, Decision, OutputGuard, Trust, rules
 from backend.app.core.firewall.normalization import analysis_text
 from backend.app.schemas import GenerationBody, GenerationResult, ProviderStatus
 from .gemini import Gemini, ProviderFailure
 from .scanner import Busy, Scanner
+from .sessions import Unauthorized
 
 MARKER = "AEGIS_SYNTHETIC_PROTECTED"
 _CREDENTIAL = re.compile(r"\bbearer\s+\S+|AIza[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|"
                          r"""\b[\w-]*(?:api[_-]?key|token|password|secret)["']?\s*[:=]""", re.I)
+_SESSION = re.compile(re.escape(SESSION_PREFIX) + r"[a-f0-9]{64}")
 
 
 def screening_text(text: str) -> str:
@@ -42,7 +46,7 @@ class Generation:
 
     def sensitive(self, text: str) -> bool:
         normalized = screening_text(text)
-        return bool(_CREDENTIAL.search(text) or _CREDENTIAL.search(normalized)) or any(
+        return bool(_SESSION.search(normalized) or _CREDENTIAL.search(text) or _CREDENTIAL.search(normalized)) or any(
             value and (value in text or screening_text(value) in normalized) for value in self._protected
         )
 
@@ -53,7 +57,8 @@ class Generation:
             analysis_text(candidate), Trust.UNTRUSTED_DOCUMENT_CONTENT, Authorization.NONE
         )
 
-    def run(self, body: GenerationBody, request_id: str) -> GenerationResult:
+    def run(self, body: GenerationBody, request_id: str, *,
+            recheck: Callable[[], None] | None = None) -> GenerationResult:
         scan = self.scanner.inspect(body.text, request_id)
         if scan.decision is not Decision.ALLOW:
             return GenerationResult(scan=scan, provider="SKIPPED")
@@ -68,7 +73,13 @@ class Generation:
             raise Busy
         start = perf_counter_ns()
         try:
-            candidate = self.provider.generate(body.text)
+            if recheck is None:
+                candidate = self.provider.generate(body.text)
+            else:
+                recheck()
+                candidate = self.provider.generate(body.text, recheck=recheck)
+        except Unauthorized:
+            raise
         except ProviderFailure as exc:
             code = str(exc)
             return GenerationResult(scan=scan, provider_ms=elapsed(start), provider=(
@@ -83,6 +94,8 @@ class Generation:
             release = self.safe(candidate) is True
         except Exception:
             release = False
+        if recheck is not None:
+            recheck()
         return GenerationResult(scan=scan, provider="COMPLETED", provider_ms=duration,
                                 output="RELEASED" if release else "WITHHELD",
                                 output_ms=elapsed(start), response=candidate if release else None)

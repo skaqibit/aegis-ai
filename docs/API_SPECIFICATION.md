@@ -23,12 +23,74 @@ one `Authorization: Bearer <token>` header. The server assigns
 | GET /analytics | Dashboard | Retained event aggregates |
 | GET /models/metrics | Dashboard | Frozen offline evidence |
 | GET /policies | Dashboard | Active read-only policy summary |
+| GET /auth/me | Configured bearer or session | Verified scope, credential type and remaining session lifetime |
+| POST /auth/login | Configured bearer only | New opaque session with the caller's scope |
+| POST /auth/rotate | Active session only | Single replacement credential for the same session |
+| POST /auth/logout | Active session only | Revocation confirmation |
 
 This supersedes the unimplemented draft. Use `/scan` instead of `/inspect`,
 uppercase `decision` instead of lowercase `action`, and `feature_coverage`
 for the nonzero feature count. Liveness and readiness are separate.
 No compatibility aliases, multi-turn chat, tool execution,
 review approval or policy mutation endpoints exist.
+
+## M16-B authentication
+
+All four actions require one Authorization header. The three POST bodies
+must be the empty JSON object `{}` with `Content-Type: application/json`.
+Send no query parameters, roles, credentials or session IDs in the body.
+Existing API clients can continue using their configured bearer directly
+on the original ten routes. The launcher and console still use manual
+sign-in. No pairing, cookies or browser storage are involved.
+
+For every auth route and every request using a session, use the exact
+Host for the bound IPv4 loopback listener, including its actual port
+(omit HTTP default port 80). POST also requires the matching
+`Origin: http://127.0.0.1:<port>` without a trailing slash, including
+from non-browser clients. A GET can omit Origin. If supplied, it must
+match. Reject duplicate Host or Origin, null Origin and any supplied
+`Sec-Fetch-Site` other than a single `same-origin`. The separate Vite
+origin can keep using the original bearer routes. Its CORS allowance
+does not grant access to the new flows.
+
+### Response contracts
+
+- `GET /auth/me` returns `authenticated` (true), `scope` (`dashboard` or
+  `scan`), `authentication_type` (`bearer` or `session`),
+  `idle_remaining_seconds` and `absolute_remaining_seconds`. The two
+  durations are null for configured keys. Live session values are positive
+  whole seconds rounded up. The server checks precise deadlines.
+- Login and rotation return the session status fields plus `token`. Keep
+  this opaque value in memory and send it using the existing Bearer scheme.
+  These are the only responses containing a session credential. Do not
+  log response bodies or save them to disk. All responses use no-store.
+- Logout returns `{"revoked":true}`. It ends this session across rotations.
+  Other sessions and the underlying configured key remain valid.
+
+The session inherits its verified caller's permissions. A session cannot
+mint another session. The scanner can manage its own session, scan and
+read model status. Only dashboard access permits the other protected
+business routes. There is no client-selected target for logout.
+
+By default the server permits three sessions per scope, with a 15-minute
+idle limit and a four-hour absolute limit. Only admitted scan, comparison
+and generation POSTs count as activity, even if the operation later fails.
+Reads, invalid requests and rotation cannot keep a session alive.
+Rotation preserves both deadlines and retires the old credential immediately.
+Serialize rotation and logout on the client. A logout already authenticated
+before concurrent rotation also revokes its successor. A later presentation
+of a retired token returns 401. Never infer successful logout from that 401.
+
+Missing, invalid, expired, rotated and revoked credentials return 401.
+Wrong scope or credential type, disabled issuance and failed origin checks
+return 403. A full scope returns 429 without evicting another login.
+Transport or schema errors can precede authentication. Follow the standard
+error contract below, including the launcher's outer Host/Origin exception.
+
+On ambiguous rotation or logout, discard the client credential and report
+unconfirmed revocation. Restart the service to invalidate all sessions
+if needed. Do not automatically replay login, rotation or generation.
+See [session limits and recovery](BACKEND.md#settings).
 
 ## Health and readiness
 

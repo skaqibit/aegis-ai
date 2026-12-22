@@ -20,9 +20,15 @@ class Settings(BaseModel):
     retention_days: int = Field(default=7, ge=1, le=365)
     max_body_bytes: int = Field(default=65536, ge=256, le=1048576)
     concurrency: int = Field(default=2, ge=1, le=16)
+    sessions_enabled: bool = True
+    session_idle_seconds: int = Field(default=900, ge=1, le=3600)
+    session_absolute_seconds: int = Field(default=14400, ge=1, le=86400)
+    session_limit_per_scope: int = Field(default=3, ge=1, le=32)
 
     @model_validator(mode="after")
     def check_local_settings(self) -> Self:
+        if self.session_idle_seconds > self.session_absolute_seconds:
+            raise ValueError("Session idle limit exceeds absolute limit")
         for key in (self.api_key, self.scan_key):
             if key is not None and not re.fullmatch(r"[A-Za-z0-9_-]{32,128}", key.get_secret_value()):
                 raise ValueError("Invalid credential format")

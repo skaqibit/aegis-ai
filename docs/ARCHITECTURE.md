@@ -3,7 +3,7 @@
 The [M05 library and component diagram](FIREWALL_ENGINE.md) cover local input
 inspection, server-authoritative operation policy, output inspection and
 event projection. [M06](BACKEND.md) implements local transport and persistence.
-The [React console](FRONTEND.md) consumes the ten loopback routes. Local
+The [React console](FRONTEND.md) consumes the original ten loopback routes. Local
 translations use stable reason codes. The browser never infers a verdict,
 changes policy or persists a credential. Only the backend owns the optional Gemini key.
 
@@ -14,6 +14,34 @@ verified static console in one process on one exclusively bound loopback
 socket. It verifies readiness before browser launch, keeps control outside
 HTTP and uses a separate per-installation event database. The manual M06
 path remains available. Launcher startup fails closed on detector failure.
+
+## M16-B backend authentication
+
+The [auth dependency](../backend/app/api/auth.py) resolves one Bearer
+header to a server-created [principal](../backend/app/core/auth_models.py).
+The same dashboard dependency gates privileged handlers for both configured
+keys and sessions. Each FastAPI lifespan owns one thread-safe
+[session manager](../backend/app/services/sessions.py). Shutdown clears it.
+No storage schema, frontend bundle or launcher state format changed.
+
+1. A verified configured key can request a session with the same scope.
+   No client-supplied role or existing session can authorize issuance.
+2. A version prefix outside the configured key alphabet separates the two
+   credential formats. Session secrets contain 256 random bits. The registry
+   retains SHA-256 digests for constant-time comparison, process-local
+   session identity, current principal and monotonic deadlines.
+3. A lock serializes expiry checks, bounded admission, rotation, activity
+   and revocation. Expired records are removed on access. One authenticated
+   logout invalidates the entire rotation chain for that login. Revoke-all
+   stays internal. No HTTP caller can select another session to revoke.
+4. Generation checks a session before provider admission, before the SDK
+   lookup and prompt submission, and before releasing the inspected reply.
+   No session lock spans storage, model inference or network I/O.
+
+The [API contract](API_SPECIFICATION.md#m16-b-authentication) describes
+the four additional routes. Rotation is explicit. The M15 UI still uses
+its configured bearer. M16-C must separately implement launcher approval,
+single-use pairing, scope discovery, rotation scheduling and server logout.
 
 ## Implemented M06 path
 

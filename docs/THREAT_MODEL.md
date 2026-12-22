@@ -7,7 +7,30 @@ to a foreign liveness endpoint. The browser generation check detects stale
 instances but cannot defeat malicious replay or port takeover after exit.
 Same-user code can access generic credentials and disrupt launcher state.
 Treat abrupt shutdown as potentially interrupting storage or provider work.
-Review expiry, rotation, revocation and CSRF separately in [M16](LAUNCHER_PLAN.md#m16-session-boundary).
+See the [M16-B authentication contract](API_SPECIFICATION.md#m16-b-authentication).
+
+## M16-B session boundary
+
+Sessions provide revocation and bounded lifetime for callers that opt into
+the new API. A valid bearer remains replayable by anyone possessing it.
+Rotation, expiry, logout and restart invalidate further use. A stolen
+configured key can still mint sessions within its scope until it is
+replaced. The current console's Disconnect clears only the browser copy.
+
+No cookie or implicit browser credential participates in authentication.
+Cookies can cross loopback ports. Require the exact bound Host, validate
+Origin and Fetch Metadata on the new flows, and require an explicit
+Authorization header. A different website cannot gain authority by
+submitting a form. Native callers can forge browser headers. The API still
+requires a secret. Plain loopback HTTP, hostile same-user processes,
+browser extensions and injected scripts remain trust limitations.
+
+Request authorization does not undo an already admitted scan or event
+commit. Revocation during provider lookup can prevent prompt dispatch.
+Revocation before the final check withholds a completed reply. There is
+still a race between each check and the following operation. A submitted
+request cannot be recalled. Treat a failed generation as uncertain and
+never replay it automatically. Session format screening is heuristic.
 
 ## Scope and trust boundaries
 

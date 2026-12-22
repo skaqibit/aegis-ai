@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.app.core.auth_models import Scope
 from backend.app.core.firewall import Decision, Reason, Risk, Status
 from backend.app.core.firewall.normalization import validate
 from ml.training.config import MAX_CHARS
@@ -32,6 +33,27 @@ class ScanBody(Schema):
 
 class Health(Schema):
     status: Literal["alive"] = "alive"
+
+
+class AuthAction(Schema):
+    """Only an empty JSON object is accepted. Authority comes from the header."""
+
+
+class AuthStatus(Schema):
+    authenticated: Literal[True] = True
+    scope: Scope
+    authentication_type: Literal["bearer", "session"]
+    idle_remaining_seconds: int | None = None
+    absolute_remaining_seconds: int | None = None
+
+
+class SessionGrant(AuthStatus):
+    authentication_type: Literal["session"] = "session"
+    token: str = Field(repr=False)
+
+
+class LogoutResult(Schema):
+    revoked: Literal[True] = True
 
 
 class Readiness(Schema):

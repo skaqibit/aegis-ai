@@ -859,3 +859,48 @@ CONFIGURED indicates local configuration only. No live Gemini generation
 was attempted and Google API connectivity remains unverified. The owner
 did not confirm disposable-profile isolation. Cross-account isolation,
 forced shutdown timeout and crashes during writes remain unverified.
+
+## M16 Phase B — Backend session management · 2026-12-22
+
+Started on clean `develop/v2.0` at `2f6c552ca6f78e2ee2de4c1a5fd100648e2a1285`.
+Implemented the [authentication API](API_SPECIFICATION.md#m16-b-authentication)
+and [D44–D47](DECISIONS.md). Configured bearers retain their existing
+business permissions. Only a verified configured bearer can issue a session
+of its own scope. Server-side state is bounded, memory-only and discarded
+on shutdown. The existing console continues to use its manual bearer.
+
+### Verification evidence
+
+Used the existing interpreter, process-local filtering of provider and test
+overrides, synthetic credentials and temporary databases. Ran from the
+repository root with Python bytecode and Pytest cache writes disabled.
+
+| Command | Observed result |
+| --- | --- |
+| `.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -q tests/test_sessions.py tests/test_auth.py tests/test_backend.py tests/test_generation.py tests/test_launcher.py tests/test_firewall_engine.py tests/test_firewall_output_guard.py --tb=short` | 179 passed in 37.01 seconds. |
+| `npm.cmd --prefix frontend run e2e` | Both Chrome workflows passed against the existing pinned build. Verified the original manual bearer console and Windows launcher paths. |
+| `Get-FileHash -Algorithm SHA256` against the [frozen inventory](V2_FOUNDATION.md#recovery-inventory) | Both models and four historical reports matched exact sizes and hashes before and after the run. |
+| `git --no-optional-locks diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json` | No differences. Main and peeled tag stayed at dfb3c2f, tag object a2dc367 unchanged. |
+| `git --no-optional-locks diff --check` | Passed with LF-to-CRLF notices. |
+
+Fake clocks exercised idle and absolute boundaries. Tests raced issuance,
+rotation and logout, including a logout authenticated before rotation.
+Verified restart invalidation, scope restrictions, malformed and duplicate
+headers, port and origin checks, no cookies, sanitized errors and capacity
+limits. The real loopback launcher test exercised login, status, revocation
+and rejection of the retired token on the dynamically assigned port.
+
+Two new mocked SDK cases initially failed because the network guard
+intercepted Windows asyncio setup and the SDK mock then intercepted local
+ASGI traffic. Scoped those doubles to preserve local test transport.
+Both cases passed on rerun. Revocation during model lookup prevented
+prompt submission. Revocation during mocked generation withheld the reply.
+No external provider requests, real credential-store access or model fitting.
+
+### Limits and handoff
+
+A copied active bearer remains reusable until invalidated. Logout cannot
+undo prior work. No live Google connectivity or owner desktop acceptance
+was tested in this phase. M16-C still needs private launcher approval and
+single-use pairing, explicit scope discovery, in-memory client rotation,
+expiry handling and server logout. No new dependencies or storage migration.

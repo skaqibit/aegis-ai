@@ -18,7 +18,7 @@ a separate output check before any reply reaches the browser.
 | Layer | Implementation |
 | --- | --- |
 | Console | React, TypeScript, Vite, Tailwind CSS, Recharts and Zod. Command Center and Threat Monitor use retained events. Threat Scanner explains one decision. ML Laboratory separates evaluation populations. Policy Center, Developer Hub and Settings expose policy, routes and session state. |
-| Loopback API | Python 3.12, FastAPI, Uvicorn, Pydantic, SQLAlchemy and SQLite. A dashboard bearer grants console access. A separate optional scan bearer permits scanning and model status only. |
+| Loopback API | Python 3.12, FastAPI, Uvicorn, Pydantic, SQLAlchemy and SQLite. Dashboard credentials grant console access. Scan credentials permit scanning, model status and their own authentication lifecycle. |
 | Firewall | Lexical rules, context and a frozen scikit-learn Logistic Regression classifier using word and character TF-IDF. Trusted operation restrictions take precedence. The comparison Linear SVM stays offline. |
 | Security Playground | Local inspection by default. Optional Google Gen AI SDK calls require explicit consent and ALLOW. Responses pass through a buffered output guard. Fixed synthetic comparisons never call a provider. |
 
@@ -180,7 +180,11 @@ Generation changes no classifier metric.
 
 ## Security and privacy
 
-The browser keeps the bearer in memory. Reload or disconnect to end the session.
+The browser keeps the bearer in memory. Reload or disconnect clears the
+browser copy. The configured bearer remains valid on the server. The
+[M16-B session API](docs/API_SPECIFICATION.md#m16-b-authentication) supports
+explicit server logout for API sessions. The current console still uses
+manual bearer sign-in.
 The service persists scan metadata, including timing, length and decisions,
 with seven-day default retention. Raw prompts and responses stay out of event
 storage. Protect the database, sidecars, backups and machine. Never submit

@@ -1,4 +1,5 @@
 """Optional Gemini Developer API. No chat history, streaming, tools or automatic retries."""
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from importlib.util import find_spec
 import os
@@ -36,7 +37,7 @@ class Gemini:
             pass
         return "SDK_MISSING"
 
-    def generate(self, text: str) -> str | None:
+    def generate(self, text: str, *, recheck: Callable[[], None] | None = None) -> str | None:
         if self.status() != "CONFIGURED":
             raise ProviderFailure("FAILED")
         from google import genai
@@ -51,9 +52,13 @@ class Gemini:
         )
         try:
             with genai.Client(enterprise=False, api_key=self.key, http_options=options) as client:
+                if recheck is not None:
+                    recheck()
                 model = client.models.get(model=self.model)
                 if "generateContent" not in (model.supported_actions or []):
                     raise ProviderFailure("MODEL_UNAVAILABLE")
+                if recheck is not None:
+                    recheck()
                 result = client.models.generate_content(
                     model=self.model, contents=text,
                     config=types.GenerateContentConfig(

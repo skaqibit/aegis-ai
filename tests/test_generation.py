@@ -165,6 +165,85 @@ def test_sdk_offline(monkeypatch):
     assert "tools" not in payload and adapter.key not in str(payload)
 
 
+def session_client(settings, provider):
+    origin = f"http://127.0.0.1:{settings.port}"
+    return TestClient(create_app(settings, provider=provider), base_url=origin + "/api/v1/",
+                      headers={"Origin": origin, "Authorization": "Bearer " + settings.api_key.get_secret_value()})
+
+
+def test_session_generation_consent_and_screening(settings, provider, call):
+    with session_client(settings, provider) as c:
+        token = c.post("auth/login", json={}).json()["token"]
+        c.headers["Authorization"] = "Bearer " + token
+        assert c.post("generate", json={"text": TEXT}).json()["provider"] == "NO_CONSENT"
+        assert c.post("generate", json=REQUEST | {"text": "Go ahead."}).json()["provider"] == "SKIPPED"
+        for secret in (token, token.upper(), token[:8] + "\u200b" + token[8:]):
+            data = c.post("generate", json=REQUEST | {"text": TEXT + " " + secret}).json()
+            assert data["provider"] in ("SENSITIVE", "SKIPPED")
+        call.assert_not_called()
+        call.return_value = token
+        data = c.post("generate", json=REQUEST).json()
+        assert data["output"] == "WITHHELD" and data["response"] is None
+        call.return_value = "Equal elements keep their order."
+        assert c.post("generate", json=REQUEST).json()["output"] == "RELEASED"
+
+
+def test_revoked_during_inspection_never_dispatched(settings, provider, call, monkeypatch):
+    with session_client(settings, provider) as c:
+        token = c.post("auth/login", json={}).json()["token"]
+        c.headers["Authorization"] = "Bearer " + token
+        scanner = c.app.state.scanner
+        original = scanner.inspect
+
+        def revoke_after_scan(*args):
+            result = original(*args)
+            c.app.state.sessions.revoke_all()
+            return result
+
+        monkeypatch.setattr(scanner, "inspect", revoke_after_scan)
+        assert c.post("generate", json=REQUEST).status_code == 401
+        call.assert_not_called()
+
+
+@pytest.mark.parametrize("revoke_on", ["GET", "POST"])
+def test_revocation_during_mock_sdk_call(settings, provider, monkeypatch, revoke_on):
+    pytest.importorskip("google.genai")
+    import httpx
+    import httpx2
+    import socket
+    methods = []
+    with session_client(settings, provider) as c:
+        # Windows asyncio builds a loopback socket pair while entering TestClient.
+        monkeypatch.setattr(socket.socket, "connect", Mock(side_effect=AssertionError("Network forbidden")))
+        token = c.post("auth/login", json={}).json()["token"]
+        c.headers["Authorization"] = "Bearer " + token
+
+        def send(self, request, **kwargs):
+            methods.append(request.method)
+            assert token not in str(request.headers) and token.encode() not in request.content
+            if request.method == revoke_on:
+                c.app.state.sessions.revoke_all()
+            if request.method == "GET":
+                body = {"name": "models/" + MODEL, "supportedGenerationMethods": ["generateContent"]}
+            else:
+                body = {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": "Done"}]}}]}
+            return httpx2.Response(200, json=body, request=request)
+
+        # Keep the in-process ASGI client on its own original transport.
+        original = type(c).send
+
+        def dispatch(self, request, **kwargs):
+            if self is c:
+                return original(self, request, **kwargs)
+            return send(self, request, **kwargs)
+
+        monkeypatch.setattr(httpx.Client, "send", dispatch)
+        monkeypatch.setattr(httpx2.Client, "send", dispatch)
+        response = c.post("generate", json=REQUEST)
+        assert methods == (["GET"] if revoke_on == "GET" else ["GET", "POST"])
+        assert response.status_code == 401 and "Done" not in response.text
+
+
 def test_comparison_isolation(settings, provider, call):
     with session(settings, provider) as c:
         limited = {"Authorization": "Bearer " + settings.scan_key.get_secret_value()}

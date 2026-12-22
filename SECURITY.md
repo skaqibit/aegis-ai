@@ -7,6 +7,14 @@ share the private dialog or enter a Gemini key in the dashboard. Close old
 tabs on shutdown. Windows Credential Manager trusts the current user.
 Remembering a key never authorizes external processing.
 
+The [backend session API](docs/API_SPECIFICATION.md#m16-b-authentication)
+issues credentials only after verifying a configured bearer. Treat login
+and rotation responses as secrets. Keep them in memory only. Disable
+request and response capture. Logout revokes the current session, while
+the original API key remains valid. Restart to revoke all sessions and
+replace a compromised manual key before restarting. Launcher dashboard
+keys already change on restart. Browser sign-in remains manual in M16-B.
+
 AEGIS AI is a single-operator loopback application. The [threat model](docs/THREAT_MODEL.md)
 describes implemented controls and residual risks. A firewall can miss harmful instructions and
 misclassify benign text. Applications must enforce permissions independently of model output.

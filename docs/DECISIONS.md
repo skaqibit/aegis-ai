@@ -110,6 +110,15 @@ and reference any entry it supersedes.
 | D42 | Generate a fresh dashboard bearer each run. Reveal it on demand in a local dialog. Restrict dashboard navigation to a successful analytics check. | No stored dashboard secret or automatic login. A public instance header detects stale tabs but offers no cryptographic proof. Server scopes stay authoritative. Expiry and revocation need M16 review. |
 | D43 | Use per-installation Windows locks, generation-specific cooperative control and separate profile event storage. | Never rely on PID reuse, an open port or a stale file for process control. A bounded shutdown may interrupt work. The manual database stays separate. See [recovery](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback). |
 
+## M16 Phase B decisions — 2026-12-22
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D44 | Exchange a verified configured bearer for a same-scope opaque session. Preserve all original API permissions. | Central authentication verifies one credential. An authenticated session cannot create a new login or extend its absolute lifetime. |
+| D45 | Keep bounded digest records inside one lifespan. Serialize explicit rotation, expiry and revocation with a lock. | Supports restart invalidation and overlapping rotation and logout without a database migration. Multiple workers would require a new design. Only admitted business POSTs refresh idle time. |
+| D46 | Use exact loopback Host and Origin checks for authentication and session traffic. Keep cookies disabled. | Cookie scope crosses ports. Browser headers cannot prove native caller identity. Launcher pairing and browser session adoption require M16-C. |
+| D47 | Recheck session authority at Gemini dispatch and output release. Screen the session format in both directions. | Revocation can prevent subsequent processing but cannot recall a submitted request. Existing firewall, consent and output checks remain mandatory. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.
