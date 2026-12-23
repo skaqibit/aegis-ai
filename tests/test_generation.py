@@ -177,7 +177,9 @@ def test_session_generation_consent_and_screening(settings, provider, call):
         c.headers["Authorization"] = "Bearer " + token
         assert c.post("generate", json={"text": TEXT}).json()["provider"] == "NO_CONSENT"
         assert c.post("generate", json=REQUEST | {"text": "Go ahead."}).json()["provider"] == "SKIPPED"
-        for secret in (token, token.upper(), token[:8] + "\u200b" + token[8:]):
+        manual = "agm1." + token_hex(16)
+        for secret in (token, token.upper(), token[:8] + "\u200b" + token[8:],
+                       manual, manual.upper(), manual[:8] + "\u200b" + manual[8:]):
             data = c.post("generate", json=REQUEST | {"text": TEXT + " " + secret}).json()
             assert data["provider"] in ("SENSITIVE", "SKIPPED")
         call.assert_not_called()

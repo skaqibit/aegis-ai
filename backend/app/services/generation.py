@@ -6,7 +6,7 @@ from time import perf_counter_ns
 import unicodedata
 
 from backend.app.core.config import Settings
-from backend.app.core.auth_models import SESSION_PREFIX
+from backend.app.core.auth_models import MANUAL_PREFIX, SESSION_PREFIX
 from backend.app.core.firewall import Authorization, Decision, OutputGuard, Trust, rules
 from backend.app.core.firewall.normalization import analysis_text
 from backend.app.schemas import GenerationBody, GenerationResult, ProviderStatus
@@ -17,7 +17,8 @@ from .sessions import Unauthorized
 MARKER = "AEGIS_SYNTHETIC_PROTECTED"
 _CREDENTIAL = re.compile(r"\bbearer\s+\S+|AIza[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|"
                          r"""\b[\w-]*(?:api[_-]?key|token|password|secret)["']?\s*[:=]""", re.I)
-_SESSION = re.compile(re.escape(SESSION_PREFIX) + r"[a-f0-9]{64}")
+_SESSION = re.compile(re.escape(SESSION_PREFIX) + r"[a-f0-9]{64}|" +
+                      re.escape(MANUAL_PREFIX) + r"[a-f0-9]{32}")
 
 
 def screening_text(text: str) -> str:

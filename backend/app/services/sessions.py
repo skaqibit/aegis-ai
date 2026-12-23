@@ -9,7 +9,7 @@ import secrets
 from threading import Lock
 from time import monotonic
 
-from backend.app.core.auth_models import Principal, SESSION_PREFIX
+from backend.app.core.auth_models import Principal, Scope, SESSION_PREFIX
 from backend.app.core.config import Settings
 from backend.app.schemas import AuthStatus, SessionGrant
 
@@ -95,15 +95,18 @@ class SessionManager:
         self._records[principal.family] = _Record(principal, digest, idle, absolute)
         return grant
 
-    def issue(self, principal: Principal) -> SessionGrant:
+    def issue(self, principal: Principal, *, scope: Scope | None = None) -> SessionGrant:
         with self._lock:
             now = self._prune()
             # Only a root credential verified here may create a new family.
             if not self._enabled or not any(principal is root for _, root in self._bearers):
                 raise Forbidden
-            if sum(r.principal.scope == principal.scope for r in self._records.values()) >= self._limit:
+            requested = scope if scope is not None else principal.scope
+            if requested not in ("scan", principal.scope):
+                raise Forbidden
+            if sum(r.principal.scope == requested for r in self._records.values()) >= self._limit:
                 raise SessionLimit
-            return self._grant(Principal(principal.scope, object()), now, now + self._idle,
+            return self._grant(Principal(requested, object()), now, now + self._idle,
                                now + self._absolute)
 
     def status(self, principal: Principal) -> AuthStatus:

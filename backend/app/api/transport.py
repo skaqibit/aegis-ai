@@ -1,11 +1,25 @@
 """Bound streamed requests before FastAPI parses JSON. Keep failures content-free."""
+import json
 from uuid import uuid4
 
+from fastapi import HTTPException, Request
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.app.schemas import Failure, Problem
+
+
+async def unique_fields(request: Request) -> None:
+    # FastAPI parsed the bounded body with last-value wins. Refuse ambiguous
+    # consent, pairing proofs and scopes before acting on them.
+    def check(pairs: list[tuple[str, object]]) -> dict:
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise HTTPException(400)
+        return fields
+
+    json.loads(await request.body(), object_pairs_hook=check)
 
 
 def failure(request_id: str, status: int, code: str) -> JSONResponse:

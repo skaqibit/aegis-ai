@@ -4,6 +4,7 @@ from typing import Literal
 
 Scope = Literal["dashboard", "scan"]
 SESSION_PREFIX = "ags1."  # The dot is outside the legacy API key alphabet.
+MANUAL_PREFIX = "agm1."
 
 
 @dataclass(frozen=True, slots=True)

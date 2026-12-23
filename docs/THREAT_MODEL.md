@@ -15,7 +15,8 @@ Sessions provide revocation and bounded lifetime for callers that opt into
 the new API. A valid bearer remains replayable by anyone possessing it.
 Rotation, expiry, logout and restart invalidate further use. A stolen
 configured key can still mint sessions within its scope until it is
-replaced. The current console's Disconnect clears only the browser copy.
+replaced. Disconnect requests revocation for launcher sessions. For manual
+Vite bearers it clears only the browser copy.
 
 No cookie or implicit browser credential participates in authentication.
 Cookies can cross loopback ports. Require the exact bound Host, validate
@@ -31,6 +32,25 @@ Revocation before the final check withholds a completed reply. There is
 still a race between each check and the following operation. A submitted
 request cannot be recalled. Treat a failed generation as uncertain and
 never replay it automatically. Session format screening is heuristic.
+
+## M16-C pairing boundary
+
+The browser never needs the launcher's root credential. A website cannot
+approve requests through HTTP. The original launcher checks ownership and
+requires a desktop decision tied to the exact scope, origin and comparison
+digits. A requester still needs its own random verifier. The separate manual
+code authorizes one dashboard login. Never share it or approve an unsolicited
+match. An attacker can relay a comparison code to trick a user or exhaust
+the bounded queue. Confirm only on the page opened by your trusted launcher.
+
+The public instance marker detects ordinary restarts. It cannot authenticate
+a process that copies it. Rate limits, short deadlines and server revocation
+limit exposure but cannot prevent hostile desktop control, a malicious
+extension or a compromised same-origin page. Inactive tabs may delay status
+checks. An interrupted exchange, rotation or page close can leave an unused
+session until expiry. Use **L** or stop the launcher to invalidate it.
+Pairing confers no Gemini consent. Session and manual code screening cannot
+recognize every transformation. Never submit credentials as scan input.
 
 ## Scope and trust boundaries
 

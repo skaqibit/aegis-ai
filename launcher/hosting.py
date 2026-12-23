@@ -85,12 +85,16 @@ def hosted_app(database: Path, port: int, generation: str, files: dict[str, byte
     from fastapi import Request
     from starlette.responses import Response
     from backend.app.api.application import create_app
+    from backend.app.api.pairing import router
     from backend.app.core.config import Settings
 
     origin = f"http://{HOST}:{port}"
     settings = Settings(api_key=dashboard, scan_key=scan, database=database, port=port,
                         environment="production", origins=())
     app = create_app(settings, provider=provider)
+    app.state.instance = generation
+    app.state.pairing = None
+    app.include_router(router)
 
     class Console:
         def __init__(self, app):

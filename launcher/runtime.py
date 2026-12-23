@@ -8,12 +8,16 @@ import socket
 import sys
 from threading import Event, Thread
 import time
-from typing import Callable
+from typing import TYPE_CHECKING, Callable
 
 from . import LaunchError
+from .approval import review
 from .control import Control
 from .hosting import HOST, bind, check_model, console_files, hosted_app, validate_runtime
 from .vault import Provider
+
+if TYPE_CHECKING:
+    from backend.app.services.pairing import Pairing
 
 START_SECONDS = 45
 DRAIN_SECONDS = 10
@@ -74,6 +78,7 @@ class Service:
         self.load = load
         self.scan = scan
         self.dashboard = secrets.token_hex(16)
+        self.pairing: Pairing | None = None
         self.stop = Event()
         self.ready = Event()
         self.reopen = Event()
@@ -99,6 +104,7 @@ class Service:
     async def _serve(self, sock: socket.socket, files: dict[str, bytes]) -> None:
         import uvicorn
         from backend.app.services.gemini import Gemini
+        from backend.app.services.pairing import Pairing
 
         value = self.load()
         provider = Gemini(value.enabled, value.key, value.model) if value else Gemini(False, "", "")
@@ -130,6 +136,14 @@ class Service:
                     if self.stop.is_set():
                         break
                     self.provider_state = app.state.generation.status().state
+                    if self.pairing is None:
+                        manager = app.state.sessions
+                        self.pairing = Pairing(
+                            manager, manager.authenticate(self.dashboard),
+                            lambda: self.ready.is_set() and not self.stop.is_set()
+                            and owns(server, sock, self.port),
+                        )
+                        app.state.pairing = self.pairing
                     self.ready.set()
                     self.open_browser.set()
                 if not owns(server, sock, self.port):
@@ -139,6 +153,10 @@ class Service:
                 raise LaunchError("Owned server exited unexpectedly.")
         finally:
             self.ready.clear()
+            app.state.pairing = None
+            if self.pairing is not None:
+                self.pairing.revoke_all(close=True)
+                self.pairing = None
             server.should_exit = True
             await task
 
@@ -147,8 +165,8 @@ def _show(dashboard: str, origin: str) -> None:
     # No stdout, clipboard write, URL parameter, browser injection or persisted file.
     try:
         if ctypes.windll.user32.MessageBoxW(
-            None, f"Only enter this temporary bearer at {origin}\n\n{dashboard}\n\n"
-            "Type it into the login form. Close this dialog promptly.", "AEGIS AI | Private sign-in", 0x40000
+            None, f"API clients only at {origin}\n\n{dashboard}\n\n"
+            "Never enter this key in the browser. Use A or M for sign-in.", "AEGIS AI | Private API key", 0x40000
         ):
             return
     except OSError:
@@ -192,15 +210,20 @@ def supervise(service: Service, browser: Callable[[str], None] = _open,
                 origin = f"http://{HOST}:{service.port}/"
                 if not announced:
                     print(f"AEGIS ready at {origin}  |  Gemini {service.provider_state}", flush=True)
-                    print("Keep this window open. R reveals the temporary login privately. Q stops AEGIS.",
+                    print("Keep this window open. A reviews sign-in. M shows a one-use manual code.\n"
+                          "L revokes all sessions. R reveals the API key for API clients only. Q stops AEGIS.",
                           flush=True)
                     announced = True
                 if service.open_browser.is_set():
                     service.open_browser.clear()
                     Thread(target=browser, args=(origin,), daemon=True).start()
-                if command == "r" and (dialog is None or not dialog.is_alive()):
-                    dialog = Thread(target=_show, args=(service.dashboard, origin), daemon=True)
-                    dialog.start()
+                if dialog is None or not dialog.is_alive():
+                    if command == "r":
+                        dialog = Thread(target=_show, args=(service.dashboard, origin), daemon=True)
+                        dialog.start()
+                    elif command in ("a", "m", "l") and service.pairing is not None:
+                        dialog = Thread(target=review, args=(service.pairing, origin, command), daemon=True)
+                        dialog.start()
             time.sleep(.1)
     except KeyboardInterrupt:
         pass

@@ -3,7 +3,12 @@
 For [Windows launcher mode](WINDOWS_LAUNCHER.md), use the production
 build on the supervisor's origin. The launcher page fixes the API port
 and checks its public generation against liveness before protected calls.
-This helps detect stale tabs. The following manual mode retains its port selector.
+This helps detect stale tabs. [SignIn](../frontend/src/pages/SignIn.tsx)
+offers native approval and a one-use manual dashboard code. The
+[session client](../frontend/src/auth.ts) validates each grant and confirms
+the selected scope with `/auth/me` before mounting the console. It serializes
+rotation and sign-out. A refresh always returns to sign-in. The following
+manual development mode retains its port selector.
 
 The React console uses the [M06 API](API_SPECIFICATION.md) on IPv4 loopback.
 Use a trusted checkout and browser on a private machine. The API uses HTTP
@@ -56,9 +61,10 @@ protected request, omits cookies, refuses redirects and checks response
 [schemas](../frontend/src/contracts.ts). Public liveness and authenticated
 model readiness are independent. A 401 clears the session. A scan-only key
 gets 403 on dashboard access and retains Scanner, Developer Hub and Settings.
-Only a valid analytics result enables dashboard navigation. An inconclusive
-scope check leaves that navigation hidden. Server checks apply on every call.
-Reload or disconnect to clear the in-memory session. Decline browser
+Manual mode checks the server's `X-Aegis-Scope` on authenticated readiness.
+Missing, malformed or conflicting scope blocks sign-in. Server checks apply
+on every call. Disconnect requests server logout for launcher sessions and
+clears only the browser copy of a manual API key. Decline browser
 password saving and avoid recording developer tools during a session.
 
 ## Identity and controls

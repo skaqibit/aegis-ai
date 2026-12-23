@@ -2,10 +2,9 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from importlib.metadata import distribution
-import json
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
@@ -25,7 +24,7 @@ from backend.app.services.sessions import Forbidden, SessionLimit, SessionManage
 from . import auth
 from backend.app.services.generation import Generation
 from backend.app.services.gemini import Gemini
-from .transport import Transport, failure
+from .transport import Transport, failure, unique_fields
 
 
 def _local_docs(app: FastAPI) -> None:
@@ -85,7 +84,7 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
     app.add_middleware(Transport, limit=config.max_body_bytes)
     app.add_middleware(
         CORSMiddleware, allow_origins=list(config.origins), allow_methods=["GET", "POST"],
-        allow_headers=["Authorization", "Content-Type"], expose_headers=["X-Request-ID"],
+        allow_headers=["Authorization", "Content-Type"], expose_headers=["X-Request-ID", "X-Aegis-Scope"],
     )
 
     @app.exception_handler(StarletteHTTPException)
@@ -119,7 +118,9 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
     router.include_router(auth.router)
 
     @router.get("/models/status")
-    def status(request: Request) -> Readiness:
+    def status(request: Request, response: Response, principal: auth.Authenticated) -> Readiness:
+        # The standalone Vite console uses a different origin. Keep /auth/* same-origin.
+        response.headers["X-Aegis-Scope"] = principal.scope
         return request.app.state.scanner.readiness()
 
     @router.post("/scan")
@@ -158,17 +159,6 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
     @router.get("/gemini/status", dependencies=dashboard_only)
     def provider_status(request: Request) -> ProviderStatus:
         return request.app.state.generation.status()
-
-    async def unique_fields(request: Request) -> None:
-        # Refuse ambiguous consent or prompt fields before dispatch. FastAPI
-        # has already parsed the bounded JSON body using last-value wins.
-        def check(pairs: list[tuple[str, object]]) -> dict:
-            fields = dict(pairs)
-            if len(fields) != len(pairs):
-                raise HTTPException(400)
-            return fields
-
-        json.loads(await request.body(), object_pairs_hook=check)
 
     @router.post("/generate", dependencies=[*dashboard_only, Depends(unique_fields)])
     def generate(body: GenerationBody, request: Request, principal: auth.Authenticated) -> GenerationResult:

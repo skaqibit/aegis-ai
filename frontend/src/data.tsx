@@ -23,7 +23,7 @@ export function useRead<K extends Exclude<Route, 'scan' | 'generate' | 'comparis
 }
 
 export const Session = createContext<{
-  api: Api, dashboard: boolean, health: Query<Result<'health'>>, model: Query<Result<'models/status'>>,
+  api: Api, dashboard: boolean, remaining: number | null, health: Query<Result<'health'>>, model: Query<Result<'models/status'>>,
   analytics: Query<Result<'analytics'>>, refresh: () => void, scanned: () => void,
   disconnect: () => void, theme: string, toggleTheme: () => void
 } | null>(null)

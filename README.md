@@ -31,9 +31,12 @@ of the scan hint. Inputs may mix languages.
 
 After [one-time setup](#install-once), double-click **Start-AEGIS.cmd**.
 Keep the launcher window open. When the browser opens, check the exact
-loopback address against the launcher. In the launcher press **R** for a
-private Windows dialog. Type the temporary bearer into the dashboard, then
-close the dialog. The bearer changes on every fresh start.
+loopback address against the launcher. Select **Dashboard** or **Scan only**,
+choose **Sign in with AEGIS Launcher** and press **A** in the launcher.
+Choose **Yes** only for your own request when the origin, access level and
+eight digits match. Approval expires after 60 seconds. For manual dashboard
+access choose **Manual sign-in** and press **M** for a one-use code.
+Never type the **R** API key or a provider key into this page.
 
 **Status-AEGIS.cmd** checks the launcher. **Stop-AEGIS.cmd** requests
 shutdown. **Configure-AEGIS.cmd** optionally saves, replaces, disables or
@@ -180,11 +183,12 @@ Generation changes no classifier metric.
 
 ## Security and privacy
 
-The browser keeps the bearer in memory. Reload or disconnect clears the
-browser copy. The configured bearer remains valid on the server. The
-[M16-B session API](docs/API_SPECIFICATION.md#m16-b-authentication) supports
-explicit server logout for API sessions. The current console still uses
-manual bearer sign-in.
+Launcher sign-in keeps a revocable session in tab memory. Use **Settings →
+Sign out** before closing. Reload requires a new approval. If in doubt,
+press **L** in the launcher and confirm to invalidate all sessions and
+pending approvals. The separate manual Vite workflow still uses a configured
+bearer. Disconnect clears its browser copy only. See the
+[session contract](docs/API_SPECIFICATION.md#m16-b-authentication).
 The service persists scan metadata, including timing, length and decisions,
 with seven-day default retention. Raw prompts and responses stay out of event
 storage. Protect the database, sidecars, backups and machine. Never submit

@@ -13,7 +13,7 @@ def sessions(request: Request) -> SessionManager:
     return request.app.state.sessions
 
 
-def _check_origin(request: Request) -> None:
+def check_origin(request: Request) -> None:
     authority = request.app.state.auth_authority
     origins = request.headers.getlist("origin")
     if request.headers.getlist("host") != [authority]:
@@ -34,7 +34,10 @@ def authenticate(
     token = credentials.credentials
     path = request.scope["path"]
     if token.startswith(SESSION_PREFIX):
-        _check_origin(request)
+        check_origin(request)
+        instance = getattr(request.app.state, "instance", None)
+        if instance is not None and request.headers.getlist("x-aegis-instance") != [instance]:
+            raise Forbidden
     principal = sessions(request).authenticate(token)
     if path != "/api/v1/events" and request.query_params:
         raise HTTPException(400)
@@ -57,7 +60,7 @@ def activity(request: Request, principal: Principal) -> None:
 
 
 # Enforce the boundary even when the caller presents a legacy API key.
-router = APIRouter(prefix="/auth", dependencies=[Depends(_check_origin)])
+router = APIRouter(prefix="/auth", dependencies=[Depends(check_origin)])
 
 
 @router.get("/me")

@@ -35,6 +35,15 @@
 .welcome .primary { width: 100%; min-height: 46px; font-size: 14px; margin-top: 16px }
 .welcome form .line { padding: 14px 0 0 5px }
 .welcome .status { color: var(--muted) }
+.welcome select { display: block; width: 100%; margin-top: 8px }
+.pair-code {
+  display: block; padding: 16px; margin: 22px 0 12px; color: var(--accent);
+  border: 1px solid var(--edge); border-radius: var(--control-radius);
+  text-align: center; font: 600 clamp(21px, 4vw, 33px)/1.3 var(--mono);
+  letter-spacing: .12em; background: var(--glass)
+}
+.pair-origin { display: block; margin-top: 12px }
+.pair-alt { width: 100%; margin-top: 10px; min-height: 40px }
 
 /* Workspace */
 .shell { --rail: 244px; --gutter: clamp(24px, 3vw, 56px); min-height: 100dvh }

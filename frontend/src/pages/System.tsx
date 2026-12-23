@@ -66,15 +66,20 @@ Invoke-RestMethod "$base/scan" -Method Post -Headers $headers -ContentType "appl
 
 export function Settings() {
   const { t } = useLocale()
-  const { api, theme, toggleTheme, disconnect, health, model, dashboard } = useSession()
+  const { api, theme, toggleTheme, disconnect, health, model, dashboard, remaining } = useSession()
   return <>
     <Heading title={t('Settings')} description={t('Local connection, session controls and appearance.')}/>
     <div className="two settings">
       <section><h2 className="panel-title"><Laptop/>{t('Session')}</h2>
         <Facts items={[[t('Endpoint'), baseUrl(api.port)], [t('Access'), dashboard ? t('Dashboard') : t('Scan only')], [t('Credential'), t('Memory only')]]}/>
-        <p>{t('Reconnect to replace your token or change the local port. Both actions clear the current session.')}</p>
-        <div className="actions"><button onClick={disconnect}><KeyRound/>{t('Reconnect')}</button>
-          <button onClick={disconnect}><LogOut/>{t('Disconnect')}</button></div>
+        {api.managed ? <>
+          <p>{t('Server session')} · {t('Minutes remaining')} {Math.ceil((remaining ?? 0) / 60)}</p>
+          <div className="actions"><button onClick={disconnect}><LogOut/>{t('Sign out')}</button></div>
+        </> : <>
+          <p>{t('Reconnect to replace your token or change the local port. Both actions clear the current session.')}</p>
+          <div className="actions"><button onClick={disconnect}><KeyRound/>{t('Reconnect')}</button>
+            <button onClick={disconnect}><LogOut/>{t('Disconnect')}</button></div>
+        </>}
         <h3>{t('Interface language')}</h3><LanguagePicker/>
         <h3>{t('Appearance')}</h3>
         <div className="actions themes">{(['dark','light'] as const).map(mode =>

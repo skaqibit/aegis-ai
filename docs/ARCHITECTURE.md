@@ -39,9 +39,33 @@ No storage schema, frontend bundle or launcher state format changed.
    No session lock spans storage, model inference or network I/O.
 
 The [API contract](API_SPECIFICATION.md#m16-b-authentication) describes
-the four additional routes. Rotation is explicit. The M15 UI still uses
-its configured bearer. M16-C must separately implement launcher approval,
-single-use pairing, scope discovery, rotation scheduling and server logout.
+the four additional routes. Rotation is explicit.
+
+## M16-C launcher sign-in
+
+1. After verified readiness the [supervisor](../launcher/runtime.py)
+   attaches one [pairing service](../backend/app/services/pairing.py)
+   to the hosted app. It holds a verified dashboard principal. Requests
+   require a live owned listener. Shutdown detaches the service and
+   invalidates approvals, one-use codes and sessions.
+2. The browser commits to a fresh random verifier. Only the original
+   console can authorize a matching request through the [native dialog](../launcher/approval.py).
+   The server binds the decision to the exact request, scope and deadline.
+   Approval alone cannot redeem the ticket. Alternatively the operator
+   may issue a one-use manual dashboard code, stored as a digest.
+3. The service consumes the matching proof under a lock before calling
+   the existing session manager. Its verified principal can narrow access
+   to scan. A scan principal cannot grant dashboard access. Launcher
+   revoke-all serializes against pairing and clears outstanding requests.
+4. The browser confirms the grant against `/auth/me` and the requested
+   scope. It checks status about every 15 seconds and on return to the tab.
+   After ten minutes it rotates on a check without active requests, holding
+   new work until completion. It never replays scans or provider actions.
+   Sign-out waits for an ongoing rotation and revokes the successor.
+   Exit cleanup is best effort. A fresh page requires a fresh sign-in.
+
+See the [hosted contract](API_SPECIFICATION.md#m16-c-launcher-pairing)
+and [operator checks](WINDOWS_LAUNCHER.md#m16-c-manual-windows-acceptance).
 
 ## Implemented M06 path
 

@@ -1,6 +1,7 @@
 import { LanguagePicker, LanguageProvider, useLocale } from './i18n'
 import { translate, type Message } from './messages'
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
 import { LazyMotion, domAnimation, MotionConfig } from 'motion/react'
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 import { ApiError, client, initialApiPort, launchId, validPort, type Api } from './api'
 import { Session, useRead, useSession } from './data'
+import { SignIn, type Connect } from './pages/SignIn'
 import { Brand, Monogram } from './ui'
 import { Dashboard, Monitor } from './pages/Operations'
 import { Playground } from './pages/Playground'
@@ -39,8 +41,8 @@ function ThemeButton({ theme, toggle }: { theme: string, toggle: () => void }) {
   return <button className="icon" aria-label={label} title={label} onClick={toggle}>{theme === 'dark' ? <Sun /> : <Moon />}</button>
 }
 
-function Login({ connect, initialPort, expired }: {
-  connect: (key: string, port: number) => Promise<void>, initialPort: number, expired: boolean
+function Login({ connect, initialPort, notice }: {
+  connect: Connect, initialPort: number, notice: Message | ''
 }) {
   const { t } = useLocale()
   const [port, setPort] = useState(String(initialPort))
@@ -49,7 +51,7 @@ function Login({ connect, initialPort, expired }: {
     const timer = window.setTimeout(() => setCheckedPort(port), 450)
     return () => window.clearTimeout(timer)
   }, [port])
-  const [message, setMessage] = useState<Message | ''>(expired ? new ApiError(401).message : '')
+  const [message, setMessage] = useState<Message | ''>(notice)
   const [busy, setBusy] = useState(false)
   const valid = validPort(port)
   const api = useMemo(() => client(valid ? Number(port) : initialPort), [valid, port, initialPort])
@@ -79,6 +81,7 @@ function Login({ connect, initialPort, expired }: {
       <div className="art"><Monogram large/>
         <div><h1>{t('Protect the Prompt.')}<br/><span>{t('Secure the Intelligence.')}</span></h1></div>
       </div>
+      {launchId ? <SignIn connect={connect} notice={notice} online={!!health.data}/> :
       <form onSubmit={submit} autoComplete="off">
         <div className="kicker"><MonitorIcon/>{t('Local inspection')}</div>
         <h2>{t('Connect to AEGIS')}</h2>
@@ -97,7 +100,7 @@ function Login({ connect, initialPort, expired }: {
         <div className="line"><span className={'status ' + (valid && health.data ? 'up' : '')}>
           {!valid ? t('Invalid port') : health.data ? t('Local API online') : health.error ? t('Local API unavailable') : t('Checking API…')}</span>
           <button className="icon" type="button" onClick={health.retry} aria-label={t('Check API')}><RefreshCw /></button></div>
-      </form>
+      </form>}
     </div>
   </main>
 }
@@ -125,7 +128,7 @@ function Navigation({ close, compact, toggle }: { close?: () => void, compact?: 
 
 function Console() {
   const { t, language } = useLocale()
-  const { dashboard, theme, toggleTheme, health, model } = useSession()
+  const { dashboard, theme, toggleTheme, health, model, remaining } = useSession()
   const [compact, setCompact] = useState(false)
   const menu = useRef<HTMLDialogElement>(null)
   const { pathname } = useLocation()
@@ -150,6 +153,8 @@ function Console() {
         <div className="preferences"><LanguagePicker/><ThemeButton theme={theme} toggle={toggleTheme}/></div>
       </header>
       <main id="content" tabIndex={-1}>
+        {remaining !== null && remaining <= 120 && <div className="notice" role="status">
+          {t('Session expiring soon. Finish your work and sign in again.')}</div>}
         {!dashboard && <div className="notice">{t('Scan-only access. Dashboard data requires a dashboard token.')}</div>}
         {(model.error || model.data?.ready === false) && <div className="notice" role="alert">
           {model.error ? t(model.error.message) : t('Model degraded') + ' · ' + model.data?.detector_status}
@@ -166,58 +171,101 @@ function Console() {
 }
 
 function App() {
-  const { t } = useLocale()
   const [theme, setTheme] = useState('dark')
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
   const [api, setApi] = useState(() => client(initialApiPort()))
-  const [access, setAccess] = useState<'login' | 'checking' | 'dashboard' | 'scan'>('login')
-  const [expired, setExpired] = useState(false)
+  const current = useRef<Api | null>(null)
+  const [access, setAccess] = useState<'login' | 'dashboard' | 'scan'>('login')
+  const [remaining, setRemaining] = useState<number | null>(null)
+  const [notice, setNotice] = useState<Message | ''>('')
   const [revision, update] = useState(0)
   const connected = access !== 'login'
   const dashboard = access === 'dashboard'
   const health = useRead(api, 'health', revision, undefined, connected)
   const model = useRead(api, 'models/status', revision, undefined, connected)
-  const analytics = useRead(api, 'analytics', revision, undefined, dashboard || access === 'checking')
-  useEffect(() => {
-    if (access === 'checking' && (analytics.data || analytics.error)) {
-      setAccess(analytics.data ? 'dashboard' : 'scan')
-    }
-  }, [access, analytics.data, analytics.error])
-  useEffect(() => {
-    const clear = () => { if (connected) logout(api) }
-    window.addEventListener('pagehide', clear)
-    return () => window.removeEventListener('pagehide', clear)
-  }, [api, connected])
-  function logout(session: Api, invalid = false) {
-    session.close()
+  const analytics = useRead(api, 'analytics', revision, undefined, dashboard)
+
+  const logout = useCallback((target: Api, reason: 'user' | 'leave' | 'failed') => {
+    if (current.current !== target) return
+    current.current = null
     setAccess('login')
-    setExpired(invalid)
-    setApi(client(session.port))
+    setRemaining(null)
+    setNotice(reason === 'failed' ? (launchId ? 'Session ended. Check the launcher and sign in again.'
+      : new ApiError(401).message) : '')
+    setApi(client(target.port))
     update(n => n + 1)
     document.title = 'AEGIS AI · Security console'
     window.location.hash = '/'
-  }
-  async function connect(key: string, port: number) {
-    let authenticated = false
-    const next = client(port, key, status => {
-      if (!authenticated) return
-      if (status === 401) logout(next, true)
-      else setAccess('scan')
+    if (reason === 'failed') target.close()
+    else void target.logout(reason === 'leave').catch(() => {
+      if (!current.current) setNotice('Sign-out unconfirmed. Press L in the launcher to revoke sessions.')
     })
-    try { await next.read('models/status') }
-    catch (e) { next.close(); throw e }
-    authenticated = true
-    setApi(next)
-    setAccess('checking')
-    update(n => n + 1)
+  }, [])
+
+  useEffect(() => {
+    if (!connected) return
+    const leave = () => flushSync(() => logout(api, 'leave'))
+    window.addEventListener('pagehide', leave)
+    let stopped = false
+    let checking = false
+    let timer: number | undefined
+    const check = async () => {
+      if (!api.managed || stopped || checking) return
+      checking = true
+      window.clearTimeout(timer)
+      try {
+        const status = await api.identify()
+        if (stopped || current.current !== api) return
+        if (status.scope !== access || status.seconds === null) throw new ApiError(403)
+        setRemaining(status.seconds)
+        timer = window.setTimeout(check, Math.min(15, status.seconds) * 1000)
+      } catch {
+        if (!stopped) logout(api, 'failed')
+      } finally { checking = false }
+    }
+    const resume = () => { if (!document.hidden) void check() }
+    if (api.managed) {
+      timer = window.setTimeout(check, 15000)
+      document.addEventListener('visibilitychange', resume)
+    }
+    return () => {
+      stopped = true
+      window.removeEventListener('pagehide', leave)
+      document.removeEventListener('visibilitychange', resume)
+      window.clearTimeout(timer)
+    }
+  }, [access, api, connected, logout])
+
+  const connect: Connect = async (key, port, signal, expected) => {
+    const next = client(port, key, () => logout(next, 'failed'))
+    const cancel = () => next.close()
+    signal?.addEventListener('abort', cancel, { once:true })
+    window.addEventListener('pagehide', cancel, { once:true })
+    try {
+      const status = await next.identify()
+      if (signal?.aborted) throw new ApiError(401)
+      if (next.managed && status.scope !== expected) throw new ApiError(403)
+      current.current = next
+      setNotice('')
+      setRemaining(status.seconds)
+      setApi(next)
+      setAccess(status.scope)
+      update(n => n + 1)
+    } catch (error) {
+      void next.logout().catch(() => {})
+      throw error
+    } finally {
+      signal?.removeEventListener('abort', cancel)
+      window.removeEventListener('pagehide', cancel)
+    }
   }
   const refresh = () => update(n => n + 1)
   return <div data-theme={theme}>
     {!connected ? <><div className="corner"><LanguagePicker/><ThemeButton theme={theme} toggle={toggleTheme}/></div>
-      <Login connect={connect} initialPort={api.port} expired={expired}/></> :
-      <Session.Provider value={{ api, health, model, analytics, dashboard, theme, toggleTheme,
-        disconnect: () => logout(api), refresh, scanned: refresh }}>
-        {access === 'checking' ? <div className="skeleton" role="status" aria-label={t('Checking access')}><span>{t('Checking access')}</span></div> : <Console />}
+      <Login connect={connect} initialPort={api.port} notice={notice}/></> :
+      <Session.Provider value={{ api, health, model, analytics, dashboard, remaining, theme, toggleTheme,
+        disconnect: () => logout(api, 'user'), refresh, scanned: refresh }}>
+        <Console />
       </Session.Provider>}
   </div>
 }

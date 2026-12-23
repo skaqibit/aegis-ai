@@ -2,18 +2,24 @@
 
 For [Windows launcher operation and recovery](docs/WINDOWS_LAUNCHER.md),
 use a private desktop and trusted checkout. Verify the live launcher and
-exact loopback origin before typing the per-run dashboard bearer. Never
-share the private dialog or enter a Gemini key in the dashboard. Close old
+exact loopback origin, scope and eight-digit code before approving your own
+request with **A**. Reject unexpected prompts. The optional **M** code is a
+one-use dashboard secret. Never share it or enter a Gemini or launcher API
+key in the dashboard. Disable password saving and clipboard history. Close old
 tabs on shutdown. Windows Credential Manager trusts the current user.
 Remembering a key never authorizes external processing.
 
 The [backend session API](docs/API_SPECIFICATION.md#m16-b-authentication)
-issues credentials only after verifying a configured bearer. Treat login
-and rotation responses as secrets. Keep them in memory only. Disable
+accepts a verified configured bearer for direct login. The Windows launcher
+can also authorize a single-use exchange using its verified dashboard
+principal. Treat verifiers, manual codes and session grants as secrets.
+Keep them in memory only. Disable
 request and response capture. Logout revokes the current session, while
 the original API key remains valid. Restart to revoke all sessions and
 replace a compromised manual key before restarting. Launcher dashboard
-keys already change on restart. Browser sign-in remains manual in M16-B.
+keys already change on restart. Press **L** and confirm in the launcher
+to revoke all sessions and pending approvals during a run. Closing a tab
+alone cannot guarantee server logout.
 
 AEGIS AI is a single-operator loopback application. The [threat model](docs/THREAT_MODEL.md)
 describes implemented controls and residual risks. A firewall can miss harmful instructions and

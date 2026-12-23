@@ -904,3 +904,99 @@ undo prior work. No live Google connectivity or owner desktop acceptance
 was tested in this phase. M16-C still needs private launcher approval and
 single-use pairing, explicit scope discovery, in-memory client rotation,
 expiry handling and server logout. No new dependencies or storage migration.
+
+## M16 Phase C — Secure login and frontend integration · 2026-12-22
+
+Started on clean `develop/v2.0` at `ad2c823fab4e40236b31f26c128e39f67de866bf`.
+Implemented [D48–D50](DECISIONS.md), [launcher pairing](API_SPECIFICATION.md#m16-c-launcher-pairing),
+one-use manual dashboard login, server-confirmed access, session status,
+rotation, sign-out and launcher-wide revocation. Updated the reviewed
+production asset manifest. The standalone manual bearer workflow remains
+available. No dependency, database, vault or policy migration.
+
+### Verification evidence
+
+Ran from the repository root with process-local provider and test overrides
+removed, offline npm settings, synthetic credentials and temporary databases.
+
+| Command | Observed result |
+| --- | --- |
+| `.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -q tests/test_sessions.py tests/test_auth.py tests/test_backend.py tests/test_generation.py tests/test_launcher.py tests/test_firewall_engine.py tests/test_firewall_output_guard.py tests/test_pairing.py --tb=short` | 187 passed in 25.67 seconds. Includes launcher, session, API, firewall and mocked provider checks. |
+| `npm.cmd --prefix frontend run lint` | Passed. |
+| `npm.cmd --prefix frontend test` | 39 Vitest tests passed in three files. |
+| `npm.cmd --prefix frontend run build` | TypeScript and Vite passed, 3,462 modules transformed. |
+| `.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"` | All 19 pinned assets verified. Independent normalized SHA-256 inventory matched the rebuilt distribution. |
+| `npm.cmd --prefix frontend run e2e` | Two Chrome workflows passed on Windows in 30.25 seconds. Manual API and supervised same-origin launcher, real detector, offline generation. |
+| `Get-FileHash -Algorithm SHA256` against the [recovery inventory](V2_FOUNDATION.md#recovery-inventory) | Both model files and four reports matched sizes and digests before and after. |
+| `git --no-optional-locks diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json` | No differences. Main and peeled release stayed at dfb3c2f. Tag object a2dc367 unchanged. |
+| `git --no-optional-locks diff --check` | Passed with Windows line-ending notices. |
+
+The first browser attempts exposed a startup stall in the test input reader,
+a cancellation race, an ambiguous dropdown locator and an empty-dashboard
+assertion after a scan. The fixture now reads after readiness, cancellation
+wakes polling, and the test awaits cancellation and verifies actual access.
+The final run covered denial, cancellation, invalid manual code, dashboard
+and scanner approval, rotation, rejection of retired sessions, sign-out,
+revocation, reload, mismatched scope and a stale generation. Checked browser
+storage, request destinations and narrow-screen pairing. Backend cases
+exercise proof mismatch, replay, concurrent claims, cross-origin denial,
+expiry, manual code exchange and revocation.
+
+### Verification limits
+
+Playwright used the real Windows launcher through an isolated test entry
+point with simulated desktop choices and browser dispatch. Native dialog
+calls were mocked in unit tests. Rotation used an advanced browser clock.
+Expiry boundaries used controlled server clocks. No live provider request,
+real vault access, model fitting or owner acceptance in this phase.
+Follow the [manual Windows checklist](WINDOWS_LAUNCHER.md#m16-c-manual-windows-acceptance)
+for the native dialogs, fallback typing, multiple tabs, real-time expiry
+and restart. An interrupted browser exit cannot guarantee server logout.
+
+## M16-D final acceptance
+
+**2026-12-23 · PASS for local commit review.** SK AQIB (0xAqib) reported
+all 12 [Windows acceptance checks](WINDOWS_LAUNCHER.md#m16-c-manual-windows-acceptance)
+passed. These are owner-operated desktop results. The owner described one
+screenshot for check 4. No screenshots were independently reviewed here.
+The remaining entries rely on the owner's verbal confirmation.
+
+| Check | Owner-reported result | Evidence |
+| --- | --- | --- |
+| 1 | One-click startup opened the browser. | Verbal |
+| 2 | Launcher pairing opened the dashboard. | Verbal |
+| 3 | The native approval dialog matched the code, address and permission. | Verbal |
+| 4 | Denying the request prevented sign-in. | The reported screenshot shows the combined denied-or-expired message. The owner confirmed choosing denial. The message alone cannot identify the cause. |
+| 5 | Cancellation prevented pairing. | Verbal |
+| 6 | An expired pairing request could no longer sign in. | Verbal |
+| 7 | Scan-only access restricted navigation and allowed a scan. | Verbal |
+| 8 | Manual sign-in succeeded once and rejected reuse. | Verbal |
+| 9 | Sign-out and reload returned to sign-in. | Verbal |
+| 10 | Confirming L revoked sessions across tabs. | Verbal |
+| 11 | Access continued past ten minutes, followed by an expiry warning and automatic idle sign-out. | Verbal |
+| 12 | Restart invalidated the old session. Fresh authentication and shutdown succeeded. | Verbal |
+
+### Focused review
+
+The prior M16-C run recorded 187 pytest, 39 Vitest and 2 Playwright passes
+(228 total), plus ESLint, TypeScript and production build success. Desktop
+decisions in Playwright were simulated. M16-D did not rerun those suites.
+Review found no release blocker or specific finding requiring another test.
+
+| Check run in M16-D | Observed result |
+| --- | --- |
+| `git --no-optional-locks status -sb -uall`, `git --no-optional-locks rev-parse HEAD main refs/tags/v1.0.0 'refs/tags/v1.0.0^{commit}'` | Expected 30 modified and 8 new files on develop/v2.0 at ad2c823. Nothing staged. Main and peeled release remain dfb3c2f, tag object a2dc367. |
+| Source review and local credential-pattern and file-type checks | Verified scope restrictions, native authorization, single-use claims, deadlines, serialized rotation and revocation, exact Host/Origin and runtime checks. No apparent secrets or private runtime artifacts in the 38 proposed files. |
+| `Get-FileHash -Algorithm SHA256` against the inventory in `HEAD:docs/V2_FOUNDATION.md` and `git --no-optional-locks diff --exit-code --quiet v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json` | Both models and all four benchmark reports matched sizes and digests. Release reports and metadata unchanged. |
+| Launcher `console_files` integrity check | 19 pinned frontend assets verified against the existing build. |
+| `git --no-optional-locks diff --check` and new-file whitespace scan | Passed. |
+
+### Limits
+
+The four-hour absolute deadline was tested previously with a controlled
+clock and was not manually tested. Desktop continuity beyond ten minutes
+does not prove token rotation. The owner did not independently inspect the
+token change. Prior browser automation checked retirement of the old token.
+Live Gemini connectivity remains unverified. Browser closure cannot guarantee
+server logout. Use explicit sign-out or confirm **L** if uncertain.
+A compromised Windows account or browser extension remains a trust risk.

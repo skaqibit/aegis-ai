@@ -32,8 +32,13 @@ The [v1.0.0 baseline](V2_FOUNDATION.md) is independently identified by Git and f
 M15 Phase A was the accepted read-only audit. Phase B established the
 [engineering foundation](V2_FOUNDATION.md). Phase C implements the
 [Windows launcher](WINDOWS_LAUNCHER.md). See [verification limits](PROGRESS.md).
-Persistent browser sessions start
-no earlier than M16. See the [research protocol](V2_RESEARCH.md) for M17–M23.
+M16-B adds server-managed sessions. M16-C connects them to explicit
+[launcher approval](WINDOWS_LAUNCHER.md#start-sign-in-and-stop) without
+browser persistence. [M16-D final acceptance](PROGRESS.md#m16-d-final-acceptance)
+records 12 owner-reported Windows checks and the focused integrity review.
+The earlier automated run covered rotation and absolute expiry. Desktop
+testing confirmed continuity and idle sign-out. Commit authorization is
+pending. See the [research protocol](V2_RESEARCH.md) for M17–M23.
 
 | ID | Mission | Exit evidence |
 | --- | --- | --- |

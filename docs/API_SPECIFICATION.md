@@ -40,8 +40,10 @@ All four actions require one Authorization header. The three POST bodies
 must be the empty JSON object `{}` with `Content-Type: application/json`.
 Send no query parameters, roles, credentials or session IDs in the body.
 Existing API clients can continue using their configured bearer directly
-on the original ten routes. The launcher and console still use manual
-sign-in. No pairing, cookies or browser storage are involved.
+on the original ten routes. Authenticated `GET /models/status` also
+returns `X-Aegis-Scope` (`dashboard` or `scan`), exposed to allowed Vite
+origins. The JSON body is unchanged. See [launcher pairing](#m16-c-launcher-pairing)
+for the additional Windows routes and instance header.
 
 For every auth route and every request using a session, use the exact
 Host for the bound IPv4 loopback listener, including its actual port
@@ -62,8 +64,8 @@ does not grant access to the new flows.
   whole seconds rounded up. The server checks precise deadlines.
 - Login and rotation return the session status fields plus `token`. Keep
   this opaque value in memory and send it using the existing Bearer scheme.
-  These are the only responses containing a session credential. Do not
-  log response bodies or save them to disk. All responses use no-store.
+  Launcher claim and manual exchange use the same grant. Never log
+  response bodies or save them to disk. All responses use no-store.
 - Logout returns `{"revoked":true}`. It ends this session across rotations.
   Other sessions and the underlying configured key remain valid.
 
@@ -91,6 +93,45 @@ On ambiguous rotation or logout, discard the client credential and report
 unconfirmed revocation. Restart the service to invalidate all sessions
 if needed. Do not automatically replay login, rotation or generation.
 See [session limits and recovery](BACKEND.md#settings).
+
+## M16-C launcher pairing
+
+On the Windows host, every request using a **session** and every pairing
+request must carry exactly one `X-Aegis-Instance` matching the current
+runtime generation. The launcher inserts it in the HTML. Trusted native
+clients can read it from the verified listener's health response. It is
+public and conveys no authority. Direct configured bearers retain their
+existing contract. The standalone API has no pairing routes or instance
+requirement.
+
+All five routes below use POST under `/api/v1/auth/pair/`. Apply the exact
+auth Host, Origin and Fetch Metadata checks above. Supply one JSON object,
+no Authorization header and no query. Reject extra or duplicate fields.
+Only the private launcher can approve. Starting or polling cannot sign in.
+
+| Action | JSON fields | 200 response |
+| --- | --- | --- |
+| `start` | `scope` (dashboard or scan), `challenge` | `request_id`, `scope`, `code` (eight comparison digits as a string) |
+| `status` | `request_id` | `approved` boolean |
+| `claim` | `request_id`, `verifier` | Session grant for the approved scope |
+| `cancel` | `request_id`, `verifier` | `cancelled` true |
+| `manual` | `code` from the launcher's M dialog | Dashboard session grant |
+
+Generate 32 random bytes per tab attempt and encode as 64 lowercase hex
+characters. This is the verifier. Send only its SHA-256 digest over those
+ASCII characters as the 64-character lowercase hex challenge at start.
+The request handle is 32 lowercase hex characters, independent of the
+transport request ID. The comparison digits cannot redeem a request.
+The separate manual code uses the `agm1.` prefix and 32 lowercase hex
+characters. Treat it like a password.
+
+Both paths expire after 60 seconds and consume their proof once. Approval
+does not refresh the deadline. Three incorrect proofs burn that attempt.
+One active manual code, three pending pair requests and eight starts per
+rolling minute are allowed per runtime. Expect 401 for invalid, retired
+or expired proofs, 403 for premature claims or boundary failures, 429
+for capacity and 400/422 for ambiguous or invalid JSON fields. Start over
+after an uncertain exchange. Never send credentials in the URL.
 
 ## Health and readiness
 

@@ -382,7 +382,8 @@ def test_live_scope_host_protection_and_drain(tmp_path, monkeypatch, capsys):
             grant = client.post("/api/v1/auth/login", headers={"Origin": origin}, json={})
             assert grant.status_code == 200 and "set-cookie" not in grant.headers
             token = grant.json()["token"]
-            session = {"Authorization": "Bearer " + token, "Origin": origin}
+            session = {"Authorization": "Bearer " + token, "Origin": origin,
+                       "X-Aegis-Instance": service.control.generation}
             assert client.get("/api/v1/auth/me", headers=session).json()["scope"] == "dashboard"
             assert client.post("/api/v1/auth/logout", headers=session, json={}).status_code == 200
             assert client.get("/api/v1/analytics", headers=session).status_code == 401

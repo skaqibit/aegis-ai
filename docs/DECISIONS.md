@@ -119,6 +119,14 @@ and reference any entry it supersedes.
 | D46 | Use exact loopback Host and Origin checks for authentication and session traffic. Keep cookies disabled. | Cookie scope crosses ports. Browser headers cannot prove native caller identity. Launcher pairing and browser session adoption require M16-C. |
 | D47 | Recheck session authority at Gemini dispatch and output release. Screen the session format in both directions. | Revocation can prevent subsequent processing but cannot recall a submitted request. Existing firewall, consent and output checks remain mandatory. |
 
+## M16 Phase C decisions — 2026-12-22
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D48 | Require explicit native approval of the exact origin, scope and comparison code plus proof from the requesting tab. | Keeps the root credential outside browser login. Public generation and browser headers detect mistakes but cannot authorize a requester. The single-use manual fallback requires a private desktop. |
+| D49 | Use M16-B grants in tab memory with status checks, serialized rotation and server logout. | Avoids port-shared cookies and persistent credentials. Reload requires pairing. The launcher can revoke all sessions after an interrupted exchange. |
+| D50 | Replace D42's analytics check with verified scope. | The hosted console checks the grant and session status. Separate Vite clients use an authenticated readiness header without loosening origin checks on authentication. Missing scope fails closed. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

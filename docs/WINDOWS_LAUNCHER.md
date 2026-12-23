@@ -16,22 +16,79 @@ background service, package installation or network lookup is required at launch
    **AEGIS ready** and check Gemini state. The browser should open at the
    exact printed `http://127.0.0.1:<port>/`. If desktop dispatch fails,
    open that address manually while this launcher is running.
-3. Check the address and the live launcher window. Press **R** there to
-   reveal the temporary dashboard bearer in a Windows dialog. Type its 32
-   hex characters into **Bearer token**, close the dialog and choose
-   **Connect to console**. Avoid clipboard history, screen sharing, browser
-   password saving, screenshots and network traces. Never enter a Gemini
-   key in the browser. Disconnect or reload to clear the in-memory login.
-   R can show the same bearer again during this run.
+3. Select **Dashboard** or **Scan only** and choose **Sign in with AEGIS
+   Launcher**. Focus the original launcher console and press **A**. It
+   presents the oldest waiting request. Compare the exact origin including
+   port, requested access and all eight digits with your browser. Choose
+   **Yes** within 60 seconds only if you initiated that request and all
+   three match. Otherwise choose **No** (default). Never approve a code
+   sent by another person. Cancel or retry with a new request if uncertain.
 4. **Status-AEGIS.cmd** reports local supervisor state. A repeated Start
    during startup leaves the original in charge. When ready, Start requests
    a fresh verification and browser open by that owner. It cannot change
    ports, replace credentials or toggle offline mode on a running instance.
-5. Finish requests, disconnect and close the tab. Double-click
+5. Finish requests, choose **Settings → Sign out** and close the tab. Double-click
    **Stop-AEGIS.cmd** or press **Q** in the original window. Ctrl+C also
    requests shutdown. Wait for stopped status before restarting. Closing
    just the browser leaves AEGIS running. A new runtime invalidates the
    previous dashboard credential. Never reuse an old tab after exit or crash.
+
+### Manual fallback and recovery
+
+- For a dashboard session, choose **Manual sign-in**, press **M** in the
+  launcher, verify the address and type the full one-use code into the
+  masked field. Close the dialog and choose **Connect to console** within
+  60 seconds. Issuing another code invalidates the previous one. Three
+  incorrect submissions invalidate the current code. Use **A** for scan only.
+- **R** in the running launcher reveals the per-run root key for trusted
+  API clients only. Never enter it or a Gemini key into a browser. Avoid
+  clipboard history, screen sharing, password saving, screenshots and
+  network traces. Close each native dialog before another private action.
+  A dialog can remain visible after its request expires.
+- **L** and **Yes** cancel pending approvals and manual codes and revoke
+  all sessions, including those for API clients. Root keys remain valid.
+  Use this after an ambiguous logout, a lost tab or a capacity error.
+  Wait a minute for the sign-in rate limit. Restart for a new root key.
+  A tab can show old data until its next status check. Never leave it unattended.
+- The sidebar disconnect button also signs out. Reloading drops the
+  in-memory credential. The browser attempts logout on page exit but may
+  interrupt it. Three sessions per scope can coexist. After 15 minutes
+  without an admitted scan, comparison or generation, or after four hours
+  total, sign in again. Reading data and automatic rotation do not extend
+  those limits. Settings shows estimated minutes to the earlier deadline.
+
+### M16-C manual Windows acceptance
+
+Use a private Windows desktop, current Chrome or Edge and the reviewed build.
+Use a clean test profile with no provider configured for the double-click
+check. Otherwise start with the offline command below to skip Credential
+Manager. Use synthetic input only. A scan writes normal event metadata.
+Record pass/fail only. Never capture secrets, prompts or responses.
+
+1. Start, confirm **Gemini DISABLED** and check the printed address.
+   Opening the page and starting a second time must not authorize either tab.
+   Close the extra tab. No root token field should appear.
+2. Request dashboard access. Press **A** and choose **No**. Verify denial.
+   Request again, cancel in the browser and verify that **A** cannot approve
+   it. Start another request, wait over 60 seconds and verify it cannot work.
+3. Request again, match all three values and approve. Verify **Model ready**,
+   the Command Center and **Settings → Server session**. Inspect a synthetic
+   sentence locally in Security Playground without consent. Expect local only.
+   Sign out and use Back. Protected content must stay inaccessible.
+4. Pair with **Scan only**. Verify Scanner works and Security Playground,
+   events and dashboard navigation are unavailable. Reload. Expect sign-in.
+5. Use the **M** fallback above and verify dashboard access. Sign out.
+   Try that same code again while still within 60 seconds. Expect denial.
+   If the attempt expired, repeat the check with a fresh code.
+6. Sign in on two tabs independently. Confirm **L** in the launcher.
+   Bring each tab to the foreground. Expect sign-in within the next healthy
+   status interval (normally 15 seconds). Wait a minute if rate-limited.
+7. Pair again. Leave Settings in the foreground without activity. Check
+   continued access past ten minutes, an expiry warning near the end and
+   sign-out after 15 minutes. Do not inspect tokens to verify rotation.
+8. Sign in and keep the tab open for this restart test only. Stop with **Q**,
+   verify stopped status and start again. The old tab must lose access.
+   Close it, pair on the new page and sign out. Stop with **Stop-AEGIS.cmd**.
 
 ### Optional Gemini setup
 
@@ -53,7 +110,7 @@ menu to leave unchanged. Stop the server before changing settings.
   optional SDK is unavailable. No launch or setup action validates a key
   remotely. Never submit confidential material to check provider access.
 
-Each generation still needs a dashboard bearer, fresh local inspection and
+Each generation still needs dashboard authorization, fresh local inspection and
 event commit, ALLOW, explicit consent on that request, sensitive-content
 checks and provider admission. Replies remain buffered and inspected.
 A browser timeout or Stop cannot recall a submitted prompt or charges.
@@ -155,7 +212,7 @@ Browser windows and unrelated manual servers may remain open.
 | Port conflict | Leave the other application alone. Retry with the default or `--port 0`. Existing manual ports 8000 and 5173 are unnecessary. |
 | Busy, stopping or unverified control | Wait and retry Status. Check the original console. Use Q there. Never kill by PID, port or file contents. |
 | Store error | Check the Windows account and Credential Manager. Use offline mode. If a malformed entry prevents setup, review only this exact target in Windows Credential Manager. |
-| Login or scope error | Close stale tabs, check the running address, use R and reconnect. Failed dashboard scope checks restrict navigation. Restart if the bearer may have leaked. |
+| Login or scope error | Close stale tabs, check the running address and request fresh approval. A failed scope check blocks sign-in. Use L for uncertain session state. Restart if the API key may have leaked. |
 
 After intentional frontend changes, review the clean build before updating
 [the asset manifest](../launcher/assets.json). Keys are relative POSIX
@@ -172,4 +229,6 @@ remove the remembered record and use manual v1 startup with its own
 database. For release recovery follow [the foundation procedure](V2_FOUNDATION.md)
 in a separate checkout. Preserve current local data and release references.
 See [test evidence](PROGRESS.md) and the [M16 session review](LAUNCHER_PLAN.md#m16-session-boundary).
-Disconnect alone does not revoke a bearer server-side.
+For M16-C rollback, stop and close tabs before using a separately verified
+M16-B checkout at `ad2c823` with its matching frontend build and model.
+Never mix the two versions' manifests or copy private profile data.
