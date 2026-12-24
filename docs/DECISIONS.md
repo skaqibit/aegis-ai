@@ -150,6 +150,13 @@ and reference any entry it supersedes.
 | D57 | Compare Unicode word and character features in a restricted CPU child using the verified existing M03 packages. | Avoid an install or CUDA rerun. Count unsupported rows explicitly. This diagnostic cannot support deployment. |
 | D58 | Bound overlapping windows and require a hold when coverage fails. Keep the training proposal inert. | Maximum chunk risk can magnify false alarms. Require reviewed labels, sufficient validation support and separate authorization before fitting at scale. |
 
+## M19-G through J
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D59 | Pin the disabled plan and use fixed synthetic fixtures in a separate mode. | Real training needs a future evidence verifier and explicit approval. |
+| D60 | Select one maximum-margin window per document, normalize by actual update size and publish only completed optimizer boundaries. | Bounds memory, avoids extra document weight and permits replay. Sparse gradients and dropout limit objective equivalence. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.
