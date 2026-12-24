@@ -1285,3 +1285,22 @@ remain dfb3c2f. No staged changes. The 17 proposed text files passed
 the credential-pattern and artifact check. `git diff --check` passed
 with Windows line-ending warnings. No acquisition of dataset rows,
 environment changes, new GPU training, independent test scoring or M20.
+
+## M19-G–J · 2026-12-24 · Resumable checkpoint
+
+Clean start at 82d6e8a on develop/v2.0 matching origin tracking.
+See [runner limits](M19_INFRASTRUCTURE.md) and [owner packet instructions](LABEL_REVIEW.md).
+All commands used the application interpreter with -IBS unless noted.
+
+- G/H — checked the pinned proposal and both development membership
+  files via `verify_membership(plan())`. Corrected an initial digest
+  transcription error against the unchanged file. Running
+  `scripts/research_training.py real` exited 1 as required.
+- I — `scripts/research_training.py synthetic` passed. CPU verification
+  reference `m19-20261224T174148Z-a029a02c11fa:a94b79dbd939b0d3b44a314877fc60e40177cc072e052419cbf5c94d2f1d881f`.
+  Six uninterrupted updates, one before simulated interruption, five
+  after recovery. Epoch batches 16 and 3. Best validation step 4,
+  patience stop 6. Equal histories and identical final safetensors
+  `645bf9d942017b794a0ffcd1d3963617ca5c2f3efe50abfc25a698210a7575a7`.
+  Gradient maximum absolute difference 7.45e-9. Duplicate-window
+  weight check passed. Tiny CPU p50/p95 1.957/4.305 ms. No GPU work.

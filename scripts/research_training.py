@@ -10,7 +10,7 @@ import sys
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import research_lifecycle as life
+from scripts import research_lifecycle as life, research_validation as ev
 from scripts import research_env as env, research_run as run, research_gpu as gpu
 from scripts import research_batches as batches, research_windows as win
 from scripts.research_env import require
@@ -70,6 +70,16 @@ def backward(net, docs, micro, device, dropout=True):
     return total
 
 
+def validate(net, documents, device, policy):
+    records, losses = [], []
+    for doc in documents:
+        _, y, lang = doc
+        _, values = winner(net, doc, device)
+        losses.append(-values.log_softmax(0)[y].item())
+        records.append(ev.Prediction(y, values.softmax(0)[1].item(), lang, len(doc[0]) > 1))
+    return sum(losses)/len(losses), ev.validation(records, policy)
+
+
 def advance(state, loss, patience):
     require(math.isfinite(loss), "Nonfinite validation loss")
     if state["best"] is None or loss < state["best"]["loss"]:
@@ -97,3 +107,204 @@ def prepare_documents(rows, tokenizer):
                 and type(row["label"]) is int and row["label"] in (0, 1), "Hold for review")
         documents.append((chunks, row["label"], row["language"]))
     return documents
+
+
+def real(cfg, resume):
+    global torch
+    life.real_gate(cfg)
+    # Unreachable under the current proposal. Never dispatch real work to the CPU worker.
+    require(Path(sys.prefix) == env.VENV and Path.cwd() == env.LAB and sys.flags.isolated
+            and os.environ["HF_HUB_OFFLINE"] == "1", "Research environment required")
+    sys.addaudithook(gpu.deny_remote)
+    import torch
+    import numpy as np
+    from scripts import research_pilot
+    life.model.verify()
+    life.verify_membership(cfg)
+    life.Budget(cfg, "cuda").check(initial=True)
+    torch.use_deterministic_algorithms(True)
+    for seed in cfg["training"]["seeds"]:
+        random.seed(seed)
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+        research_pilot.torch = torch
+        net, tokenizer, _ = research_pilot.initialize(batches.Settings(seed=seed))
+        splits = [prepare_documents(life.subset.population(cfg["candidate"]["overlay"], key), tokenizer)
+                  for key in ("train", "validation")]
+        fit(net, *splits, cfg, seed, "cuda", "real", resume)
+        del net
+
+
+def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None):
+    require(cfg == life.plan() and seed in cfg["training"]["seeds"], "Plan")
+    if mode == "real":
+        life.real_gate(cfg)
+        require(device == "cuda", "CUDA required")
+    else:
+        require(mode == "synthetic" and device == "cpu" and (train, valid) == synthetic()
+                and sum(p.numel() for p in net.parameters()) < 50000, "Fixture contract")
+    require(all(p.device.type == device for p in net.parameters()), "Wrong device")
+    budget = life.Budget(cfg, device)
+    before = budget.check(initial=True)
+    t = dict(cfg["training"])
+    if mode == "synthetic":
+        t.update(eval_every_updates=1, max_updates_per_seed=6, precision="fp32")
+    identity = dict(plan=life.PIN, mode=mode, seed=seed, dataset=identities(train, valid),
+                    parameters=sum(p.numel() for p in net.parameters()), training=t,
+                    torch=str(torch.__version__), source={p.name: env.sha(p) for p in
+                        sorted((env.ROOT/"scripts").glob("research_*.py"))})
+    root = run.new_run()
+    opt = torch.optim.AdamW(net.parameters(), lr=t["learning_rate"], betas=tuple(t["betas"]),
+                            eps=t["eps"], weight_decay=t["weight_decay"], foreach=False)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(opt, lambda _: 1.0)
+    state = dict(epoch=0, offset=0, update=0, stale=0, best=None, device=device,
+                 history=[], references=[], elapsed=0.)
+    if parent:
+        state = life.restore(parent, identity, net, opt, scheduler, device)
+        require(state["stale"] < t["patience"] and state["update"] < t["max_updates_per_seed"]
+                and state["epoch"] < t["max_epochs"], "Already stopped")
+        state["references"].append(parent)
+        budget.start -= state["elapsed"]
+    report = dict(identity=identity, parent=parent, before=before, state=state,
+                  revision=subprocess_revision(), stopped="limit")
+    interval = t["eval_every_updates"]
+    cap = t["max_epochs"] + t["max_updates_per_seed"]//interval
+    while state["epoch"] < t["max_epochs"] and state["update"] < t["max_updates_per_seed"]:
+        budget.check()
+        start = state["offset"]
+        order = life.schedule(len(train), state["epoch"], seed)
+        docs = [train[i] for i in order[start:start+t["effective_batch"]]]
+        require(docs and t["microbatch_documents"]*t["accumulation"] == t["effective_batch"], "Batch")
+        loss = backward(net, docs, t["microbatch_documents"], device)
+        norm = torch.nn.utils.clip_grad_norm_(net.parameters(), t["max_grad_norm"],
+                                              error_if_nonfinite=True, foreach=False).item()
+        require(norm > 0, "No gradient")
+        opt.step()
+        scheduler.step()
+        require(all(torch.isfinite(p).all().item() for p in net.parameters()), "Nonfinite weights")
+        state["update"] += 1
+        state["offset"] += len(docs)
+        end = state["offset"] == len(train)
+        record = dict(step=state["update"], epoch=state["epoch"], n=len(docs), loss=loss,
+                      norm=norm, lr=scheduler.get_last_lr()[0])
+        state["history"].append(record)
+        if end:
+            state.update(epoch=state["epoch"]+1, offset=0)
+        if end or state["update"] % interval == 0 or state["update"] == t["max_updates_per_seed"]:
+            val_loss, result = validate(net, valid, device, cfg["evaluation"])
+            record.update(validation_loss=val_loss, validation=result)
+            stopped = advance(state, val_loss, t["patience"])
+            state["elapsed"] = budget.check()["elapsed"]
+            ref = life.checkpoint(root, identity, state, net, opt, scheduler, cap)
+            state["references"].append(ref)
+            print("Committed synthetic boundary", ref, flush=True)
+            if interrupt == state["update"]:
+                raise InterruptedError(ref)
+            if stopped:
+                report["stopped"] = "patience"
+                break
+    report["selected"] = next(ref for ref in state["references"]
+                              if int(ref.split(":")[1]) == state["best"]["step"])
+    report["after"] = budget.check()
+    digest = run.complete(root, report)
+    return root.name+":"+digest, state
+
+
+def subprocess_revision():
+    return os.environ["RESEARCH_REVISION"]
+
+
+def tiny(seed):
+    import numpy as np
+    from transformers import DistilBertConfig, DistilBertForSequenceClassification
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    return DistilBertForSequenceClassification(DistilBertConfig(
+        vocab_size=128, max_position_embeddings=128, n_layers=1, dim=32, n_heads=4,
+        hidden_dim=64, num_labels=2, attn_implementation="eager"))
+
+
+def worker(cfg, resume):
+    global torch
+    require(sys.flags.isolated and Path.cwd() == env.LAB and Path(sys.prefix) == env.VENV
+            and os.environ.get("CUDA_VISIBLE_DEVICES") == "-1" and os.environ["HF_HUB_OFFLINE"] == "1",
+            "Worker isolation")
+    sys.addaudithook(gpu.deny_remote)
+    import torch
+    torch.use_deterministic_algorithms(True)
+    torch.set_num_threads(1)
+    seed = cfg["training"]["seeds"][0]
+    train, valid = synthetic()
+    def trial(parent=None, stop=None):
+        return fit(tiny(seed), train, valid, cfg, seed, "cpu", "synthetic", parent, stop)
+    if resume:
+        print("Recovered", trial(resume)[0])
+        return
+    net = tiny(seed)
+    def gradients(rows, micro):
+        backward(net, rows, micro, "cpu", dropout=False)
+        return torch.cat([p.grad.flatten() for p in net.parameters()])
+    direct = gradients(train[:5], 5)
+    accumulated = gradients(train[:5], 2)
+    torch.testing.assert_close(direct, accumulated, atol=1e-6, rtol=1e-4)
+    duplicate = [(doc[0]*2, *doc[1:]) for doc in train[:5]]
+    torch.testing.assert_close(accumulated, gradients(duplicate, 2), atol=1e-6, rtol=1e-4)
+    timing = ev.latency(lambda d: winner(net, d, "cpu"), valid, 2, 12)
+    full, state = trial()
+    try:
+        trial(stop=1)
+    except InterruptedError as exc:
+        parent = str(exc)
+    else:
+        raise RuntimeError("Interruption missing")
+    recovered, other = trial(parent)
+    require(state["history"] == other["history"] and state["best"] == other["best"]
+            and state["history"][1]["n"] == 3, "Recovery mismatch")
+    def weights(cursor):
+        ref = cursor["references"][-1]
+        name, step, digest = ref.split(":")
+        file = run.RUNS/name/("step-"+step)/"manifest.json"
+        run.checked(file, digest)
+        return json.loads(file.read_bytes())["weights"]
+    require(weights(state) == weights(other), "State bytes differ")
+    root = run.new_run()
+    result = dict(full=full, resume=parent, recovered=recovered, final_sha256=weights(state),
+                  latency=timing, grad_error=(direct-accumulated).abs().max().item(),
+                  steps=state["update"], best=state["best"])
+    print("Verification", root.name, run.complete(root, result), result)
+
+
+def main():
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("mode", choices=["synthetic", "real", "verify-inputs"])
+    parser.add_argument("--resume")
+    args = parser.parse_args()
+    cfg = life.plan()
+    if args.mode == "real":
+        return real(cfg, args.resume)
+    if Path(sys.prefix) == env.VENV:
+        require(args.mode == "synthetic", "Synthetic only")
+        return worker(cfg, args.resume)
+    env.check_workspace()
+    if args.mode == "verify-inputs":
+        life.verify_membership(cfg)
+        return
+    child = env.isolated()
+    child.update(CUDA_VISIBLE_DEVICES="-1", RESEARCH_REVISION=subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], text=True).strip())
+    try:
+        subprocess.run([env.PY, "-IB", Path(__file__).resolve(), *sys.argv[1:]], cwd=env.LAB,
+                       env=child, timeout=300, check=True)
+    finally:
+        env.check_application()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        tb = exc.__traceback__
+        while tb.tb_next:
+            tb = tb.tb_next
+        raise SystemExit(f"Stopped {type(exc).__name__} at {Path(tb.tb_frame.f_code.co_filename).name}:{tb.tb_lineno}") from None

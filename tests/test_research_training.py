@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import research_lifecycle as life, research_training as runner
+from scripts import research_validation as ev
 
 
 @pytest.mark.parametrize("field,value", [("authorized", True), ("authorized", 0),
@@ -12,6 +13,12 @@ from scripts import research_lifecycle as life, research_training as runner
 def test_invalid_plan(field, value):
     with pytest.raises(ValueError):
         life.plan(json.dumps(life.plan() | {field: value}).encode())
+
+
+def test_real_refused_before_framework_import():
+    for config in (life.plan(), life.plan() | {"authorized": True}):
+        with pytest.raises(ValueError):
+            runner.real(config, None)
 
 
 def test_membership_drift(tmp_path, monkeypatch):
@@ -39,6 +46,22 @@ def test_stopping_and_earliest_tie():
         state["update"] = step
         assert runner.advance(state, loss, 2) == (step == 4)
     assert state["best"]["step"] == 2
+
+
+def test_support_calibration_and_ranking():
+    policy = life.plan()["evaluation"]
+    rows = [ev.Prediction(0, .1, "en", False), ev.Prediction(1, .9, "en", True)]
+    report = ev.validation(rows, policy)
+    assert report["selected_threshold"] is None
+    m = report["groups"]["overall"]
+    assert m["roc_auc"] == m["average_precision"] == 1
+    assert m["brier"] == pytest.approx(.01) and m["ece"] == pytest.approx(.1)
+    assert report["groups"]["long"]["roc_auc"] is None
+    assert ev.validation(rows*100, policy)["selected_threshold"] == .9
+    assert ev.validation(rows*100 + [ev.Prediction(1, None, "hi", True)], policy)["selected_threshold"] is None
+    tied = [ev.Prediction(i, .5, "en", False) for i in (0, 1)]*100
+    assert ev.validation(tied, policy)["selected_threshold"] is None
+    assert ev.describe(tied, .5, policy)["roc_auc"] == .5
 
 
 @pytest.mark.parametrize("cause", ["ram", "time", "disk"])
