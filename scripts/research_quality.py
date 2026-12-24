@@ -18,7 +18,7 @@ from scripts.research_env import require
 from scripts.research_batches import CANDIDATE
 
 RUNS = env.PRIVATE / "runs"
-ID = r"(?:review|agreement|overlap|subset)-\d{8}T\d{6}Z-[a-f0-9]{12}"
+ID = r"(?:review|agreement|overlap|subset|sparse|windows)-\d{8}T\d{6}Z-[a-f0-9]{12}"
 APP = env.ROOT / ".venv/Scripts/python.exe"
 
 
@@ -56,7 +56,7 @@ def reference(ref: str, action: str) -> tuple[Path, dict]:
 
 def dispatch(action, refs, commit):
     require(Path.cwd() == env.LAB and sys.flags.isolated and sys.dont_write_bytecode
-            and Path(sys.executable) == env.PY
+            and Path(sys.executable) == (APP if action == "sparse" else env.PY)
             and os.environ.get("HF_HUB_OFFLINE") == "1" and os.environ.get("CUDA_VISIBLE_DEVICES") == "-1",
             "Unexpected worker")
     logging.disable(logging.CRITICAL)
@@ -68,6 +68,10 @@ def dispatch(action, refs, commit):
         from scripts import research_overlap as module
     elif action == "subset":
         from scripts import research_subset as module
+    elif action == "sparse":
+        from scripts import research_sparse as module
+    else:
+        from scripts import research_windows as module
     result = module.execute(root, refs)
     report = dict(action=action, candidate=CANDIDATE, revision=commit, result=result,
                   python=sys.version.split()[0], inputs=refs, lock=env.sha(env.LOCK),
@@ -82,10 +86,10 @@ def main():
         dispatch(sys.argv[3], sys.argv[4:], sys.argv[2])
         return
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["review", "agreement", "overlap", "subset"])
+    parser.add_argument("action", choices=["review", "agreement", "overlap", "subset", "sparse", "windows"])
     parser.add_argument("refs", nargs="*")
     args = parser.parse_args()
-    require(len(args.refs) == int(args.action in ("agreement", "subset")), "Reference count")
+    require(len(args.refs) == int(args.action in ("agreement", "subset", "sparse")), "Reference count")
     env.check_workspace()
     names = env.inventory(env.LOCK)
     found = {env.canonical(d.metadata["Name"]): d.version for d in
@@ -94,7 +98,7 @@ def main():
     child = env.isolated()
     child.update(CUDA_VISIBLE_DEVICES="-1", OPENBLAS_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    exe = env.PY
+    exe = APP if args.action == "sparse" else env.PY
     try:
         subprocess.run([exe, "-IB", Path(__file__).resolve(), "--worker", head, *sys.argv[1:]],
                        cwd=env.LAB, env=child, timeout=600, check=True)

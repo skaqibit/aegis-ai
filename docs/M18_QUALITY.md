@@ -25,6 +25,9 @@ $job = 'scripts\research_quality.py'
 & $py -IBS $job overlap
 $screen = 'overlap-20261224T171126Z-09d32c8e0820:cbb0a79ea629589c3ac238ea6ab88e44bca2acacba8b88e30a527314ca516eb9'
 & $py -IBS $job subset $screen
+$subset = 'subset-20261224T171326Z-f4f700b0d458:a9104f86d29b69ec00d197947c0e837009c9503f1b309adae02c4c3ae74457cf'
+& $py -IBS $job sparse $subset
+& $py -IBS $job windows
 ```
 
 The parent checks the serving inventory, frozen files, sibling identity
@@ -128,3 +131,43 @@ multilingual examples were acquired. Do not count SMS scenarios as classifier
 coverage. Preserve future seed, language, source, family and derivation
 metadata separately from model inputs. Keep synthetic, translated, mixed
 and independently authored material identifiable.
+
+## CPU comparator
+
+NFC and case folding keep letters and marks without accent stripping.
+Preserve ZWNJ and ZWJ. Remove other format controls and collapse whitespace.
+Classify empty or zero-vector rows as unsupported. During fitting, omit
+unsupported rows from the estimator. Fit all vocabularies and smoothed IDF
+on train only. Use sublinear TF, minimum document count two, 80,000
+features per view, word 1–2 grams, raw character 2–5 grams and equal-view
+L2-normalized concatenation. Fixed seed 1729, one thread, C=1, maximum
+2,000 iterations, liblinear Logistic Regression or LinearSVC, unweighted
+or balanced, zero decision margin. The pinned scikit-learn 1.10.0 warns
+about future LR solver and C deprecations. Requalify before upgrades.
+
+Rank by maximum validation F1, then recall, fewer false positives, fewer
+negative holds and lexical ID. Held positives receive no detection credit.
+Every configuration was fit twice. Aggregate results agreed exactly.
+One positive validation row was unsupported by each word-only variant.
+Word-only training omitted two rows. Other variants had no unsupported rows.
+
+| View | Model | Weights | TN | FP | FN | TP | F1 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Character | SVM | Balanced | 49 | 21 | 2 | 23 | .667 |
+| Combined | SVM | Balanced | 46 | 24 | 2 | 23 | .639 |
+| Character | LR | Balanced | 46 | 24 | 2 | 23 | .639 |
+| Combined | LR | Balanced | 44 | 26 | 2 | 23 | .622 |
+| Character | SVM | Equal | 44 | 26 | 2 | 23 | .622 |
+| Combined | SVM | Equal | 42 | 28 | 2 | 23 | .605 |
+| Word | SVM | Balanced | 43 | 27 | 3 | 21 | .575 |
+| Word | SVM | Equal | 40 | 30 | 3 | 21 | .553 |
+| Character | LR | Equal | 33 | 37 | 2 | 23 | .541 |
+| Word | LR | Balanced | 34 | 36 | 3 | 21 | .512 |
+| Combined | LR | Equal | 25 | 45 | 2 | 23 | .495 |
+| Word | LR | Equal | 25 | 45 | 1 | 23 | .495 |
+
+The selected diagnostic baseline has precision 52.27%, recall 92%,
+FPR 30% and FNR 8%. Validation-only estimates after selection on the
+same 95 examples are optimistic. This is no basis for deployment.
+Unicode handling tests establish representation mechanics only. No test
+evaluation, model serialization, model promotion or runtime policy change.

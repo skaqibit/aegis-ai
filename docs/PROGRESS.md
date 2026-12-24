@@ -1243,3 +1243,23 @@ Verified seven public dataset cards at exact revisions and BanglaBlocker
 Zenodo metadata. Recorded access limits and hashes in the license register.
 No new records acquired. Craftloop is synthetic. The Bengali source is
 restricted. No new target language training coverage claimed.
+
+## Quality follow-up · Phase 4
+
+Ran `scripts/research_quality.py sparse` on the phase 2 membership
+reference using the isolated child and existing M03 pins. Twelve fits
+and a deterministic repeat agreed. Reference `sparse-20261224T171545Z-2557a004a9c6:2554feae8dd35896fe2dc194c26132ea057ba0a0e9dd3e3266aee13d4222f60a`.
+Balanced character Linear SVM ranked first by development F1, with 23 TP,
+21 FP, 49 TN and 2 FN. This is selection on 95 provisional validation
+examples. No test evaluation or model promotion. Installed scikit-learn
+warned about future removal of the LR liblinear solver and C parameter.
+Keep these exact pins for reproduction and validate replacements separately.
+
+## Quality follow-up · Phase 5
+
+`scripts/research_quality.py windows` passed on CPU with the pinned
+step-one checkpoint. Reference `windows-20261224T171750Z-38963999b4fe:6a0248fd7616036ba9f1803dc0471a67d2bdece0a3bdc8cc5d7666dcd8859438`.
+All four 363-token synthetic documents were fully processed. The marker
+oracle checked delivery independently of model decisions. Blank, format
+control, Unicode coverage, token cap and character limit each held.
+No production or GPU changes.

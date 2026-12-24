@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from scripts import research_review as review, research_quality as q, research_overlap as overlap
-from scripts import research_subset as subset
+from scripts import research_subset as subset, research_sparse as sparse, research_windows as win
 from scripts import research_batches as data, research_checkpoint as model
 
 
@@ -103,3 +103,64 @@ def test_family_transitivity():
     assert set(blocked) == {"a/1", "b/1", "b/2", "b/3"} and len(set(blocked.values())) == 1
     with pytest.raises(ValueError):
         subset.population("unread", "test")
+
+
+@pytest.mark.parametrize("text", ["हिन्दी", "বাংলা", "किताब", "কি", "कोड", "ক্ষেত্র"])
+def test_unicode_word_boundary(text):
+    assert sparse.words(sparse.normalize(text)) == [sparse.normalize(text)]
+    assert sparse.normalize(text[:1] + "\u200b" + text[1:]) == sparse.normalize(text)
+
+
+def test_marks_and_joiners():
+    assert sparse.normalize("का") != sparse.normalize("कि")
+    assert sparse.normalize("কি") != sparse.normalize("কী")
+    assert sparse.normalize("क्\u200dष") != sparse.normalize("क्ष")
+    assert sparse.normalize("\nABC \t DeF ") == "abc def"
+
+
+def test_sparse_fit_only_and_abstention():
+    train = ["বাংলা किताब", "বাংলা किताब", "other term", "other term"]
+    dev = ["বাংলা किताब", "xyzzy", "\u200b"]
+    matrices = sparse.matrices(train, dev)
+    for x, z in matrices.values():
+        assert sparse.covered(z, dev).tolist() == [True, False, False]
+        assert x.shape[1] == z.shape[1]
+    metrics = sparse.metrics([0, 1, 1], [None, 1, None])
+    assert metrics["recall"] == .5 and metrics["held0"] == metrics["held1"] == 1
+
+
+class Tokenizer:
+    cls_token_id, sep_token_id, all_special_ids = 101, 102, [101, 102, 0]
+
+    def __call__(self, text, **kwargs):
+        return {"input_ids": [ord(c)+200 for c in text],
+                "offset_mapping": [(i, i+1) for i in range(len(text))]}
+
+
+@pytest.mark.parametrize("position", [0, 125, 180, 360])
+def test_marker_coverage(position):
+    marker = "synthetic-risk"
+    text = "x"*position + marker + "x"*(360-position)
+
+    def classify(ids):
+        assert len(ids) <= 128
+        return float(marker in "".join(chr(i-200) for i in ids[1:-1]))
+    result = win.inspect(text, Tokenizer(), classify)
+    assert result.reason == "risk" and result.peak == 1 and not result.truncated
+
+
+@pytest.mark.parametrize("text", ["", " \t\n", "x"*4097, "a\u200bb", "x"*1537])
+def test_hold(text):
+    result = win.inspect(text, Tokenizer(), lambda ids: 0.)
+    assert result.status == "HOLD"
+    if len(text) == 1537:
+        assert result.covered == 1536 and result.truncated and result.chunks == 16
+
+
+def test_failures_and_max():
+    tok = Tokenizer()
+    assert win.inspect("xx", tok, lambda ids: float("nan")).reason == "classifier"
+    assert win.inspect("xx", tok, lambda ids: 1/0).status == "HOLD"
+    assert win.inspect("xx", None, lambda ids: .1).status == "HOLD"
+    assert win.inspect("x"*1536, tok, lambda ids: .1).status == "SCORED"
+    assert win.inspect("বাংলা\tहिन्दी", tok, lambda ids: .1).reason == "complete"

@@ -147,6 +147,8 @@ and reference any entry it supersedes.
 | ID | Decision | Rationale and consequence |
 | --- | --- | --- |
 | D56 | Separate blinded human annotation from automated lexical and embedding screens. | Similarity can indicate either shared ancestry or an intentional hard negative. Hold linked development IDs in an immutable overlay pending investigation. |
+| D57 | Compare Unicode word and character features in a restricted CPU child using the verified existing M03 packages. | Avoid an install or CUDA rerun. Count unsupported rows explicitly. This diagnostic cannot support deployment. |
+| D58 | Bound overlapping windows and require a hold when coverage fails. Keep the training proposal inert. | Maximum chunk risk can magnify false alarms. Require reviewed labels, sufficient validation support and separate authorization before fitting at scale. |
 
 ## Open implementation choices
 
