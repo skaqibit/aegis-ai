@@ -1263,3 +1263,25 @@ All four 363-token synthetic documents were fully processed. The marker
 oracle checked delivery independently of model decisions. Blank, format
 control, Unicode coverage, token cap and character limit each held.
 No production or GPU changes.
+
+## Quality follow-up · Phase 6 and acceptance
+
+Created the inert [training configuration](../configs/m19_training_plan.json)
+and [acceptance criteria and authorization checklist](M19_READINESS.md).
+The [quality report](M18_QUALITY.md) records script commands, measurements
+and unresolved [human review](LABEL_REVIEW.md). The packets reproduce
+byte-for-byte. No real decisions or human agreement exist. Before a new
+authorization, obtain independent votes, resolve uncertain families and
+collect adequate validation support. Training remains blocked.
+
+With third-party pytest plugin autoload disabled, ran
+`./.venv/Scripts/python.exe -B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_quality.py tests/test_research_dataset.py tests/test_research_pilot.py`.
+97 passed. Confirmed source and notice hashes, historical partitions,
+all five original outputs, immutable overlay digests, private result records,
+pretrained bytes, qualification and pilot manifests and saved step hashes.
+The serving package fingerprint and all six release SHA-256 checks passed.
+HEAD and origin tracking ref still match 15e4c75. Main and peeled v1.0.0
+remain dfb3c2f. No staged changes. The 17 proposed text files passed
+the credential-pattern and artifact check. `git diff --check` passed
+with Windows line-ending warnings. No acquisition of dataset rows,
+environment changes, new GPU training, independent test scoring or M20.

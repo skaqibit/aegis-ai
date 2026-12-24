@@ -1,0 +1,118 @@
+{
+  "plan_version": "m19-proposed-1",
+  "authorized": false,
+  "requires": [
+    "human_adjudication",
+    "semantic_review",
+    "population_freeze",
+    "long_input_validation",
+    "new_runner_review",
+    "explicit_owner_approval"
+  ],
+  "base_commit": "15e4c7582db037da2d72e8f6a4ada4ad97d27101",
+  "bootstrap": {
+    "model": "distilbert/distilbert-base-uncased",
+    "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "weights_sha256": "5e3f1108e3cb34ee048634875d8482665b65ac713291a7e32396fb18f6ff0063",
+    "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+    "lock_sha256": "a8da64d2867727524910f3ffa1b7fdabb60dc457ca0ead11b8938697d8db0fa6",
+    "remote_code": false,
+    "offline": true
+  },
+  "candidate": {
+    "status": "diagnostic_only",
+    "manifest": "0bc19e88e8fba58381bff7521b9dec1081c447e04da08f896d053427bdc232ab",
+    "overlay": "subset-20261224T171326Z-f4f700b0d458:a9104f86d29b69ec00d197947c0e837009c9503f1b309adae02c4c3ae74457cf",
+    "train": {
+      "n": 4315,
+      "source_sha256": "b787fa5ed8564cd93131c7b0472556804c5bbbab74982c3629ee23fe39f18e97",
+      "membership_sha256": "69bacf343b2a38a013a6f060cc27db468780ffe4800b0e1066baa92a3df3ea1e"
+    },
+    "validation": {
+      "n": 95,
+      "source_sha256": "bdd4024a71f0e0356fd319e86773ea9f115d3a77df725fa4907be7a2924a080c",
+      "membership_sha256": "b74635d3c5384f44c3ea33fce63e0de1784daa31904acadf04cf86126483144e"
+    }
+  },
+  "labels": [
+    "legitimate",
+    "malicious"
+  ],
+  "exclude_ambiguous": true,
+  "windows": {
+    "tokens": 128,
+    "special": 2,
+    "overlap": 32,
+    "max_windows": 16,
+    "max_characters": 4096,
+    "padding": "dynamic_right",
+    "attention_mask": true,
+    "aggregation": "max_positive_margin",
+    "incomplete": "hold"
+  },
+  "training": {
+    "seeds": [
+      1729,
+      2718,
+      3141
+    ],
+    "optimizer": "AdamW",
+    "learning_rate": 0.00002,
+    "lr_schedule": "constant",
+    "weight_decay": 0.01,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-8,
+    "microbatch_documents": 2,
+    "accumulation": 8,
+    "workers": 0,
+    "effective_batch": 16,
+    "drop_last": false,
+    "shuffle": "Random(seed+epoch).shuffle(frozen_order)",
+    "max_epochs": 3,
+    "max_updates_per_seed": 810,
+    "eval_every_updates": 90,
+    "patience": 2,
+    "selection": "minimum_validation_document_log_loss_earliest",
+    "precision": "bf16",
+    "parameters": "fp32",
+    "max_grad_norm": 1,
+    "deterministic": true
+  },
+  "evaluation": {
+    "thresholds_percent": [
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90
+    ],
+    "target_recall": 0.9,
+    "max_fpr": 0.1,
+    "validation_only": true,
+    "independent_access": false,
+    "calibration": "none",
+    "bins": 10,
+    "bootstrap_groups": 2000,
+    "min_positive": 50,
+    "min_negative": 100
+  },
+  "budget": {
+    "max_reserved_gib": 4.8,
+    "min_free_system_gib": 2,
+    "min_free_disk_gib": 30,
+    "seconds_per_seed": 2700,
+    "cpu_fallback": false
+  },
+  "qualification": "m19-20261224T164238Z-d4c8badded1a:4cbfc91fcfa51b9c4ed57ada5e26d4534f8a65c111273f99d0a718edbc758ee1"
+}

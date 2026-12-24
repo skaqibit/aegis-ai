@@ -207,3 +207,9 @@ test data in fitting, calibration, model selection or threshold choice.
 Keep provisional publisher labels distinct from independently adjudicated
 labels. Short phrase overlap, source shift and sparse language support
 limit conclusions. Keep the frozen v1 comparator unchanged.
+
+The [Unicode-aware comparator](M18_QUALITY.md) uses a separate, screened
+development overlay. Its small validation set supports diagnostics only.
+The [window policy and prospective evaluation criteria](M19_READINESS.md)
+require explicit accounting of unsupported inputs. Never change the
+active model or thresholds based on these experiments.

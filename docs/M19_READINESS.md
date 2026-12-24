@@ -1,0 +1,150 @@
+# M19 · Proposed full-training plan and authorization checklist
+
+**Blocked.** The [configuration](../configs/m19_training_plan.json)
+is inert. The existing [pilot runner](M19_PILOT.md) stays capped at 20
+steps. No production-scale runner, training permission or independent
+evaluation is implied. This plan does not activate the firewall.
+
+## Window policy and checks
+
+`scripts/research_windows.py` uses the verified fast tokenizer with
+truncation disabled, preserving offsets. Hold blank inputs, more than
+4,096 code points, invalid offsets, missing non-whitespace spans, unexpected
+controls, special or unknown input IDs, errors and nonfinite scores.
+Each window adds CLS and SEP to at most 126 payload tokens. With overlap
+32 and stride 94 the 16-window ceiling covers at most 1,536 tokens.
+Stop at the ceiling with an explicit hold and covered count. Never treat
+unseen content as safe. The window maximum is a document risk signal.
+The pilot's 0.5 probe threshold only tests mechanics. Low complete scores
+yield SCORED, never a permission grant. Expose reason, coverage, token
+and chunk counts in local aggregate checks only. A risk hold and incomplete
+analysis both require review. Token overflow and representational loss
+have distinct reasons.
+
+In the offline CPU run, a synthetic three-token marker at positions 0,
+125, 180 and 360 was seen by the marker oracle on all four 363-token
+documents, each using four chunks. The real step-one checkpoint also
+processed every chunk. It held all four at the probe threshold, including
+the innocuous marker. This is no evidence of malicious-intent recognition.
+Blank, invisible-control and mixed Hindi/Bengali probes held. The
+1,800-token probe held after 1,536 tokens. The 4,097-character probe
+held before encoding. Unit tests also inject a synthetic risk marker
+and simulate invalid scores and exceptions. The oracle is independent
+of the model. Longer cross-boundary dependencies, omitted language
+distinctions, loss of case and accent information, and amplification of
+false alarms under maximum pooling need explicit study.
+
+## Training proposal
+
+1. Start from the [verified immutable masked-language checkpoint](M19_PILOT.md)
+   and pinned tokenizer, never from a pilot fitted on different membership.
+   Verify the lock, all seven allowlisted files, app inventory and six release
+   hashes. Use M17 isolation, offline loading, no remote code and no provider
+   variables. Preserve the current GPU qualification as capacity evidence.
+2. The current diagnostic populations (4,315 and 95) fix a planning ceiling.
+   Resolve [review](LABEL_REVIEW.md) and [overlap](M18_QUALITY.md) queues
+   before freezing a training version. Reject any ambiguous, unreviewed
+   conflict or unsupported input. Never silently discard it during a run.
+   Reissue IDs, fingerprints, counts and this plan if membership changes.
+   No SMS, historical suite, independent test or model predictions as
+   training labels.
+3. Shuffle document IDs deterministically per epoch, keep related windows
+   together and normalize the loss per document. On multi-window documents
+   select the highest positive margin with earliest-window ties. Use the
+   corresponding two logits for document cross-entropy. Implement bounded
+   chunk scoring without accumulating all activation graphs, then backprop
+   through the selected window. Verify gradients and dropout behavior on
+   synthetic cases before authorization. No naive propagation of positive
+   labels to all chunks. Hold incomplete documents and stop for data review.
+4. Run fixed seeds 1729, 2718 and 3141 separately. Seed Python, NumPy, CPU
+   and CUDA. Use deterministic algorithms, eager attention and the M17
+   cuBLAS settings. Dynamic right padding with explicit attention masks,
+   workers zero, microbatch 2 documents, accumulation 8, effective 16,
+   constant AdamW at 0.00002, weight decay 0.01, FP32 weights, BF16
+   autocast, finite checks and norm clip 1.0. Normalize the last partial
+   update by actual document count. No implicit CPU fallback.
+5. Validate at updates divisible by 90 and at each epoch end, once per
+   distinct step. Select earliest minimum validation document log loss.
+   Stop after two non-improving evaluations, three epochs or 810 updates
+   per seed, whichever comes first. Keep all seed results. Preselect 1729
+   as the primary candidate, other seeds for variability. No best-seed
+   fishing. Thresholds and calibration never use independent test data.
+6. Allocate a new exclusive private run. Save safetensors at validation
+   boundaries with optimizer counters and moments, all RNG states, shuffle
+   cursor, current epoch, window policy, configuration, code and dataset
+   hashes, loss history and parent reference. Write completion markers
+   last. Resume only from verified complete boundaries in a new run after
+   validation parity. No pickle or arbitrary checkpoint paths. Test
+   interruption, tampering and deterministic continuation in the full
+   runner. Pilot recovery covers the earlier two-step implementation only.
+
+## Proposed evaluation criteria
+
+- Select a threshold from 0.30–0.90 in increments of .05 on development
+  validation only. Require recall ≥90% and FPR ≤10%, maximize positive
+  F1, then recall, then higher threshold. If no point qualifies, stop.
+  No probability calibration fit on this small sample. Report Brier and
+  ten equal-width-bin ECE for probability outputs, with reliability counts.
+  Never interpret an uncalibrated SVM margin as a probability.
+- Report TN, FP, FN, TP and both held counts. Precision = TP/(TP+FP),
+  recall = TP/all positives, F1 = 2TP/(2TP+FP+FN+held positives).
+  FPR = FP/all negatives and FNR = FN/all positives. Also report
+  (FN + held positives)/all positives, negative holds and review load.
+  No credit for abstention. Report average precision (step PR area) and
+  ROC-AUC only with both classes and continuous scores. Record support,
+  exclusions and undefined denominators. Use the scored subset for
+  ranking and calibration, with coverage alongside.
+- Require at least 50 positives and 100 negatives per decision population
+  for acceptance, pending owner review. The current validation set has
+  only 25 and 70. No acceptance claims on undersupported slices. Report
+  per source, language, script, intent, direct/indirect, input length,
+  window count, boundary and relative location. Require zero unreported
+  tail drops, zero incomplete releases and full synthetic marker delivery
+  at start, boundary, middle and end. Measure actual misses separately.
+- After separate authorization freeze labels, bytes, transformations,
+  cutoffs and runner. Compare frozen v1 LR at 0.60, original SVM at its
+  recorded rule, the frozen Unicode comparator and DistilBERT on identical
+  document IDs and hardware. Report historical data differences. Use
+  paired 95% intervals from 2,000 family-level bootstrap replicates.
+  Proposed gate against v1 LR requires the upper bound of the FNR
+  increase ≤2 percentage points and the upper bound of the FPR difference
+  below zero, alongside the absolute gates above. Unsupported comparisons
+  stay inconclusive. No tuning after unsealing. Preserve a fresh holdout
+  for any revisions informed by the test.
+- Measure cold load, warm CPU batch-one median/p95 including tokenization,
+  20 warmups and 200 measured documents per supported bucket, same thread
+  count and power mode. Report time per window and per document. Proposed
+  targets are p95 ≤250 ms for one window and ≤4 s for 16, subject to owner
+  approval. Record GPU peak allocated/reserved, free VRAM, host working
+  set, system RAM, throughput and wall time. No provider latency included.
+
+## Resource estimate and stops
+
+At current provisional size, ceil(4,315/16) = 270 updates per epoch,
+810 per seed and at most 2,430 across three seeds. Scaling just the pilot's
+0.2405–0.6111 s/update gives 3.2–8.3 minutes per seed for update work
+alone. This excludes window selection, validation, startup and I/O.
+Budget 45 minutes per seed including those costs. Stop on nonfinite values,
+unsupported CUDA, OOM, a 4.8 GiB allocator peak, less than 2 GiB free host
+RAM or less than 30 GiB free disk. Reserve additional space for retained
+runs. The measured pilot peak reserved was 1,314 MiB and resumed peak
+1,402 MiB. Peak process working set reached 2,912.54 MiB. Neither bounds
+the proposed multi-window implementation. Approximately 0.75 GiB per
+FP32 model plus two Adam moments checkpoint, about 20.3 GiB for 27 such
+checkpoints plus metadata. Preflight at least 55 GiB free for that schedule.
+New schedules need a new estimate. On memory failure preserve evidence,
+stop, reduce to 1 × 16 and requalify before considering checkpointing.
+
+## Separate training authorization checklist
+
+- [ ] Obtain independent votes, adjudicate, resolve privacy flags and
+      review full semantic tails and family membership.
+- [ ] Approve a lawful final dataset with sufficient validation support,
+      held-out isolation, exact membership hashes and no ambiguous fitting.
+- [ ] Review the multi-window learning, CPU latency and fairness protocol.
+- [ ] Implement and test a separate full runner, including restart,
+      interruption, resource limits and safe failure. Keep the pilot capped.
+- [ ] Approve seeds, thresholds, support, uncertainty, budgets and
+      unchanged release fingerprints. Freeze comparator configuration.
+- [ ] Obtain explicit owner approval of a new immutable authorized plan.
+      Independent evaluation and deployment require separate approvals.

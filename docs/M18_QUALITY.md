@@ -110,6 +110,7 @@ requests. No contamination verdict or label change is implied.
 | Train | 4,693 | 378 | 4,315 | 1,610 | 2,705 |
 | Validation | 128 | 33 | 95 | 70 | 25 |
 
+ID-list SHA-256 digests are in the [blocked plan](../configs/m19_training_plan.json).
 The diagnostic membership is a new version. The training process reads
 only those two ordered ID lists and their pinned development files.
 An integrity filter informed by held-out text is itself a source of

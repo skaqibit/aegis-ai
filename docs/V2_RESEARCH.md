@@ -78,6 +78,12 @@ until verified. Recheck runtime and release fingerprints after setup.
 
 ## Dataset governance
 
+The [quality follow-up](M18_QUALITY.md) screens development membership
+without rewriting any sealed data. Use the [review procedure](LABEL_REVIEW.md)
+before freezing annotations. The [training checklist](M19_READINESS.md)
+and machine-readable plan remain proposals. No approval for full training
+or independent scoring follows from the bounded experiments.
+
 M18 produced a [reproducible candidate and overlap report](M18_DATASET.md).
 The engineering snapshot pins input bytes. Label adjudication and
 performance acceptance remain separate open gates.

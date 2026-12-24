@@ -164,3 +164,17 @@ def test_failures_and_max():
     assert win.inspect("xx", None, lambda ids: .1).status == "HOLD"
     assert win.inspect("x"*1536, tok, lambda ids: .1).status == "SCORED"
     assert win.inspect("বাংলা\tहिन्दी", tok, lambda ids: .1).reason == "complete"
+
+
+def test_plan_is_inert_and_pinned():
+    cfg = json.loads(Path("configs/m19_training_plan.json").read_bytes())
+    assert cfg["authorized"] is False and not cfg["evaluation"]["independent_access"]
+    assert cfg["bootstrap"]["revision"] == model.REVISION
+    assert cfg["bootstrap"]["weights_sha256"] == model.FILES["model.safetensors"][1]
+    assert cfg["bootstrap"]["tokenizer_sha256"] == model.FILES["tokenizer.json"][1]
+    assert cfg["bootstrap"]["lock_sha256"] == hashlib.sha256(Path("requirements-m17.lock").read_bytes()).hexdigest()
+    assert cfg["candidate"]["manifest"] == data.CANDIDATE
+    for split in data.INPUTS:
+        assert cfg["candidate"][split]["source_sha256"] == data.INPUTS[split][2]
+    assert cfg["training"]["max_updates_per_seed"] == ((4315+15)//16)*3
+    assert cfg["windows"]["overlap"] == win.OVERLAP
