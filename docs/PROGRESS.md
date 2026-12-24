@@ -1304,3 +1304,16 @@ All commands used the application interpreter with -IBS unless noted.
   `645bf9d942017b794a0ffcd1d3963617ca5c2f3efe50abfc25a698210a7575a7`.
   Gradient maximum absolute difference 7.45e-9. Duplicate-window
   weight check passed. Tiny CPU p50/p95 1.957/4.305 ms. No GPU work.
+- J — `scripts/validate_ballots.py verify` verified the original 324
+  items and blanks per reviewer. No submissions, adjudication or agreement.
+  Real reviewer isolation requires the documented owner-controlled handoff.
+- With plugin autoload disabled, `-B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_quality.py tests/test_research_training.py tests/test_research_pilot.py`
+  passed 72 tests, including mocked CUDA limit and fallback checks.
+  Verified original outputs and sealed index, historical splits, source
+  and notice hashes, app inventory, six frozen artifacts, pretrained
+  checkpoint, prior runs, private overlays and synthetic checkpoints.
+
+Resume with independent human review, unresolved quality leads, validation
+support and infrastructure review. The proposal remains unauthorized.
+No full-size run, additional GPU qualification, independent prediction,
+training approval or M20.

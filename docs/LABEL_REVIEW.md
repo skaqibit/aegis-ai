@@ -89,3 +89,84 @@ Check linked translations, template groups and overlap leads together.
 Preserve original submissions and hashes. Create a separately reviewed
 dataset version for changes with a fresh leakage audit. No automated
 decision changes the source labels or authorizes training.
+
+## M19-J owner checklist · original packet workflow
+
+Use this procedure for the existing packets instead of placing decisions
+in A/B or running the earlier in-place agreement command. Keep A and B
+on distinct offline, supervised Windows workstations or separate restricted
+accounts with **no access** to the owner profile, checkout, sibling, model,
+other reviewer's media or coordinator directory. Do not share the parent
+folder. If this isolation is unavailable, postpone the review. File aliases
+alone cannot prevent access. No external transfer without separate permission.
+
+**Owner, from the primary PowerShell root**
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+$id = 'review-20261224T170805Z-d90abae946c2'
+$private = (Resolve-Path '..\AEGIS-AI-research\.research').Path
+$packet = Join-Path $private "runs\$id"
+$inbox = Join-Path $private "receipts\$id"
+& $py -IBS scripts\validate_ballots.py verify
+if ($LASTEXITCODE) { throw 'Stop. Packet mismatch.' }
+Join-Path $packet 'A'
+Join-Path $packet 'B'
+New-Item -ItemType Directory -Path $inbox
+```
+
+Create the inbox only once. Keep it owner-only. The printed paths are
+the two exact source folders. Use two distinct empty, access-controlled
+local handoff locations. Run this block separately with the appropriate
+letter and destination. Never use a public or cloud-synchronized folder.
+
+```powershell
+$who = 'A'
+$dest = Read-Host 'Empty private destination for this reviewer only'
+if ($who -notin 'A','B' -or (Get-ChildItem -Force -LiteralPath $dest)) { throw 'Check destination' }
+Copy-Item -LiteralPath "$packet\$who\items.jsonl" -Destination $dest
+Copy-Item -LiteralPath "$packet\$who\blank.jsonl" -Destination $dest
+```
+
+**Reviewer, in the assigned private folder only**
+
+```powershell
+if (Test-Path .\decisions.jsonl) { throw 'Existing ballot. Do not overwrite.' }
+Copy-Item -LiteralPath .\blank.jsonl -Destination .\decisions.jsonl
+notepad.exe .\items.jsonl
+notepad.exe .\decisions.jsonl
+```
+
+Use the decision card above. For each matching ID replace all three
+nulls with quoted values. Keep the ID unchanged. For example, a clearly
+legitimate educational discussion can use `"legitimate"`, `"high"` and
+`"discussion"` respectively for label, confidence and reason. Preserve
+UTF-8 without BOM. Return only decisions.jsonl privately to the owner.
+No reviewer may see the other votes, source mapping, original labels,
+model predictions or this project's experiment reports.
+
+**Owner, after each independent submission**
+
+```powershell
+$who = 'A' # repeat with B for the second return
+$returned = Read-Host 'Full path of the returned decisions.jsonl'
+$target = Join-Path $inbox "$who.jsonl"
+if (Test-Path -LiteralPath $target) { throw 'Existing receipt. Preserve it.' }
+Copy-Item -LiteralPath $returned -Destination $target
+& $py -IBS scripts\validate_ballots.py $who
+if ($LASTEXITCODE) { throw 'Invalid receipt. Preserve and request correction.' }
+```
+
+Archive invalid returns under a new unique name before receiving corrections.
+After roster, independence and both hash checks, run
+`& $py -IBS scripts\validate_ballots.py compare`. Verify the two printed
+submission hashes against intake. In the new private run, inspect
+`manifest.json` and `adjudicate.json` as coordinator only. Raw agreement
+is matching decisions divided by 324. Expected agreement is the dot
+product of the two marginal label proportions. Kappa is the difference
+between observed and expected agreement divided by one minus expected
+agreement. Undefined values stay null. Follow the resolution procedure
+above, including a new blinded third opinion before revealing votes.
+This separate receipt tool produces pooled metrics. Break down results
+by language and split privately before accepting labels. No comparison
+or automatic vote can authorize fitting.

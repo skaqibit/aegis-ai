@@ -156,6 +156,7 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D59 | Pin the disabled plan and use fixed synthetic fixtures in a separate mode. | Real training needs a future evidence verifier and explicit approval. |
 | D60 | Select one maximum-margin window per document, normalize by actual update size and publish only completed optimizer boundaries. | Bounds memory, avoids extra document weight and permits replay. Sparse gradients and dropout limit objective equivalence. |
+| D61 | Accept owner-only ballot receipts outside the original packets. | Preserve originals. Reviewer separation requires separate private workspaces before handoff. |
 
 ## Open implementation choices
 

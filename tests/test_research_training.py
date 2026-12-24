@@ -106,6 +106,16 @@ def test_incomplete_and_corrupt_reference(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         life.run.reference(ref, True)
 
+def test_receipt_rejects_other_alias(tmp_path):
+    from scripts import validate_ballots
+    item = dict(id="synthetic", confidence="medium", label="legitimate", reason="ordinary")
+    file = tmp_path.resolve()/"synthetic.jsonl"
+    file.write_bytes(json.dumps(item).encode())
+    assert validate_ballots.receipt(file, {"synthetic": "one"})[0]["one"][0] == "legitimate"
+    with pytest.raises(ValueError):
+        validate_ballots.receipt(file, {"different": "one"})
+
+
 def test_mock_gpu_limit_and_no_fallback(monkeypatch):
     import sys
     cuda = SimpleNamespace(is_available=lambda: False)

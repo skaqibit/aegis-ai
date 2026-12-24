@@ -91,3 +91,6 @@ timeout and 180-second trial budget. Hard failures can leave a partial
 directory. Hostile same-account modification is outside the hash trust
 boundary. Test power loss, real multi-seed orchestration, total runtime
 and memory under representative workloads before any future approval.
+
+For human review use the [M19-J owner workflow](LABEL_REVIEW.md#m19-j-owner-checklist--original-packet-workflow).
+See [progress](PROGRESS.md) for verification evidence.

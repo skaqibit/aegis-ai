@@ -2,8 +2,9 @@
 
 **Blocked.** The [configuration](../configs/m19_training_plan.json)
 is inert. The existing [pilot runner](M19_PILOT.md) stays capped at 20
-steps. No production-scale runner, training permission or independent
-evaluation is implied. This plan does not activate the firewall.
+steps. The [G–J runner](M19_INFRASTRUCTURE.md) is synthetic-only in this
+revision. No permission for full training or independent evaluation.
+This plan does not activate the firewall.
 
 ## Window policy and checks
 
