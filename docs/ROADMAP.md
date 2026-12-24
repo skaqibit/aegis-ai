@@ -46,7 +46,7 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 | M16 | Authentication and sessions | Explicit scope, expiry, revocation, rotation, origin and CSRF tests, retained v1 client compatibility. |
 | M17 | Isolated GPU environment | Accepted. [Setup](RESEARCH_ENVIRONMENT.md), 55 locked wheels, 17 synthetic checks passed on SM 8.6. |
 | M18 | Dataset governance and expansion | [Engineering candidate](M18_DATASET.md) verified. Publisher labels reviewed for engineering use. Independent adjudication required before label freeze. |
-| M19 | Reproducible classifier pipeline | Frozen LR reference, improved sparse baseline and repeatable DistilBERT candidate with run manifests. |
+| M19 | Reproducible classifier pipeline | [DistilBERT engineering pilot](M19_PILOT.md) and full-size qualification. Sparse comparator, full experiments and evaluation remain open. |
 | M20 | Model comparisons | BERT-base, multilingual DistilBERT and multilingual BERT in order, with resource and quality comparisons. |
 | M21 | Independent evaluation | Validation-only threshold selection and calibration, frozen candidate, held-out results with confidence intervals. |
 | M22 | Hybrid policy evaluation | Fresh scenarios measure review burden and suspicious allows separately. Denials and required reviews hold. |

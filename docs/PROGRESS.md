@@ -1172,3 +1172,44 @@ a bounded pilot with provisional development labels. No approval of final
 labels, full training, independent scoring or deployment. Version control
 boundaries are M17 setup and qualification, then M18 acquisition, builder,
 audit and data report, splitting shared progress and roadmap by section.
+
+## M19-A · Offline pipeline checkpoint · 2026-12-24
+
+Verified publisher metadata, Apache license, tokenizer and configuration
+by immutable revision before `scripts/research_checkpoint.py --fetch`
+using the application interpreter with `-IBS`. All seven pinned files
+passed, including the safetensors SHA-256. No dependency changes.
+[Pipeline](M19_PILOT.md) uses only the two hash-pinned development files.
+Added `tests/test_research_pilot.py` to the preceding pytest command.
+76 tests passed. Full GPU qualification and actual recovery remain pending
+at this checkpoint.
+
+## M19-B · Full-size qualification passed · 2026-12-24
+
+Ran `./.venv/Scripts/python.exe -IBS scripts/research_pilot.py qualify --steps 2`.
+The step budget identifies the intended pilot. Qualification executed one
+synthetic update on the 66,955,010-parameter classifier. Verified reference
+`m19-20261224T164238Z-d4c8badded1a:4cbfc91fcfa51b9c4ed57ada5e26d4534f8a65c111273f99d0a718edbc758ee1`.
+BF16 at microbatch two, accumulation eight and length 128 passed. Peak
+CUDA allocated 1,212.12 MiB, reserved 1,304 MiB, free afterward 3,773 MiB,
+process peak working set 1,517.29 MiB. Maximum inference logit difference
+from FP32 was 0.000462. The synchronized update took 0.4864 seconds.
+Adam moments occupied 535,640,080 bytes. Application checks passed.
+Next run two pilot steps and replay the second from the first checkpoint.
+
+## M19 controlled pilot · 2026-12-24
+
+Executed the [recorded commands, references and measurements](M19_PILOT.md)
+from the primary checkout at 5c88a68 with uncommitted research changes.
+Two real development updates and one replay of step two passed. Both final
+state files matched SHA-256
+`857661a63fa3df0e766faa4d30644229bcf2149b5c92fd109aa2914bf7c33f29`.
+All losses and gradients finite. Step one selected on validation. No test
+scoring or threshold deployment. Highest peak reserved during recovery was
+1,402 MiB. No driver, dependencies, application or frozen files changed.
+
+The engineering pilot is complete. Full training and M20 remain out of
+scope. Priorities before a larger study are independent label review,
+cross-language semantic checks, a long-input policy, the sparse comparator,
+and predeclared validation and evaluation criteria. Keep the two private
+dataset versions, caches and all run directories. No staging or commits.

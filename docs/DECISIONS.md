@@ -140,6 +140,7 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D53 | Assign whole publishers to roles and verify the candidate using a separate offline reader. | Reduces source and template leakage. Every-offset scans close the sampled phrase gap. Retain ambiguity, context and privacy exclusions and preserve the earlier candidate. |
 | D54 | Separate engineering checks from label freeze. | Provisional labels support wiring tests. Independent multilingual adjudication and semantic review remain necessary before final label acceptance. |
+| D55 | Require pinned safetensors, a matching full-size CUDA run and development-only reader for a bounded pilot. | No remote code, pickle recovery, test-driven selection or CPU fallback. Replay a checkpoint into a new run and preserve ancestry. |
 
 ## Open implementation choices
 
