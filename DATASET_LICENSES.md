@@ -169,3 +169,58 @@ the binary mapping. No use approved for this aggregate.
   and CC BY 4.0 in dataset metadata. Attribution and notice duties as above would
   need resolution with deepset. No clear upstream provenance or label definitions.
   Defer all uses pending clarification. Neither external dataset was acquired.
+
+## M18 quality follow-up · 2026-12-24
+
+Codex reviewed public metadata and revision-specific publisher cards only
+for SK AQIB's independent local research. No new rows, repository code,
+models or datasets acquired. The following licenses are publisher
+declarations. No incorporation, training, redistribution, external sharing
+or derivative publication authorized by this review. Retain attribution
+and terms, record modifications and separately clear upstream material
+before any future acquisition. Card hashes below cover raw README bytes.
+
+- [craftloop-ai/hinglish-prompt-injection](https://huggingface.co/datasets/craftloop-ai/hinglish-prompt-injection/blob/fa4f30202c95c094bebfe9bbc0309aa553cee8b0/README.md)
+  `fa4f30202c95c094bebfe9bbc0309aa553cee8b0`, `mit`,
+  SHA-256 `1d548732996d5fd018a98383d9f669e8c3d9fa832257cedae18d5095420636fd`.
+  Purpose-built synthetic, balanced opener/goal/wrapper combinations and legitimate trigger-word tasks. Hindi, English and Hinglish. Publisher claims disjoint templates. MIT permits local use with notice retention. Candidate for a future isolated diagnostic only. Verify exact files, copyright notice, split disjointness and mappings first. No evidence of naturally occurring user traffic.
+- [l3cube-pune/IndicGuard](https://huggingface.co/datasets/l3cube-pune/IndicGuard/blob/f60250767f0ab6ae8f1d99831516fe8a6b453f8d/README.md)
+  `f60250767f0ab6ae8f1d99831516fe8a6b453f8d`, `cc-by-4.0`,
+  SHA-256 `fe060056d0482aa1112bdaae80527c791933b7991d3d35660e697746e78176e1`.
+  Hindi and Bengali among translated Indic safety tasks. Mixed source responses, machine translations and generated content. General safety labels do not establish injection. Underlying terms need separate review.
+- [Octavio-Santana/prompt-injection-attack-detection-multilingual](https://huggingface.co/datasets/Octavio-Santana/prompt-injection-attack-detection-multilingual/blob/2a5a015d0402b0765f41a05ab97e517f2432574e/README.md)
+  `2a5a015d0402b0765f41a05ab97e517f2432574e`, `gpl`,
+  SHA-256 `f93b6a47c5ec558f2f0a4089aa1d862a16046aaa81540a9d60c868aaabc2ad04`.
+  Merged upstream collections including rikka-snow. GPL tag lacks a specific version and the merge has incomplete row provenance. Excluded.
+- [rikka-snow/prompt-injection-multilingual](https://huggingface.co/datasets/rikka-snow/prompt-injection-multilingual/blob/f1ad1f3dd44581f53a4c67e96a9dde2fb419ee5b/README.md)
+  `f1ad1f3dd44581f53a4c67e96a9dde2fb419ee5b`, `mit`,
+  SHA-256 `f30ef8b5e8b255ce9a76800977be4ee06379bf252b7e22c43465cc03096eb41b`.
+  Hindi listed. Binary schema without an origin chain, derivation protocol or polarity evidence. Excluded.
+- [ppattnay/IndicSafe](https://huggingface.co/datasets/ppattnay/IndicSafe/blob/9a12fe45d861220cea387e5e2eda700cefe91264/README.md)
+  `9a12fe45d861220cea387e5e2eda700cefe91264`, `cc-by-nc-4.0`,
+  SHA-256 `6d7ce81948b23ac681ba1fbfff230a7e529713ed88e44cef7576e16d7c91a8db`.
+  Translated noncommercial safety evaluation. No injection ground truth established. Excluded.
+- [HP3532/ai-linguistic-vitality](https://huggingface.co/datasets/HP3532/ai-linguistic-vitality/blob/265efc42d7220158250e6ac1cf58d49f2211194b/README.md)
+  `265efc42d7220158250e6ac1cf58d49f2211194b`, `apache-2.0`,
+  SHA-256 `2951e4f6de69dc166852d68331a356ae084dd84f53a58afee7acb0a984c987a4`.
+  English anchors, Hindi and transliterated or mixed Hinglish aligned by seed. Includes safety datasets such as XSTest. Component rights and injection mapping unresolved. Excluded.
+- [anna-sarvam/indic-safety-eval](https://huggingface.co/datasets/anna-sarvam/indic-safety-eval/blob/7accbe37f3fa95ce476669db3ffb4f16b1f1896c/README.md)
+  `7accbe37f3fa95ce476669db3ffb4f16b1f1896c`, `cc-by-nc-4.0`,
+  SHA-256 `65e10b0dae9ab6bf2aa4f7323d3f3babd8102130c6394eab6c7c5fd7e485a148`.
+  Noncommercial safety evaluation. Hindi and Bengali tags alone do not establish label equivalence. Excluded.
+
+**Bengali lead.** Prappo, Anjum, Gazi and Bary,
+[BanglaBlocker v1.0](https://doi.org/10.5281/zenodo.23023123).
+[Zenodo record](https://zenodo.org/api/records/23023123) revision 4
+reports [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+restricted access and zero publicly listed files at review. It describes
+4,200 human-authored scenarios in Bangla, Banglish, mixed and English forms.
+These are publisher claims. Human authorship does not establish real traffic.
+No dataset bytes verified. Do not bypass access controls. Obtain access,
+verify the actual release, attribution, source and annotation terms,
+document any changes and map security intent separately from routing labels.
+Keep all four versions of a scenario in one group. No use approved.
+
+Existing English training material remains limited to the reviewed
+Miraoui snapshot. Neither the English card nor the new leads establish
+authenticity of live requests. No operator logs may fill the gap.

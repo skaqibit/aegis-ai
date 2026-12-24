@@ -1213,3 +1213,33 @@ scope. Priorities before a larger study are independent label review,
 cross-language semantic checks, a long-input policy, the sparse comparator,
 and predeclared validation and evaluation criteria. Keep the two private
 dataset versions, caches and all run directories. No staging or commits.
+
+## 2026-12-24 · Quality follow-up, phase 1
+
+Recovered clean develop/v2.0 at 15e4c75 matching the remote tracking ref.
+The serving inventory, six release files, pinned checkpoint, development
+files, three existing run manifests and their checkpoint hashes passed.
+No installation or GPU rerun. Ran the application Python with
+`-IBS scripts/research_quality.py review` to create two differently
+ordered and aliased private packets of 324 records each. Reference
+`review-20261224T170805Z-d90abae946c2:9c11ec2250a2f67c45add504ef49b6ba5893f9b50f86bcbbdec6fee106c42c7e`.
+Each includes two rows per training language and category plus all 128
+validation rows. No votes collected or human agreement estimated.
+
+## Quality follow-up · Phase 2
+
+Ran `scripts/research_quality.py overlap` with the same interpreter flags,
+then `subset` with the resulting reference. Both passed offline on CPU.
+Overlap reference `overlap-20261224T171126Z-09d32c8e0820:cbb0a79ea629589c3ac238ea6ab88e44bca2acacba8b88e30a527314ca516eb9`.
+Membership reference `subset-20261224T171326Z-f4f700b0d458:a9104f86d29b69ec00d197947c0e837009c9503f1b309adae02c4c3ae74457cf`.
+Screened the 113 shared phrases, grouped multi-concept anchors and ran a
+bounded 1,203-record similarity screen. The diagnostic overlay holds 378
+train and 33 validation records. No confirmed semantic annotations, source
+edits, label updates or benchmark scoring. Human review remains pending.
+
+## Quality follow-up · Phase 3
+
+Verified seven public dataset cards at exact revisions and BanglaBlocker
+Zenodo metadata. Recorded access limits and hashes in the license register.
+No new records acquired. Craftloop is synthetic. The Bengali source is
+restricted. No new target language training coverage claimed.

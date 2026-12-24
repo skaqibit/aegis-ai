@@ -142,6 +142,12 @@ and reference any entry it supersedes.
 | D54 | Separate engineering checks from label freeze. | Provisional labels support wiring tests. Independent multilingual adjudication and semantic review remain necessary before final label acceptance. |
 | D55 | Require pinned safetensors, a matching full-size CUDA run and development-only reader for a bounded pilot. | No remote code, pickle recovery, test-driven selection or CPU fallback. Replay a checkpoint into a new run and preserve ancestry. |
 
+## M18 quality and M19 readiness decisions — 2026-12-24
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D56 | Separate blinded human annotation from automated lexical and embedding screens. | Similarity can indicate either shared ancestry or an intentional hard negative. Hold linked development IDs in an immutable overlay pending investigation. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.
