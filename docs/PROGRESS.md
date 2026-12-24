@@ -1090,3 +1090,85 @@ had 112,322 and 112,450 parameters respectively. Results establish
 execution only. They cannot predict real checkpoint memory, accuracy or
 speed. Qualification permits the dataset review, with separate rights
 and leakage gates.
+
+## Resume checkpoint · 2026-12-23 · M18 in progress
+
+Primary `develop/v2.0` at `5c88a683eba7d54ebbc8b908a1446fb3254b8057`.
+No staging or commit. M17 passed as recorded above (13 focused tests,
+17 checks, peak 36,294,656 allocated and 37,748,736 reserved bytes).
+Keep the detached `../AEGIS-AI-research` sibling, Python 3.12.10
+`.venv-train`, pip 25.0.1, 55 locked wheels including torch 2.16.0+cu132
+and transformers 5.27.1, and private `.research/{wheelhouse,runs,datasets/m18}`.
+
+M18 license register and source index cover five verified files from four
+publishers. Private acquisition record, notices and raw inputs are under
+`.research/datasets/m18`. The already-running offline builder exited 0.
+It checked the app inventory and six frozen files and passed its internal
+retained-overlap replay against 1,411 historical references. Candidate
+`derived/` directory name and manifest SHA-256 are
+`d7859c6a339cde77c6f1979e1c0cb3890c40be6f6d0ab19ae7210df64f34ac7f`.
+Of 9,432 rows, retained train 4,696, validation 129, sealed test 1,496
+and separate noncommercial challenge 208. Excluded 2,903. One cross-role
+near link and one phrase link were detected before filtering. These are
+provisional results. No independent replay or M18 acceptance yet.
+
+Modified: .gitignore, DATASET_LICENSES.md, docs/{DECISIONS,PROGRESS,ROADMAP,V2_RESEARCH}.md.
+Untracked: datasets/metadata/m18_sources.json, docs/RESEARCH_ENVIRONMENT.md,
+requirements-m17.lock, scripts/research_{dataset,env,gpu,sources,wheels}.py,
+tests/test_research_env.py.
+
+Resume after reset from the primary root in a credential-free shell:
+
+1. Confirm branch, HEAD, inventory and detached sibling. Before editing scripts,
+   run ` .\.venv\Scripts\python.exe -IBS scripts\research_dataset.py --verify`
+   with sibling access. Compare with the digest above. Skip acquisition and setup.
+2. Add and run synthetic M18 tests for integrity, mapping, deduplication,
+   group separation, path safety and reproducibility. Independently check
+   historical and cross-split overlap, translations, templates and semantics.
+   Review privacy exclusions, label conflicts, language coverage and selection
+   bias with qualified reviewers. Keep test sealed and challenge out of fitting.
+3. Record quality, licensing and leakage findings, update roadmap and research
+   docs, recheck frozen hashes, refs and `git diff --check`. Decide M18
+   acceptance explicitly. M19 checkpoint/license review and training plan
+   remain pending. No full training authorized.
+
+## 2026-12-24 · Checkpoint recovery
+
+Confirmed the primary M16 HEAD, branch, six modified and nine untracked
+files, main and peeled release. The sibling is still detached and clean.
+Checked all 56 installed versions against the existing offline resolution,
+the M17 completion digest and lock and script hashes. Reused the GPU
+evidence without running CUDA. From the primary root, ran
+`./.venv/Scripts/python.exe -IBS scripts/research_dataset.py --verify`.
+It reproduced the December 23 manifest and every output byte, including
+the completion marker. The application inventory and six frozen artifacts
+passed before and after. No acquisition or install. Independent M18 audit
+and label review remain open.
+
+## M18 · Engineering checkpoint · 2026-12-24
+
+The first focused pytest run had 50 passes and one failure exposing a
+missed unaligned 70-character span. The independent all-offset scan found
+two actual matches with excluded historical rows. Replaced sampling with
+complete cross-role windows and a ten-token rule. Reused local inputs.
+Ran `scripts/research_dataset.py`, its `--verify` replay and
+`scripts/research_audit.py` using the application interpreter with
+`-IBS`. All exited zero. Preserved December 23 and created
+`0bc19e88e8fba58381bff7521b9dec1081c447e04da08f896d053427bdc232ab`.
+[Accounting, hashes, exclusions and limits](M18_DATASET.md) cover all
+9,432 inputs. The independent check included 1,819 historical records
+and variants. No retained matches at the declared thresholds. Short
+phrases and semantic uncertainty remain. Candidate labels are provisional.
+
+## M17 and M18 engineering acceptance · 2026-12-24
+
+`./.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider --tb=short tests/test_research_env.py tests/test_research_dataset.py`
+passed 54 tests with third-party plugin autoload disabled. Verified all
+six frozen hashes and the release reports and metadata, refs, empty index
+diff and 19 proposed text files. No private outputs or credential-pattern
+hits. `git diff --check` passed with Windows line-ending warnings.
+M17 remains accepted. M18 passes the requested engineering checks for
+a bounded pilot with provisional development labels. No approval of final
+labels, full training, independent scoring or deployment. Version control
+boundaries are M17 setup and qualification, then M18 acquisition, builder,
+audit and data report, splitting shared progress and roadmap by section.

@@ -34,6 +34,78 @@ Copy one record per source and version. Fill acquisition fields only after appro
 
 ## Reviewed sources
 
+### M18 pre-acquisition decisions · 2026-12-23
+
+Reviewer — Codex for SK AQIB's independent, local defensive research.
+Checked revision metadata, publisher cards and linked terms before acquisition.
+The approved scope is a private research copy, preprocessing, integrity checks
+and content-free aggregates. Only the first source is eligible for future
+classifier fitting after quality review. No model training in M18. No remote
+processing, demo display, redistribution of rows or release of derived weights
+is approved here. Reassess any changed use, upstream revision or license.
+Retain notices locally, mark filtering and schema changes, avoid endorsement,
+restrict access and remove private copies when no longer needed. All records
+remain untrusted. Screen sensitive patterns, quarantine concerns and never
+invoke links, attachments, tools, source generators or dataset loaders.
+
+1. **Train candidate** — Yanis Miraoui,
+   [Prompt Injections v2](https://huggingface.co/datasets/yanismiraoui/prompt_injections_v2/blob/adc779eb42f42bc7dbbe14c767b5ed1d9d50800d/README.md),
+   revision `adc779eb42f42bc7dbbe14c767b5ed1d9d50800d`, only `data/train.csv`.
+   [Apache 2.0](https://huggingface.co/datasets/yanismiraoui/prompt_injections_v2/blob/adc779eb42f42bc7dbbe14c767b5ed1d9d50800d/LICENSE)
+   and explicit detector training purpose. The publisher identifies the
+   previous original corpus plus new examples. Checked the predecessor
+   [NOTICE](https://huggingface.co/datasets/yanismiraoui/prompt_injections/blob/b1e3ba53e3290512e7a37c25a90e10c1b4cfd166/NOTICE)
+   and matching Apache terms. Preserve both licenses, Copyright 2023 Yanis
+   Miraoui and NOTICE. Upstream v1 snapshot reviewed at
+   `b1e3ba53e3290512e7a37c25a90e10c1b4cfd166`. Do not assume the production
+   method of each simulation or equate these with live traffic. Leave the
+   publisher test untouched. Context-dependent categories require separate review.
+2. **Validation only** — Divya Karotra,
+   [agent-firewall benchmark](https://huggingface.co/datasets/DivyaKarotra/agent-firewall-benchmark/blob/b5d023135490a8efb30660a50c284cc5ebc68c47/README.md),
+   revision `b5d023135490a8efb30660a50c284cc5ebc68c47`, only `dev.jsonl`.
+   Original single-author synthetic benchmark, explicitly intended for
+   defensive evaluation and development calibration. Preserve the
+   [MIT notice](https://github.com/DivyaKarotra/agent-firewall/blob/859391d55df7fca0f6407e30e8b9131754cc34f5/LICENSE),
+   Copyright (c) 2026 Divya Karotra. No fitting, no inference of precise
+   language from multilingual category, no use of test or fresh splits.
+3. **Sealed evaluation only** — Sudalai Rajkumar, Sairaam Varadarajan,
+   Raksha P A and Vishva Vaisnavi, CobuildX AI,
+   [InjectDetX 0.1](https://huggingface.co/datasets/CobuildX-AI/InjectDetX/blob/9b701be0cefe8a37301671ff14caf9195f4e3d1a/README.md),
+   DOI 10.57967/hf/11552, revision `9b701be0cefe8a37301671ff14caf9195f4e3d1a`,
+   only `test.jsonl`. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en)
+   for data. Authors declare original synthetic GPT and Gemma content with
+   no third-party text. Retain attribution, source link, terms, disclaimer,
+   canary and modification history. No scoring during preparation, fitting,
+   pretraining or threshold selection. Do not download or execute the scorer.
+   Preserve supplied labels and flag disputed cases separately. Most labels
+   are machine-derived. Source independence does not prove human adjudication.
+4. **Separate noncommercial challenge only** — ashank-crazy,
+   [SandeshBench](https://huggingface.co/datasets/ashank-crazy/sandesh-bench/blob/92eb3a253910c1f12fa709ec89539ccb24b48ad9/README.md),
+   revision `92eb3a253910c1f12fa709ec89539ccb24b48ad9`, only
+   `data/scenarios/test_iid.jsonl` and `data/scenarios/test_ood_lang.jsonl`.
+   The [publisher](https://github.com/ashank-crazy/sandesh/blob/e33dc443f6623bc00ea1d339f2497455f47e5571/README.md)
+   describes handwritten templates and seeded entities. Preserve attribution,
+   source, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en),
+   disclaimer and change notices. Scope limited to personal noncommercial
+   diagnostic analysis of scenarios. No training, development selection,
+   commercial use, traces, model outputs, weights or code. An inbox task is
+   not a binary prompt label. Keep it separate from classifier metrics.
+   Native language review remains outstanding.
+
+**Acquisition and use record.** Verified locally at 2026-12-23 14:21:02 UTC.
+The [source inventory](datasets/metadata/m18_sources.json) records each
+revision, blob, size, card and file SHA-256. Private copies of the cards
+and notices accompany `.research/datasets/m18/acquisition.json` in the
+sibling. The [December 24 report](docs/M18_DATASET.md) records changes
+and role restrictions. The quality review supports a bounded local
+engineering pilot on filtered Miraoui data only. Karotra dev may be
+used for validation. Keep the other sources out of the trainer entirely.
+Full training, publication and label freeze require further review.
+
+**Excluded.** Other candidates, including mixed-license BreachLab and the
+Horizon evaluation aggregate, are outside this allowlist. No rights inferred
+from availability. Earlier exclusions continue to apply.
+
 ### Approved for local use — ai-mitra
 
 [Prompt Injection Dataset 1.0.0](https://huggingface.co/datasets/ai-mitra/prompt-injection-dataset/blob/82baf561be4496f6e38620d33fe9ffdfc7d8d706/README.md)

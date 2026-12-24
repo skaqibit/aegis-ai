@@ -78,6 +78,10 @@ until verified. Recheck runtime and release fingerprints after setup.
 
 ## Dataset governance
 
+M18 produced a [reproducible candidate and overlap report](M18_DATASET.md).
+The engineering snapshot pins input bytes. Label adjudication and
+performance acceptance remain separate open gates.
+
 1. Before acquiring data, verify original sources, upstream terms, privacy,
    intended uses, attribution and redistribution rights in the
    [license register](../DATASET_LICENSES.md). Separately review model and

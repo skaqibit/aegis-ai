@@ -64,6 +64,7 @@ logs/
 !/datasets/metadata/
 /datasets/metadata/*
 !/datasets/metadata/manifest.json
+!/datasets/metadata/m18_sources.json
 !/datasets/metadata/NOTICE.txt
 /models/*
 # Includes models/backups/<release>/<commit>/ on both v1 and v2.

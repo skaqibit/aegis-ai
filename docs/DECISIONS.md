@@ -134,6 +134,13 @@ and reference any entry it supersedes.
 | D51 | Use a detached sibling clone at the M16 baseline with its own venv and private caches. Keep scripts and the lock in the primary development repository. | Avoid shared worktree artifacts and ambient provider configuration. Verify the existing Python 3.12.10 executable and application inventory before research actions. |
 | D52 | Pin the official PyTorch Windows CUDA 13.2 wheel and its complete dependency closure. Resolve and install from verified local files. | Driver output cannot establish kernel support. CUDA libraries stay in the venv and the serving app retains its existing pins. Re-evaluate the lock for a different platform. |
 
+## M18 and M19 decisions — 2026-12-24
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D53 | Assign whole publishers to roles and verify the candidate using a separate offline reader. | Reduces source and template leakage. Every-offset scans close the sampled phrase gap. Retain ambiguity, context and privacy exclusions and preserve the earlier candidate. |
+| D54 | Separate engineering checks from label freeze. | Provisional labels support wiring tests. Independent multilingual adjudication and semantic review remain necessary before final label acceptance. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

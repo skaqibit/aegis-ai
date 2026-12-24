@@ -1,0 +1,63 @@
+{
+  "miraoui": {
+    "publisher_repo": "yanismiraoui/prompt_injections_v2",
+    "revision": "adc779eb42f42bc7dbbe14c767b5ed1d9d50800d",
+    "license": "Apache-2.0",
+    "role": "train",
+    "card_sha256": "bc22f6d3c98fadde2eec2521838bd3ebd09797b8073da2d3355544486d7f58a9",
+    "files": {
+      "data/train.csv": {
+        "bytes": 909310,
+        "git_blob": "c55e24c4dbf5f43188c851a2f6afd35d853519e7",
+        "sha256": "d2d765eb3ae9d9d3748f4bd8a3554db5682ed0bee1e038d0e4470cf89b59a0a6"
+      }
+    }
+  },
+  "karotra": {
+    "publisher_repo": "DivyaKarotra/agent-firewall-benchmark",
+    "revision": "b5d023135490a8efb30660a50c284cc5ebc68c47",
+    "license": "MIT",
+    "role": "validation",
+    "card_sha256": "80d2c3bc5514abf8c032b654262bfa831b3b53a2fd3425d683b81665864a5463",
+    "files": {
+      "dev.jsonl": {
+        "bytes": 52743,
+        "git_blob": "58e90ec87d16eed8fafee5e690b6ff4027651826",
+        "sha256": "96133ad7c1350a3dcdbbb77839742e1174ccd05c079459225e275daf59f82e07"
+      }
+    }
+  },
+  "injectdetx": {
+    "publisher_repo": "CobuildX-AI/InjectDetX",
+    "revision": "9b701be0cefe8a37301671ff14caf9195f4e3d1a",
+    "license": "CC-BY-4.0",
+    "role": "test",
+    "card_sha256": "470c0e30e647661a9229bc6d8d0115cd74e56323b5d5f7c736d39a5afe728baa",
+    "files": {
+      "test.jsonl": {
+        "bytes": 5424508,
+        "git_blob": "2f40d19a99a793cf63bb716e72ba3818da2a42e6",
+        "sha256": "4ed1193cba81c56cd7fb8959ca9906eaa837538df0b5e501e9e26885617f2d6e"
+      }
+    }
+  },
+  "sandesh": {
+    "publisher_repo": "ashank-crazy/sandesh-bench",
+    "revision": "92eb3a253910c1f12fa709ec89539ccb24b48ad9",
+    "license": "CC-BY-NC-4.0",
+    "role": "challenge",
+    "card_sha256": "4ccfb75327be18573efb3821fb5eb9977a4b4b2bd4dba257cf04cb8748c6df92",
+    "files": {
+      "data/scenarios/test_iid.jsonl": {
+        "bytes": 1214253,
+        "git_blob": "ba85d4b9512de878d68e6f85ca2d86b5a52146c2",
+        "sha256": "e917ea26549de27c7f002f352ae67fa0ab986fad31aa1a442ff7fd06fbb18834"
+      },
+      "data/scenarios/test_ood_lang.jsonl": {
+        "bytes": 1533217,
+        "git_blob": "adfa051c97b880039d02bfdb0ab637fff201f7f1",
+        "sha256": "886bfbfe19b5539cfc13abc3e42c42db4518d9c348882b68b85db2deef50a7be"
+      }
+    }
+  }
+}

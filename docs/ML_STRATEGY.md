@@ -197,3 +197,13 @@ current interface languages separately from these historical populations.
 Preserve the historical outputs above. Follow the [V2 research protocol](V2_RESEARCH.md)
 for new candidate order, partition controls, private run directories and promotion gates.
 M15 Phase B establishes the design only.
+
+### M18 development boundary
+
+Use the [December 24 candidate](M18_DATASET.md) for bounded engineering
+checks. Verify both development files before use. Only the Miraoui split
+may supply gradients. Karotra dev is validation-only. No SMS or independent
+test data in fitting, calibration, model selection or threshold choice.
+Keep provisional publisher labels distinct from independently adjudicated
+labels. Short phrase overlap, source shift and sparse language support
+limit conclusions. Keep the frozen v1 comparator unchanged.
