@@ -37,14 +37,14 @@ M16-B adds server-managed sessions. M16-C connects them to explicit
 browser persistence. [M16-D final acceptance](PROGRESS.md#m16-d-final-acceptance)
 records 12 owner-reported Windows checks and the focused integrity review.
 The earlier automated run covered rotation and absolute expiry. Desktop
-testing confirmed continuity and idle sign-out. Commit authorization is
-pending. See the [research protocol](V2_RESEARCH.md) for M17–M23.
+testing confirmed continuity and idle sign-out. M16 was committed at
+`5c88a68`. See the [research protocol](V2_RESEARCH.md) for M17–M23.
 
 | ID | Mission | Exit evidence |
 | --- | --- | --- |
 | M15 | Engineering foundation and Windows launcher | B verifies branch, private recovery copies, ignore rules and plans. C separately proves owned startup, protected key setup, offline readiness and clean shutdown. |
 | M16 | Authentication and sessions | Explicit scope, expiry, revocation, rotation, origin and CSRF tests, retained v1 client compatibility. |
-| M17 | Isolated GPU environment | Reproducible lock, synthetic CUDA and memory checks, unchanged runtime. |
+| M17 | Isolated GPU environment | Accepted. [Setup](RESEARCH_ENVIRONMENT.md), 55 locked wheels, 17 synthetic checks passed on SM 8.6. |
 | M18 | Dataset governance and expansion | Approved sources, reviewed multilingual labels, grouped splits, sealed independent evaluation and overlap report. |
 | M19 | Reproducible classifier pipeline | Frozen LR reference, improved sparse baseline and repeatable DistilBERT candidate with run manifests. |
 | M20 | Model comparisons | BERT-base, multilingual DistilBERT and multilingual BERT in order, with resource and quality comparisons. |

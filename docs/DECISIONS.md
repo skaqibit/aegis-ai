@@ -127,6 +127,13 @@ and reference any entry it supersedes.
 | D49 | Use M16-B grants in tab memory with status checks, serialized rotation and server logout. | Avoids port-shared cookies and persistent credentials. Reload requires pairing. The launcher can revoke all sessions after an interrupted exchange. |
 | D50 | Replace D42's analytics check with verified scope. | The hosted console checks the grant and session status. Separate Vite clients use an authenticated readiness header without loosening origin checks on authentication. Missing scope fails closed. |
 
+## M17 decisions — 2026-12-23
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D51 | Use a detached sibling clone at the M16 baseline with its own venv and private caches. Keep scripts and the lock in the primary development repository. | Avoid shared worktree artifacts and ambient provider configuration. Verify the existing Python 3.12.10 executable and application inventory before research actions. |
+| D52 | Pin the official PyTorch Windows CUDA 13.2 wheel and its complete dependency closure. Resolve and install from verified local files. | Driver output cannot establish kernel support. CUDA libraries stay in the venv and the serving app retains its existing pins. Re-evaluate the lock for a different platform. |
+
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.

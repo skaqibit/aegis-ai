@@ -13,8 +13,9 @@ PyTorch in the project environment. Driver output alone cannot establish
 toolkit installation, wheel compatibility, available precision or training
 capacity.
 
-For M17, prepare a separate research checkout and `.venv-train/` after
-approval. Use explicit interpreter paths and a separate training lock with
+M17 verified the [separate checkout and training environment](RESEARCH_ENVIRONMENT.md)
+with tiny synthetic encoders. See [progress](PROGRESS.md) for results.
+Use explicit interpreter paths and a separate training lock with
 wheel sources, versions and hashes. Record Python, OS, driver, framework,
 CUDA runtime, device and package versions. Keep the serving `.venv`,
 v1 pins and frontend dependencies unchanged. Do not inherit operator or

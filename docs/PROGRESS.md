@@ -1000,3 +1000,93 @@ token change. Prior browser automation checked retirement of the old token.
 Live Gemini connectivity remains unverified. Browser closure cannot guarantee
 server logout. Use explicit sign-out or confirm **L** if uncertain.
 A compromised Windows account or browser extension remains a trust risk.
+
+## M17-B · Isolated environment · 2026-12-23
+
+Started on clean `develop/v2.0` at `5c88a683eba7d54ebbc8b908a1446fb3254b8057`.
+Verified both original model sizes and hashes, four historical report sizes
+and hashes and the serving environment's 53-distribution inventory before
+setup. The [setup guide](RESEARCH_ENVIRONMENT.md) records the exact clone,
+detached checkout and replay commands.
+
+Created the independent sibling with `git clone --no-hardlinks --no-tags
+--no-checkout --single-branch --branch develop/v2.0 . ..\AEGIS-AI-research`
+and detached it at the baseline. Verified the base interpreter SHA-256
+and ran its `-IB -m venv` in the sibling. The new interpreter reported
+3.12.10 win-amd64 and pip 25.0.1. Used the owner context for the sibling
+after sandbox Git ownership checks refused access. No ownership or trust
+settings changed.
+
+The initial binary-only pip online dry run selected 55 candidate wheels.
+Stopped it when it began a duplicate PyTorch transfer. Its private tmp
+directory may retain partial files. Reviewed the selected metadata, the
+official PyTorch index and 54 exact PyPI release file records. Built
+[the proposed lock](../requirements-m17.lock) from these names and published
+digests. Started the pinned Torch download and `research_env.py fetch-deps`.
+Require full local verification, offline resolution, installation and
+imports before GPU validation. No provider calls or pretrained downloads.
+
+**M17-B passed.** `.\.venv\Scripts\python.exe -IBS scripts\research_env.py install`
+verified all 55 wheel hashes and identities (2,311,068,589 bytes), resolved
+the six roots against the local wheelhouse and checked the entire closure.
+Installed offline using hashes. `pip check` reported no broken requirements.
+The 56 installed distribution versions matched the lock plus pip 25.0.1.
+Imported all six roots and the DistilBERT and BERT classifiers. PyTorch
+reported 2.16.0+cu132 with CUDA 13.2 and Transformers reported 5.27.1.
+Rechecked all 53 application versions and six frozen files successfully.
+No system Toolkit or driver changes. Import success alone is insufficient
+evidence of GPU execution.
+
+An initial metadata check included setuptools' vendored libraries. The
+verifier now requires one top-level distribution per wheel.
+`.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --tb=short tests/test_research_env.py`
+passed 13 tests including this regression, redirect and hash rejection,
+interrupted transfers, inventory drift and environment isolation.
+
+## M17-C · Synthetic CUDA qualification · 2026-12-23
+
+The first preflight stopped before CUDA execution because the isolated
+environment omitted PROGRAMFILES. The NVIDIA query returned NVML exit 255.
+Reproduced the failure and restored just that Windows path. The same query
+then returned 621.14. Preserved the incomplete run. Repeated the setup tests
+with coverage of this boundary, 13 passed.
+
+`.\.venv\Scripts\python.exe -IBS scripts\research_env.py gpu` succeeded.
+Run `20261223T141412Z-5c88a68-2863e15fa673` has a verified manifest SHA-256
+`393ff20582da30e413a2ff7fd0d0e8f53895742bdb73f33d7279a7c91304acb9`.
+The [protocol](RESEARCH_ENVIRONMENT.md#m17-c-synthetic-qualification) defines
+the seed, shapes, precision checks and repeat criteria.
+
+| M17-A checks | Observed pass evidence |
+| --- | --- |
+| C01–C03 | Separate CPython 3.12.10 venv, pip check and classifier imports passed. |
+| C04–C07 | CUDA 13.2 available, NVIDIA GeForce RTX 3050 6GB Laptop GPU, SM 8.6, compiled sm_86 present. Driver 621.14. |
+| C08 | Synchronized FP32 matrix product matched CPU. Maximum absolute difference 0.000030517578125. |
+| C09–C11 | Both random encoders produced finite logits, loss and gradients, positive gradient norms, finite changed classifier weights and valid post-AdamW evaluation. |
+| C12 | Maximum allocated 36,294,656 bytes and reserved 37,748,736 bytes. No OOM. |
+| C13–C15 | FP16 with scaling, native BF16 and FP32 passed parity, two-step accumulation and seeded repeats for both models. |
+| C16–C17 | Offline synthetic inputs only. No remote assets, provider or dataset use. Checked the unchanged runtime and six frozen files. |
+
+| Tiny model and precision | Loss with two microbatches | Allocated peak bytes | Relative gradient error vs FP32 batch |
+| --- | ---: | ---: | ---: |
+| DistilBERT FP32 | 0.70308113 | 36,289,536 | 0.000000131 |
+| DistilBERT FP16 | 0.70307899 | 36,291,072 | 0.000589 |
+| DistilBERT BF16 | 0.70309770 | 36,290,048 | 0.004905 |
+| BERT FP32 | 0.69931865 | 36,293,120 | 0.000000213 |
+| BERT FP16 | 0.69932079 | 36,294,656 | 0.001073 |
+| BERT BF16 | 0.69935739 | 36,293,632 | 0.007640 |
+
+## M17-D · Accepted · 2026-12-23
+
+All 17 checks passed. Rechecked the private completion digest, lock and
+script hashes, complete dependency report and installed version set.
+The lock SHA-256 on this checkout is
+`a8da64d2867727524910f3ffa1b7fdabb60dc457ca0ead11b8938697d8db0fa6`.
+The unchanged serving package inventory has SHA-256
+`6c1746eaf2436c4c3d675c1abab94a9ba08f2c7415882946524c6cda37f7d9a5`.
+Both private models and four benchmark reports matched the M16 recovery
+inventory. Main and release still resolve to dfb3c2f. The tiny encoders
+had 112,322 and 112,450 parameters respectively. Results establish
+execution only. They cannot predict real checkpoint memory, accuracy or
+speed. Qualification permits the dataset review, with separate rights
+and leakage gates.
