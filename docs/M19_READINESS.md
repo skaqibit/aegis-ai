@@ -166,3 +166,10 @@ Outstanding work includes evidence verification, reviewer separation,
 privacy resolution, representative resource and interruption tests,
 cumulative restart accounting including checkpoint I/O, multi-seed
 resume routing, latency and fairness review and explicit new plan approval.
+
+## M19-M provisional support, 2026-12-25
+
+[Candidate v1](M19_VALIDATION.md) has 88 positive and 123 negative
+publisher labels. Counting added review groups once gives 51 and 92.
+Human decisions and independent family support remain unresolved.
+The plan still references the original 25 and 70. No authorization change.

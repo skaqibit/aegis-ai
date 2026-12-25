@@ -1362,3 +1362,18 @@ human gate](M19_VALIDATION.md). Commands used .venv/Scripts/python.exe.
   public HTTPS retry succeeded. Recorded rights before acquiring two
   revision-checked viewer pages via -IBS - and urllib.request, 200 rows
   from one source, 79,538 bytes total. Private copies only.
+- Ran -IBS scripts/research_quality.py expansion twice on the same inputs,
+  adding review groups for the second run. Both produced membership
+  SHA-256 1d1ac3b96b5e1340fc03e2c851f5773c0b8bff3b9c973e623e0dae12da92c830.
+  Final private reference
+  expansion-20261225T123701Z-5755f9ef4d27:cdaac04bde9c22c0c2f25b7a7caf8260da8c100dcb2df109a625867b6475646b.
+  Verified marker, manifest and four outputs. 116 additions, 211 rows,
+  88 positive and 123 negative. Family sensitivity leaves eight negatives
+  short. Human review and final freeze pending.
+- Plugin autoload disabled, -B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_expansion.py tests/test_research_quality.py
+  passed 39 tests. -IBS scripts/validate_ballots.py verify passed both
+  original packets. Read-only -IBS - checks passed inventories, six frozen
+  artifacts, model, original sources, notices, derived hashes including
+  sealed index, overlay, GPU report and checkpoints and prior triage queue.
+  Authorization and independent access false. Protected refs unchanged.
+  No fitting, GPU, independent predictions, publication or M20.
