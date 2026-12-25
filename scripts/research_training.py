@@ -50,14 +50,18 @@ def winner(net, doc, device):
     net.eval()
     with torch.no_grad():
         values = torch.cat([logits(net, windows[i:i+2], device) for i in range(0, len(windows), 2)])
-        i = (values[:, 1]-values[:, 0]).argmax().item()
+        margins = values[:, 1]-values[:, 0]
+        require(torch.isfinite(margins).all().item(), "Nonfinite margin")
+        i = margins.argmax().item()
     return windows[i], values[i]
 
 
-def backward(net, docs, micro, device, dropout=True):
+def backward(net, docs, micro, device, dropout=True, budget=None):
     net.zero_grad(set_to_none=True)
     total = 0.
     for start in range(0, len(docs), micro):
+        if budget:
+            budget.check()
         part = docs[start:start+micro]
         chosen = [winner(net, doc, device)[0] for doc in part]
         net.train(dropout)
@@ -70,9 +74,11 @@ def backward(net, docs, micro, device, dropout=True):
     return total
 
 
-def validate(net, documents, device, policy):
+def validate(net, documents, device, policy, budget=None):
     records, losses = [], []
     for doc in documents:
+        if budget:
+            budget.check()
         _, y, lang = doc
         _, values = winner(net, doc, device)
         losses.append(-values.log_softmax(0)[y].item())
@@ -120,22 +126,22 @@ def real(cfg, resume):
     import numpy as np
     from scripts import research_pilot
     life.model.verify()
-    life.verify_membership(cfg)
-    life.Budget(cfg, "cuda").check(initial=True)
+    populations = life.verify_membership(cfg)
     torch.use_deterministic_algorithms(True)
     for seed in cfg["training"]["seeds"]:
+        budget = life.Budget(cfg, "cuda")
+        budget.check(initial=True)
         random.seed(seed)
         np.random.seed(seed)
         torch.manual_seed(seed)
         research_pilot.torch = torch
         net, tokenizer, _ = research_pilot.initialize(batches.Settings(seed=seed))
-        splits = [prepare_documents(life.subset.population(cfg["candidate"]["overlay"], key), tokenizer)
-                  for key in ("train", "validation")]
-        fit(net, *splits, cfg, seed, "cuda", "real", resume)
+        splits = [prepare_documents(rows, tokenizer) for rows in populations]
+        fit(net, *splits, cfg, seed, "cuda", "real", resume, budget=budget)
         del net
 
 
-def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None):
+def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None, budget=None):
     require(cfg == life.plan() and seed in cfg["training"]["seeds"], "Plan")
     if mode == "real":
         life.real_gate(cfg)
@@ -144,8 +150,9 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None)
         require(mode == "synthetic" and device == "cpu" and (train, valid) == synthetic()
                 and sum(p.numel() for p in net.parameters()) < 50000, "Fixture contract")
     require(all(p.device.type == device for p in net.parameters()), "Wrong device")
-    budget = life.Budget(cfg, device)
-    before = budget.check(initial=True)
+    initial = budget is None
+    budget = budget or life.Budget(cfg, device)
+    before = budget.check(initial=initial)
     t = dict(cfg["training"])
     if mode == "synthetic":
         t.update(eval_every_updates=1, max_updates_per_seed=6, precision="fp32")
@@ -175,10 +182,11 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None)
         order = life.schedule(len(train), state["epoch"], seed)
         docs = [train[i] for i in order[start:start+t["effective_batch"]]]
         require(docs and t["microbatch_documents"]*t["accumulation"] == t["effective_batch"], "Batch")
-        loss = backward(net, docs, t["microbatch_documents"], device)
+        loss = backward(net, docs, t["microbatch_documents"], device, budget=budget)
         norm = torch.nn.utils.clip_grad_norm_(net.parameters(), t["max_grad_norm"],
                                               error_if_nonfinite=True, foreach=False).item()
         require(norm > 0, "No gradient")
+        budget.check()
         opt.step()
         scheduler.step()
         require(all(torch.isfinite(p).all().item() for p in net.parameters()), "Nonfinite weights")
@@ -191,11 +199,12 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None)
         if end:
             state.update(epoch=state["epoch"]+1, offset=0)
         if end or state["update"] % interval == 0 or state["update"] == t["max_updates_per_seed"]:
-            val_loss, result = validate(net, valid, device, cfg["evaluation"])
+            val_loss, result = validate(net, valid, device, cfg["evaluation"], budget)
             record.update(validation_loss=val_loss, validation=result)
             stopped = advance(state, val_loss, t["patience"])
             state["elapsed"] = budget.check()["elapsed"]
             ref = life.checkpoint(root, identity, state, net, opt, scheduler, cap)
+            budget.check()
             state["references"].append(ref)
             print("Committed synthetic boundary", ref, flush=True)
             if interrupt == state["update"]:

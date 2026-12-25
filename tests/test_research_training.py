@@ -132,3 +132,20 @@ def test_mock_gpu_limit_and_no_fallback(monkeypatch):
     cuda.mem_get_info = lambda: (life.env.GIB, 6*life.env.GIB)
     with pytest.raises(ValueError, match="GPU limit"):
         gate.check()
+
+
+@pytest.mark.parametrize("change", [{"last_epoch": 1}, {"_step_count": 1},
+                                    {"_last_lr": [0.]}, {"base_lrs": [0.]},
+                                    {"lr_lambdas": [{}]}])
+def test_resume_constant_schedule(change):
+    saved = dict(last_epoch=2, _step_count=3, _last_lr=[2e-5], base_lrs=[2e-5], lr_lambdas=[None])
+    life.check_schedule(saved, 2, 2e-5)
+    with pytest.raises(ValueError, match="schedule"):
+        life.check_schedule(saved | change, 2, 2e-5)
+
+
+def test_budget_stops_before_scoring():
+    def expired():
+        raise ValueError("Deadline")
+    with pytest.raises(ValueError, match="Deadline"):
+        runner.validate(None, [None], "cuda", {}, SimpleNamespace(check=expired))

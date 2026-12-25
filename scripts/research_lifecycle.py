@@ -33,6 +33,8 @@ def plan(raw=None):
 
 
 def verify_membership(cfg):
+    require(cfg == plan(), "Unpinned population")
+    populations = []
     candidate = cfg["candidate"]
     folder, _ = subset.reference(candidate["overlay"], "subset")
     families = set()
@@ -44,6 +46,8 @@ def verify_membership(cfg):
         keys = {r[field] for r in rows for field in ("family", "text_sha256")}
         require(len(rows) == meta["n"] and families.isdisjoint(keys), "Population drift")
         families.update(keys)
+        populations.append(rows)
+    return populations
 
 
 def real_gate(cfg):
@@ -116,6 +120,12 @@ def checkpoint(root, identity, state, net, optimizer, scheduler, cap):
     return f"{root.name}:{step}:{digest}"
 
 
+def check_schedule(saved, step: int, lr: float):
+    require(saved["last_epoch"] == step and saved["_step_count"] == step + 1
+            and saved["base_lrs"] == saved["_last_lr"] == [lr]
+            and saved["lr_lambdas"] == [None], "Constant schedule drift")
+
+
 def restore(ref, identity, net, optimizer, scheduler, device):
     import numpy as np
     import torch
@@ -130,14 +140,22 @@ def restore(ref, identity, net, optimizer, scheduler, device):
     require(record["identity"] == identity and cursor["update"] == int(step)
             and cursor["device"] == device and record["scheduler"]["last_epoch"] == int(step),
             "Incompatible resume")
+    check_schedule(record["scheduler"], int(step), identity["training"]["learning_rate"])
     path = folder/"state.safetensors"
     run.checked(path, record["weights"])
     arrays = load_file(str(path), device="cpu")
     with torch.no_grad():
         for name, p in net.named_parameters():
-            p.copy_(arrays.pop("model."+name))
+            weight = arrays.pop("model."+name)
+            require(weight.shape == p.shape and weight.dtype == p.dtype
+                    and torch.isfinite(weight).all().item(), "Bad parameter")
+            p.copy_(weight)
             for k in ("step", "exp_avg", "exp_avg_sq"):
                 t = arrays.pop(k+"."+name)
+                require(t.dtype == torch.float32 and torch.isfinite(t).all().item()
+                        and (t.ndim == 0 and t.item() == int(step) if k == "step"
+                             else t.shape == p.shape and (k != "exp_avg_sq" or t.min().item() >= 0)),
+                        "Invalid Adam state")
                 optimizer.state[p][k] = t if k == "step" else t.to(device)
     scheduler.load_state_dict(record["scheduler"])
     for group, lr in zip(optimizer.param_groups, scheduler.get_last_lr(), strict=True):
