@@ -178,3 +178,19 @@ def test_plan_is_inert_and_pinned():
         assert cfg["candidate"][split]["source_sha256"] == data.INPUTS[split][2]
     assert cfg["training"]["max_updates_per_seed"] == ((4315+15)//16)*3
     assert cfg["windows"]["overlap"] == win.OVERLAP
+
+
+def test_triage_development_only_deterministic_and_bounded():
+    from scripts.research_triage import prioritize
+    lengths = {str(i): 96+i for i in range(60)}
+    pairs = [dict(ids=["0", str(i)], score=.9) for i in range(1, 21)]
+    outside = dict(ids=["0", "outside"], score=1.)
+    review = dict(cross_role=pairs+[outside], disagreement=[
+        dict(ids=["20", "0"], score=.9), dict(ids=["21", "22"], score=.8), outside])
+    queue, counts = prioritize(review, lengths)
+    assert counts == dict(sample=60, cross=20, disagreement=2, both=1, clipped=59,
+                          selected=dict(cross=16, within=1, tails=16))
+    assert queue["cross"][0]["ids"] == ("0", "20")
+    assert queue["tails"][0] == dict(id="59", tokens=155)
+    review["cross_role"].reverse()
+    assert prioritize(review, lengths) == (queue, counts)
