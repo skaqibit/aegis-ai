@@ -172,3 +172,24 @@ FPR 30% and FNR 8%. Validation-only estimates after selection on the
 same 95 examples are optimistic. This is no basis for deployment.
 Unicode handling tests establish representation mechanics only. No test
 evaluation, model serialization, model promotion or runtime policy change.
+
+## Development triage, 2026-12-25
+
+Run `& $py -IBS $job triage` in the same environment. The coordinator
+worker verifies the pinned overlap review and development source hashes.
+It recomputes only token lengths with the original local tokenizer.
+The 580 sampled development IDs include 42 exceeding the screen's
+96-token limit including special tokens. These are clipped screen inputs,
+not evidence of missing source content. Among development endpoints
+there are 50 cross-split leads and 1,135 differing-label pairs, with
+21 in both sets. This gives 1,164 distinct leads. No confirmed mislabels
+or leakage determinations were made.
+
+Private queue v1 takes 16 cross-split pairs then 16 within-split conflicts,
+prioritizing disagreement, more clipped endpoints, higher saved score
+and finally sorted IDs. It adds the 16 longest remaining clipped inputs
+with ID tie breaking. Pair endpoints may recur. Review full originals
+including omitted tails and check provenance and family links. Keep this
+coordinator evidence separate from blinded review. Record independent
+decisions before reconciliation, retain unresolved holds, then expand
+to the remaining leads and unsampled risks. No change to the overlay.

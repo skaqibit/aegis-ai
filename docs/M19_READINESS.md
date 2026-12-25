@@ -149,3 +149,20 @@ stop, reduce to 1 × 16 and requalify before considering checkpointing.
       unchanged release fingerprints. Freeze comparator configuration.
 - [ ] Obtain explicit owner approval of a new immutable authorized plan.
       Independent evaluation and deployment require separate approvals.
+
+## M19-K and L status, 2026-12-25
+
+[Four synthetic GPU updates](M19_INFRASTRUCTURE.md) passed. Real fitting
+remains unauthorized. The [triage queue](M18_QUALITY.md) awaits human
+review. Validation currently has 25 positives and 70 negatives. The
+minimum of 50 and 100 requires at least 25 more positives and 30 more
+negatives after adjudication and exclusions. Even restoring all 33 held
+rows cannot meet the total. Plan separately approved, licensed and
+family-disjoint validation expansion with language and long-input
+coverage. Recheck support and freeze membership before selecting any
+threshold. Leave the independent population sealed.
+
+Outstanding work includes evidence verification, reviewer separation,
+privacy resolution, representative resource and interruption tests,
+cumulative restart accounting including checkpoint I/O, multi-seed
+resume routing, latency and fairness review and explicit new plan approval.

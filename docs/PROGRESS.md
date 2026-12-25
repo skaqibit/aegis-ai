@@ -1317,3 +1317,35 @@ Resume with independent human review, unresolved quality leads, validation
 support and infrastructure review. The proposal remains unauthorized.
 No full-size run, additional GPU qualification, independent prediction,
 training approval or M20.
+
+## M19-K and L acceptance checkpoint, 2026-12-25
+
+Clean develop/v2.0 HEAD matched origin/develop/v2.0 locally at
+8c437af27b196fa286d02f819818c129f77aa93f. No fetch. Usage counters
+unavailable. Bounded work only. Commands used .venv/Scripts/python.exe.
+
+- K reviewed the gate, membership, objective, accumulation, selection,
+  recovery and budgets. See [findings and measurements](M19_INFRASTRUCTURE.md).
+  Sandbox Git refused sibling ownership. Owner-context retry of
+  `-IBS scripts/research_training.py verify-inputs` passed without permission
+  changes. `-IBS scripts/research_training.py real` exited 1 as required.
+- L ran `-IBS scripts/research_training.py gpu-fixture` once. Four CUDA
+  updates, 68.922 s through reload, 1,306 MiB peak reserved, selected 4.
+  Private reference
+  `m19-20261225T120816Z-72716004720b:4a9f56ed2cb01a56b89af77a2873bfe94ca8af3fad7a1e34dc86431af23af9a9`.
+- `-IBS scripts/research_quality.py triage` produced 48 coordinator tasks
+  at `triage-20261225T120909Z-40625ec86320:05c70df1af40115454269b081f33774c5b6bbec5fcfa597cd7ee0d42e04ee880`.
+  Queue SHA-256 `610aec2e7ab380ccc4f29975ce2437e3036cb6d320bd8c73c3dec08fbf8df7f1`.
+  `-IBS scripts/validate_ballots.py verify` passed both original packets
+  of 324 each. No human decisions inferred.
+- With plugin autoload disabled, `-B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_training.py tests/test_research_quality.py tests/test_research_pilot.py`
+  passed 81 tests. Read-only `-IBS -` checks verified application and
+  research inventories, six frozen files, model, sources, notices, derived
+  outputs including sealed index, development membership, both new state
+  files and queue. Plan authorization and independent access false.
+  `git rev-parse HEAD '@{u}' main v1.0.0` unchanged and `git diff --check`
+  passed. No independent predictions or threshold work on test data.
+
+Stop here. Resume at [human review](LABEL_REVIEW.md) and
+[validation support and runner blockers](M19_READINESS.md). No real
+training, further optimizer updates, M20 or publication.

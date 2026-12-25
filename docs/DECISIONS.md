@@ -161,3 +161,10 @@ and reference any entry it supersedes.
 ## Open implementation choices
 
 - Any future execution interface needs independent authenticated operation and resource checks.
+
+## M19-K and L, 2026-12-25
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D62 | Share the document loop with a fresh, fixed CUDA fixture mode. | Verify full-size optimizer and restore within four updates. Reserve continuation equivalence for later testing. |
+| D63 | Rank development leads from saved scores and recomputed token lengths in a private coordinator queue. | Limit review cost and preserve blinding. The prioritized sample cannot estimate error prevalence. |

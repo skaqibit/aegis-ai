@@ -94,3 +94,52 @@ and memory under representative workloads before any future approval.
 
 For human review use the [M19-J owner workflow](LABEL_REVIEW.md#m19-j-owner-checklist--original-packet-workflow).
 See [progress](PROGRESS.md) for verification evidence.
+
+## M19-K and L bounded verification, 2026-12-25
+
+The earlier CPU result above covers G through J. The separate
+`gpu-fixture` mode uses only the fixed integer fixtures, seed 1729 and
+verified offline DistilBERT encoder with a new binary head. It refuses
+resume and does at most four updates. The real plan remains pinned false.
+
+K found that input verification discarded the checked rows and the
+future real path read them again. It now consumes the verified snapshot.
+The prior fit budget restarted after initialization. One budget now
+spans model loading and fit, with checks per microbatch, before AdamW,
+per validation document and after checkpoint writes. A nonfinite FP32
+margin stops selection even if both logits were finite. Recovery checks
+constant LR, scheduler counters, parameter and moment shape, dtype and
+finiteness, nonnegative second moments and each Adam step. No objective
+change. BF16 autocast covers forward computation, followed by FP32
+margins, cross entropy and parameter updates. Accumulation divides
+each microbatch sum by 16 or the actual tail size of three.
+
+L used an RTX 3050 6GB Laptop GPU and 66,955,010 parameters. Each epoch
+scanned 31 windows across 19 documents, including eight multi-window
+documents. Each validation scanned nine windows across six documents.
+Payloads of 15 to 238 tokens used up to three windows with 32-token
+overlap and full coverage. Repeated token fixtures limit semantic realism.
+
+| Update | Documents | Windows | Seconds | Mean loss | Preclip norm | Validation loss |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 16 | 24 | 1.0320 | 0.689661 | 1.4951 | |
+| 2 | 3 | 7 | 0.1547 | 0.703537 | 3.5706 | 0.657695 |
+| 3 | 16 | 27 | 0.5005 | 0.676336 | 1.8475 | |
+| 4 | 3 | 4 | 0.1927 | 0.760896 | 3.7909 | 0.637591 |
+
+Update timing includes window scans through post-step finite checks,
+excluding validation and checkpoint I/O. All gradients required clipping
+at norm 1. Step 4 won by validation loss. Both immutable checkpoints
+passed manifest, marker and state hashes. Step 4 reloaded on CUDA after
+clearing optimizer state. No continuation update or crash replay.
+
+The worker measured 68.922 s through restore, with a 590 s cooperative
+limit and 600 s parent timeout. CUDA reported the configured 78% allocator
+fraction, below the 4.8 GiB ceiling. Peak allocated/reserved memory was
+1,228.13/1,306 MiB. Free GPU memory was 5,161 MiB initially and 3,769 MiB
+at the lowest recorded boundary. Peak process working set was 2,322.93
+MiB and lowest recorded available host RAM was 4,182.70 MiB. Boundary
+samples do not establish continuous minima. No actual exhaustion or
+timeout occurred. Limit trips and unavailable CUDA were mocked. No
+full-length 16-window stress, accuracy, fairness or real-data inference
+claim follows from this experiment.
