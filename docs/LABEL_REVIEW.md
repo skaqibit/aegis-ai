@@ -264,3 +264,12 @@ Report this as intra-reviewer consistency. Repeated exposure and template
 similarity can inflate it. No consistency score is computed here.
 Independent language-competent review, adjudication, family checks,
 validation support and the [training gates](M19_READINESS.md) remain open.
+
+### M19-N3 optional short passes
+
+Full manual annotation is temporarily postponed. The two original
+choices remain available alongside Review P (probability) and Review D
+(targeted diagnostic), each at 30, 50 and 100 items. Select one budget
+before viewing results. Do not combine samples or count repeated owner
+votes as independent. See [sampling and future intra-reviewer comparison](M19_REVIEW_ANALYSIS.md)
+for commands, limitations and export requirements.

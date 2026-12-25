@@ -1425,3 +1425,31 @@ The read-only checks above reconfirmed both original packets and blanks,
 six frozen artifacts, pretrained files, expansion hashes and disabled
 gates. The owner store is outside this checkout and no private session
 files are tracked.
+
+## M19-N3 and N4 | Offline quality analysis and proposal
+
+Clean develop/v2.0 at 646f36787851e88f9a89e2743799a568ff456147
+matched local upstream. Owner postponed full annotation. No live owner
+session or decision inspected. Independent verification remains pending.
+
+- Read-only preflight and final `.\.venv\Scripts\python.exe -IBS -`
+  checks passed app inventory, six frozen artifacts, pretrained files,
+  disabled plan, development membership, both original packets and blanks,
+  pinned screen, triage queue and all expansion outputs. Protected refs
+  unchanged. Original and six new packet imports verified without opening
+  sessions. No sealed records or independent predictions accessed.
+- N3 added [aggregate analysis and review draws](M19_REVIEW_ANALYSIS.md).
+  `.\.venv\Scripts\python.exe -IBS scripts\research_sampling.py --budgets 30 50 100 --seed 1729`
+  produced byte-identical JSON on repeat. Windows stdout SHA-256
+  974190df461798c3635dc7a144fff18a6593f0394395c4502ec8391aeb6327e7.
+  Reviewed 4,947 development metadata rows with 421 holds. Validation
+  counts remain 88 positive and 123 negative, or 51 and 92 counting
+  review groups once. Conditional deficit of eight negatives persists.
+  Owner consistency tested on synthetic exports only.
+- N4 recorded the [inactive proposal](M19_EXPLORATORY_PROTOCOL.md).
+  No approval, acquisition, training, GPU work, production change or M20.
+- With plugin autoload disabled and a fresh process-local temp directory,
+  `.\.venv\Scripts\python.exe -B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_sampling.py tests/test_owner_review.py tests/test_research_quality.py tests/test_research_expansion.py`
+  passed 94 tests including hidden Windows Tk integration. `git diff --check`
+  passed. Real completed exports, keyboard-only walkthrough, adjudication,
+  independent support and full-size restart equivalence remain unverified.

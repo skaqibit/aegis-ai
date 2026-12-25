@@ -181,3 +181,11 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D65 | Use standard-library Tk and two pinned, read-only packet adapters. | No local HTTP service or remote assets. Reject unsupported paths. Requires a Windows desktop and local research inputs. |
 | D66 | Keep stable owner-only aliases, separate pass files and immutable export bundles. | Allows later within-person comparison without exposing previous votes. The independent ballot schema stays unchanged and rejects owner IDs. Private notes remain local to the pass. |
+
+## M19-N3 and N4
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D67 | Align only complete, validated owner exports by alias and emit intra-reviewer aggregates. | Randomized order varies by pass. Consistency cannot establish independence or truth. |
+| D68 | Separate stratified draws of retained rows from targeted draws that include holds. | A small probability draw trades precision for coverage. Diagnostic findings have no population interpretation. No persistent selection files are required. |
+| D69 | Keep the exploratory protocol outside executable configuration. | Publisher-label feasibility findings cannot authorize fitting or release. Preserve all current gates. |

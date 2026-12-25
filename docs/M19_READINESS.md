@@ -173,3 +173,10 @@ resume routing, latency and fairness review and explicit new plan approval.
 publisher labels. Counting added review groups once gives 51 and 92.
 Human decisions and independent family support remain unresolved.
 The plan still references the original 25 and 70. No authorization change.
+
+## M19-N3 and N4 status
+
+The [development analysis](M19_REVIEW_ANALYSIS.md) and optional short
+passes do not resolve the pending family or independent review gates.
+The [exploratory proposal](M19_EXPLORATORY_PROTOCOL.md) is inactive.
+No new population, label policy, threshold or execution is approved.
