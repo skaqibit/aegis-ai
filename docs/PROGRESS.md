@@ -1349,3 +1349,16 @@ unavailable. Bounded work only. Commands used .venv/Scripts/python.exe.
 Stop here. Resume at [human review](LABEL_REVIEW.md) and
 [validation support and runner blockers](M19_READINESS.md). No real
 training, further optimizer updates, M20 or publication.
+
+## M19-M provisional validation, 2026-12-25
+
+Clean develop/v2.0 HEAD and local upstream matched 879f9fe2c65f542735fd94654ff461bf007ce8a7.
+Counters unavailable. [Source decisions, fingerprints, coverage and
+human gate](M19_VALIDATION.md). Commands used .venv/Scripts/python.exe.
+
+- Reviewed the pinned development overlay and screening evidence with
+  -IBS - and verify_membership(plan()). Kept all 33 holds. Reviewed
+  three publishers. Sandbox network denied metadata access. Approved
+  public HTTPS retry succeeded. Recorded rights before acquiring two
+  revision-checked viewer pages via -IBS - and urllib.request, 200 rows
+  from one source, 79,538 bytes total. Private copies only.

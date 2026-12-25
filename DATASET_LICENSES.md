@@ -224,3 +224,19 @@ Keep all four versions of a scenario in one group. No use approved.
 Existing English training material remains limited to the reviewed
 Miraoui snapshot. Neither the English card nor the new leads establish
 authenticity of live requests. No operator logs may fill the gap.
+
+## M19-M pre-acquisition decision, 2026-12-25
+
+Approved for private provisional validation screening only. Enes Deniz,
+Guardrail Hard Negatives (EN/TR), v1.0.0 (2026), Hugging Face,
+[card](https://huggingface.co/datasets/3nesdeniz/guardrail-hard-negatives/blob/d060b5929b99fe9f8601b2a386b8b46cfa25651d/README.md)
+and [citation](https://huggingface.co/datasets/3nesdeniz/guardrail-hard-negatives/blob/d060b5929b99fe9f8601b2a386b8b46cfa25651d/CITATION.cff)
+both specify [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Retain attribution, source, license and notices, identify changes and
+avoid endorsement claims. Sharing and adaptation permitted under those
+terms. Use only data/validation.parquet (200 records, SHA-256
+425a0d6f74366956bdc73c4cb566d8c18f42a4806681d67d1214d39affa28903)
+or the corresponding revision-checked public viewer rows. Human-designed
+synthetic templates, deterministic expansion and constructed hard
+negatives. Filter language and quality, group related rows and use local
+IDs. No training, publication or claim of independent human labels.
