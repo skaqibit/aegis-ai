@@ -174,3 +174,10 @@ and reference any entry it supersedes.
 | ID | Decision | Rationale and consequence |
 | --- | --- | --- |
 | D64 | Keep the Deniz validation overlay separate and rank no rows by model output. | Independent publisher provenance helps diversify validation. Repeated synthetic scenarios can inflate support. Record review groups and a separate sensitivity count before any human freeze. |
+
+## M19-N1, 2026-12-25
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D65 | Use standard-library Tk and two pinned, read-only packet adapters. | No local HTTP service or remote assets. Reject unsupported paths. Requires a Windows desktop and local research inputs. |
+| D66 | Keep stable owner-only aliases, separate pass files and immutable export bundles. | Allows later within-person comparison without exposing previous votes. The independent ballot schema stays unchanged and rejects owner IDs. Private notes remain local to the pass. |

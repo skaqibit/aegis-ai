@@ -1377,3 +1377,51 @@ human gate](M19_VALIDATION.md). Commands used .venv/Scripts/python.exe.
   sealed index, overlay, GPU report and checkpoints and prior triage queue.
   Authorization and independent access false. Protected refs unchanged.
   No fitting, GPU, independent predictions, publication or M20.
+
+## M19-N1 offline solo studio, 2026-12-25
+
+Clean develop/v2.0 at 6608c3a5eafa8298eb75bbef8ac9304a33181a98.
+Read-only preflight and final checks via `.\.venv\Scripts\python.exe -IBS -`
+used check_application(), model.verify(), plan(), originals(), pinned
+expansion reference and checked() on all four outputs. Six frozen files,
+app inventory, pretrained files, mappings, both 324-item packets and
+blanks, expansion manifest and membership verified. Both gates false.
+Only JSONL keys, types and counts inspected for reporting. No sealed inputs.
+
+Implemented [solo review](LABEL_REVIEW.md#m19-n1-solo-owner-review).
+Read-only offline load_packet checks returned 324 and 126 owner aliases.
+Implementation checks created no real sessions or exports. Storage and UI tests
+used synthetic fixtures. Initial Windows pytest temp access failed.
+Used a fresh process-local TMP/TEMP without changing permissions. Fixed
+the duplicate-key test fixture spacing and adjusted minimum window size
+after measuring the hidden Tk layout.
+
+With PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 and a fresh temporary directory,
+`.\.venv\Scripts\python.exe -B -m pytest -q -s --tb=short -p no:cacheprovider tests/test_owner_review.py -x tests/test_research_quality.py`
+passed 65 tests including hidden Windows Tk interaction, safe text,
+locking, recovery, schema and export checks. Manual results follow below. No training, GPU,
+dataset acquisition, production changes or M20. Existing M19 blockers remain.
+
+### M19-N1 owner-reported manual acceptance
+
+The owner reported successful launch, import of the 324-item development
+packet, pass 1 initialization and use of the annotation interface.
+Incomplete export was rejected. The owner confirmed a genuine annotation,
+autosave, progress tracking and session recovery after restarting the app.
+Pass 1 showed 1 complete and 323 remaining. A fresh pass 2 showed
+0 complete and 324 remaining. Progress did not carry over.
+
+These are owner-reported observations. No private owner session or
+decision was inspected for acceptance. A complete keyboard-only walkthrough
+and a complete real-ballot export remain unverified. Solo review cannot
+satisfy independent verification. Independent human annotation and
+adjudication remain pending. Neither training nor independent test access
+is authorized. M20 has not started.
+
+Acceptance rerun with plugin autoload disabled and a fresh process-local
+temporary directory passed 65 tests in 3.80 s using
+`.\.venv\Scripts\python.exe -B -m pytest -q --tb=short -p no:cacheprovider tests/test_owner_review.py tests/test_research_quality.py`.
+The read-only checks above reconfirmed both original packets and blanks,
+six frozen artifacts, pretrained files, expansion hashes and disabled
+gates. The owner store is outside this checkout and no private session
+files are tracked.

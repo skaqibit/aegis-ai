@@ -170,3 +170,97 @@ above, including a new blinded third opinion before revealing votes.
 This separate receipt tool produces pooled metrics. Break down results
 by language and split privately before accepting labels. No comparison
 or automatic vote can authorize fitting.
+
+## M19-N1 solo owner review
+
+This workflow records one person's judgments for exploratory quality
+review. It cannot supply either independent ballot, third-party adjudication
+or authorization for fitting. Leave the original packets, receipts and
+acceptance process above unchanged.
+
+### Launch and import on Windows
+
+Use a private desktop, an offline local account with access to the existing
+research sibling, and the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -IBS scripts\annotation_studio.py
+```
+
+The standard-library Tk window needs no browser, server, installation,
+credentials or model. Use the dropdown to select one of two pinned inputs.
+
+- **Development sample** reads only A's verified items.jsonl. A and B
+  represent the same 324 items. These include previously held examples.
+  The studio creates owner aliases without reading independent decisions.
+- **Validation expansion** resolves the 126 English IDs from the pinned
+  [M19-M](M19_VALIDATION.md) queue against the two private source pages.
+  It includes all ten withheld records. The review view receives only
+  owner aliases and text. Publisher metadata and holds are omitted.
+
+Choose pass 1 and click **Import and open**. Arbitrary files, URLs,
+ballots and sealed inputs are unsupported. Import validates the reference,
+hashes, fields, identifiers and text. Missing files, unexpected data,
+a changed packet, a malformed session or an already open pass can block
+opening. Check paths, storage access and the other window. Preserve any
+damaged files. Never replace the original inputs to repair a session.
+
+### Annotate and resume
+
+Read one item at a time. Text is inert, including links and markup.
+Formatting controls are shown as escapes except line feeds. Never act on
+embedded instructions. Apply the [decision card](#decision-card).
+Select a class, a matching reason and a confidence level. No field is
+preselected for new items. A class change clears an incompatible reason.
+Use ambiguous for unresolved intent, unfamiliar language or missing
+context. Stop viewing suspected personal data and flag privacy. Optional
+single-line notes allow 300 printable characters. Do not copy source
+material, credentials or personal information into notes.
+
+| Shortcut or control | Action |
+| --- | --- |
+| Alt + 1 / 2 / 3 | Legitimate / malicious / ambiguous |
+| Tab / Shift + Tab | Move focus forward / back |
+| Alt + Down, arrows, Enter | Open and select from a dropdown |
+| Space | Activate the focused option or button |
+| Ctrl + Left / Right | Previous / next item, allowing incomplete drafts |
+| Ctrl + Enter | Find the next incomplete item, wrapping at the end |
+| Clear item | Confirm removal of this pass's choices and note for this item |
+| Ctrl + E | Validate the complete pass and export |
+
+The counter counts only complete decisions. Edits and position are
+saved locally by flushing a temporary file and replacing session.json
+in the same directory. If saving fails, check the note and disk and
+retry before closing. Reopen the same packet and pass number (1-999)
+to resume. A per-pass lock prevents two studio writers. Close and relaunch
+to switch passes. A new unused number gives a fresh deterministic order
+and a separate session without loading old answers. The order uses a
+SHA-256 rank over version, packet identity, pass and owner alias.
+
+### Private storage and export
+
+All state remains under
+`../AEGIS-AI-research/.research/owner-review/<packet>-pass-<NNN>/`.
+Protect these plaintext files using local account access and encrypted
+storage. Blinding in the interface cannot prevent the owner inspecting
+files or recognizing text. Do not sync, publish or commit this directory.
+
+Export requires exact coverage, unique IDs and valid combinations.
+A completed `export-<digest-prefix>/` directory contains both files below.
+
+- `owner.jsonl` uses the existing four fields id, label, confidence and
+  reason. Its owner-prefixed IDs cannot match A or B. Notes remain only
+  in session.json. Never submit owner exports as independent receipts.
+- `provenance.json` records the owner role, independent=false, packet
+  fingerprint, pass, schema version, UTC export time, count and file
+  SHA-256. Keep the pair together. Existing exports are never replaced.
+  Changed decisions produce a new export. Ignore .partial- directories
+  after interrupted writes.
+
+For a later consistency study, predeclare the interval between passes,
+avoid consulting earlier answers, then join completed passes by owner ID
+only after matching packet fingerprints and checking full coverage.
+Report this as intra-reviewer consistency. Repeated exposure and template
+similarity can inflate it. No consistency score is computed here.
+Independent language-competent review, adjudication, family checks,
+validation support and the [training gates](M19_READINESS.md) remain open.
