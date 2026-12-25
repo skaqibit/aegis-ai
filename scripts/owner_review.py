@@ -12,11 +12,14 @@ import unicodedata
 from scripts import research_env as env, research_quality as quality, research_review as review
 from scripts import research_run, validate_ballots
 from scripts.research_env import require
+from scripts.research_sampling import PRESETS, select
 
 EXPANSION = ("expansion-20261225T123701Z-5755f9ef4d27:"
              "cdaac04bde9c22c0c2f25b7a7caf8260da8c100dcb2df109a625867b6475646b")
 PACKETS = {"sample": "Development sample   /   324 items",
            "expansion": "Validation expansion   /   126 items"}
+PACKETS.update({key: f"Review {design[0].upper()}   /   {n} items"
+                for key, (design, n) in PRESETS.items()})
 CONFIDENCE = ("high", "medium", "low")
 
 
@@ -63,6 +66,13 @@ def parse(name: str, raw: bytes) -> Packet:
 
 def load_packet(name: str) -> Packet:
     """No caller-supplied paths, candidate scores or coordinator mappings."""
+    if name in PRESETS:
+        from scripts.research_evidence import population
+        records, _ = population()
+        sample = select(records, *PRESETS[name])
+        raw = b"".join(quality.encoded(dict(id=review.opaque("owner-draw", r.uid), text=r.text))
+                       for r in sorted(sample, key=lambda row: row.uid))
+        return parse(name, raw)
     if name == "sample":
         root, meta = quality.reference(validate_ballots.REF, "review")
         path = root/"A"/"items.jsonl"
