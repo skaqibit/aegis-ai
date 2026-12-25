@@ -1,10 +1,11 @@
-"""M19 document training infrastructure. Only tiny synthetic execution is permitted."""
+"""M19 document training infrastructure. Only fixed synthetic execution is permitted."""
 import argparse
 import json
 import math
 import os
 from pathlib import Path
 import random
+import time
 import subprocess
 import sys
 
@@ -146,6 +147,9 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
     if mode == "real":
         life.real_gate(cfg)
         require(device == "cuda", "CUDA required")
+    elif mode == "gpu-fixture":
+        require(device == "cuda" and budget is not None and parent is None
+                and (train, valid) == synthetic(), "GPU fixtures only")
     else:
         require(mode == "synthetic" and device == "cpu" and (train, valid) == synthetic()
                 and sum(p.numel() for p in net.parameters()) < 50000, "Fixture contract")
@@ -156,6 +160,8 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
     t = dict(cfg["training"])
     if mode == "synthetic":
         t.update(eval_every_updates=1, max_updates_per_seed=6, precision="fp32")
+    if mode == "gpu-fixture":
+        t.update(eval_every_updates=4, max_updates_per_seed=4)
     identity = dict(plan=life.PIN, mode=mode, seed=seed, dataset=identities(train, valid),
                     parameters=sum(p.numel() for p in net.parameters()), training=t,
                     torch=str(torch.__version__), source={p.name: env.sha(p) for p in
@@ -182,6 +188,7 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
         order = life.schedule(len(train), state["epoch"], seed)
         docs = [train[i] for i in order[start:start+t["effective_batch"]]]
         require(docs and t["microbatch_documents"]*t["accumulation"] == t["effective_batch"], "Batch")
+        started = time.perf_counter()
         loss = backward(net, docs, t["microbatch_documents"], device, budget=budget)
         norm = torch.nn.utils.clip_grad_norm_(net.parameters(), t["max_grad_norm"],
                                               error_if_nonfinite=True, foreach=False).item()
@@ -195,6 +202,9 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
         end = state["offset"] == len(train)
         record = dict(step=state["update"], epoch=state["epoch"], n=len(docs), loss=loss,
                       norm=norm, lr=scheduler.get_last_lr()[0])
+        if device == "cuda":
+            record.update(seconds=time.perf_counter()-started, resources=budget.check(),
+                          windows=sum(len(doc[0]) for doc in docs))
         state["history"].append(record)
         if end:
             state.update(epoch=state["epoch"]+1, offset=0)
@@ -214,6 +224,15 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
                 break
     report["selected"] = next(ref for ref in state["references"]
                               if int(ref.split(":")[1]) == state["best"]["step"])
+    if mode == "gpu-fixture":
+        for ref in state["references"]:
+            folder, meta = run.reference(ref, True)
+            run.checked(folder/"state.safetensors", meta["weights"])
+        opt.state.clear()
+        restored = life.restore(state["references"][-1], identity, net, opt, scheduler, device)
+        require(restored["history"] == state["history"], "Restore drift")
+        report.update(gpu=torch.cuda.get_device_name(), restored=restored["update"],
+                      fraction=torch.cuda.get_per_process_memory_fraction())
     report["after"] = budget.check()
     digest = run.complete(root, report)
     return root.name+":"+digest, state
@@ -284,14 +303,42 @@ def worker(cfg, resume):
     print("Verification", root.name, run.complete(root, result), result)
 
 
+def gpu_fixture(cfg):
+    global torch
+    require(sys.flags.isolated and Path.cwd() == env.LAB and Path(sys.prefix) == env.VENV
+            and os.environ["HF_HUB_OFFLINE"] == "1", "Worker isolation")
+    sys.addaudithook(gpu.deny_remote)
+    budget = life.Budget(cfg, "cuda")
+    budget.seconds = 590
+    life.model.verify()
+    import torch
+    import numpy as np
+    from scripts import research_pilot
+    initial = budget.check(initial=True)
+    require("RTX 3050" in torch.cuda.get_device_name(), "Unexpected GPU")
+    torch.use_deterministic_algorithms(True)
+    seed = cfg["training"]["seeds"][0]
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    research_pilot.torch = torch
+    net, _, _ = research_pilot.initialize(batches.Settings(seed=seed))
+    ref, _ = fit(net, *synthetic(), cfg, seed, "cuda", "gpu-fixture", budget=budget)
+    print("GPU verified", ref, "initial free", initial["free_gpu"])
+
+
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("mode", choices=["synthetic", "real", "verify-inputs"])
+    parser.add_argument("mode", choices=["gpu-fixture", "synthetic", "real", "verify-inputs"])
     parser.add_argument("--resume")
     args = parser.parse_args()
     cfg = life.plan()
     if args.mode == "real":
         return real(cfg, args.resume)
+    if args.mode == "gpu-fixture":
+        require(args.resume is None, "Fresh run only")
+        if Path(sys.prefix) == env.VENV:
+            return gpu_fixture(cfg)
     if Path(sys.prefix) == env.VENV:
         require(args.mode == "synthetic", "Synthetic only")
         return worker(cfg, args.resume)
@@ -302,9 +349,11 @@ def main():
     child = env.isolated()
     child.update(CUDA_VISIBLE_DEVICES="-1", RESEARCH_REVISION=subprocess.check_output(
         ["git", "rev-parse", "HEAD"], text=True).strip())
+    if args.mode == "gpu-fixture":
+        child.pop("CUDA_VISIBLE_DEVICES")
     try:
         subprocess.run([env.PY, "-IB", Path(__file__).resolve(), *sys.argv[1:]], cwd=env.LAB,
-                       env=child, timeout=300, check=True)
+                       env=child, timeout=600 if args.mode == "gpu-fixture" else 300, check=True)
     finally:
         env.check_application()
 

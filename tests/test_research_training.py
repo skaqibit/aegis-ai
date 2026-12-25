@@ -144,6 +144,25 @@ def test_resume_constant_schedule(change):
         life.check_schedule(saved | change, 2, 2e-5)
 
 
+def test_gpu_fixture_rejects_substitution_and_resume():
+    cfg = life.plan()
+    train, valid = runner.synthetic()
+    for rows, device, parent in [(train[:-1], "cuda", None), (train, "cpu", None),
+                                 (train, "cuda", "old")]:
+        with pytest.raises(ValueError, match="GPU fixtures"):
+            runner.fit(None, rows, valid, cfg, 1729, device, "gpu-fixture", parent, budget=object())
+
+
+def test_fixture_coverage_and_partial_batches():
+    train, valid = runner.synthetic()
+    for rows, count in [(train, 31), (valid, 9)]:
+        assert sum(len(doc[0]) for doc in rows) == count
+        for windows, _, _ in rows:
+            for left, right in zip(windows, windows[1:]):
+                assert left[-33:-1] == right[1:33]
+    assert [len(train[i:i+16]) for i in range(0, len(train), 16)] == [16, 3]
+
+
 def test_budget_stops_before_scoring():
     def expired():
         raise ValueError("Deadline")
