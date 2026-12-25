@@ -18,7 +18,7 @@ from scripts.research_env import require
 from scripts.research_batches import CANDIDATE
 
 RUNS = env.PRIVATE / "runs"
-ID = r"(?:triage|review|agreement|overlap|subset|sparse|windows)-\d{8}T\d{6}Z-[a-f0-9]{12}"
+ID = r"(?:expansion|triage|review|agreement|overlap|subset|sparse|windows)-\d{8}T\d{6}Z-[a-f0-9]{12}"
 APP = env.ROOT / ".venv/Scripts/python.exe"
 
 
@@ -64,6 +64,8 @@ def dispatch(action, refs, commit):
     root = create(action)
     if action in ("review", "agreement"):
         from scripts import research_review as module
+    elif action == "expansion":
+        from scripts import research_expansion as module
     elif action == "triage":
         from scripts import research_triage as module
     elif action == "overlap":
@@ -88,7 +90,7 @@ def main():
         dispatch(sys.argv[3], sys.argv[4:], sys.argv[2])
         return
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["triage", "review", "agreement", "overlap", "subset", "sparse", "windows"])
+    parser.add_argument("action", choices=["expansion", "triage", "review", "agreement", "overlap", "subset", "sparse", "windows"])
     parser.add_argument("refs", nargs="*")
     args = parser.parse_args()
     require(len(args.refs) == int(args.action in ("agreement", "subset", "sparse")), "Reference count")
