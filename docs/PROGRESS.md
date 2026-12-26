@@ -1613,3 +1613,57 @@ orchestration commit includes its lifecycle changes, ledger and tests.
   verified both 324-item packets and blanks. Owner session and private
   run metadata stayed unchanged across checks. No annotation contents
   or sealed records accessed. Acceptance covers synthetic scope only.
+
+## M19-P | Eligibility assessment, 2026-12-26
+
+**Assessment completed and accepted by the owner.** Exploratory and
+independently validated research eligibility both remain **NO-GO**.
+See the [decision and blockers](M19_READINESS.md#m19-p-assessment)
+and [inactive protocol](M19_EXPLORATORY_PROTOCOL.md). M19-Q remains
+blocked pending scientific eligibility and explicit owner authorization.
+
+- `git status --short --branch`, `git status --porcelain=v1 -uall`,
+  `git branch -vv`, `git rev-parse HEAD` and
+  `git rev-list --left-right --count 'HEAD...@{upstream}'` confirmed
+  clean develop/v2.0 at 6c2794c1442cafa58611e86e430b41dd57d1f95b,
+  0/0 against local origin/develop/v2.0. Publication owner-reported.
+  No fetch. Protected main, origin/main, tag object and peeled commit
+  matched [release pins](V2_FOUNDATION.md). Historical backup/pre-email-fix
+  remained at 8c081f407b0a65c59058fed82c090c08ab9cb855.
+- Sandbox Git rejected sibling ownership on
+  `git -C ../AEGIS-AI-research rev-parse HEAD`. Read-only owner-context
+  retry, status and check-ignore passed at detached 5c88a68 with private
+  exclusions intact. No Git trust, permission or ownership changes.
+  Owner-context `.\.venv\Scripts\python.exe -IBS -` with check_workspace(),
+  verify_python(), inventory(), installed metadata comparison, model.verify(),
+  plan() and SHA-256 checks passed before and after protocol edits.
+  Verified Python 3.12.10, app inventory, 55 locked packages plus pip,
+  six frozen files, two distinct backups, seven model assets, development
+  sources and membership. Both flags false. Disk free 116.53 GiB.
+  Available RAM 5.62 then 6.62 GiB. No sustained-load inference.
+- Read-only `.\.venv\Scripts\python.exe -IBS -` verified both M19-M
+  pages and four outputs against the accepted manifest, O2 identity
+  including 27 research scripts and final journal digest.
+  `.\.venv\Scripts\python.exe -IBS scripts\validate_ballots.py verify`
+  passed both times for the original 324-item packets and blanks.
+  Reused accepted aggregate screens and O/O2 measurements. Inline
+  arithmetic reproduced 51/92 conditional units, 270 updates per epoch,
+  27 full-schedule saves and scenario costs. No new benchmark.
+- `git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`,
+  `git diff --cached --exit-code`, `git diff --check` and inline
+  `.\.venv\Scripts\python.exe -IBS -` checks of changed links, pins,
+  refs and four-document inventory passed. No staged changes.
+  Documentation only. Skipped Pytest, Playwright and qualification
+  reruns. The 228 passing tests belong to accepted O2. No owner session
+  or sealed access, acquisition, fitting, GPU work, enrollment, signing,
+  approval activation or publication.
+
+### M19-P final acceptance
+
+At the same baseline, `git diff --stat` and `git diff --check` confirmed
+the four-document scope and clean whitespace. Repeated the link, pin,
+artifact, membership, original packet and journal checks above. Recomputed
+the workload scenarios from accepted telemetry. The heavy estimate of
+43.1 minutes per evaluation seed leaves little margin under 45 minutes.
+The stress case exceeds that limit. No new runtime or regression tests.
+Both authorization flags remain false. Acceptance covers the assessment only.

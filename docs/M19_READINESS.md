@@ -1,5 +1,8 @@
 # M19 · Proposed full-training plan and authorization checklist
 
+See the [M19-P assessment](#m19-p-assessment) for the current decision,
+review options and remaining evidence. Earlier entries record prior scope.
+
 **Blocked.** The [configuration](../configs/m19_training_plan.json)
 is inert. The existing [pilot runner](M19_PILOT.md) stays capped at 20
 steps. The [G–J runner](M19_INFRASTRUCTURE.md) is synthetic-only in this
@@ -299,3 +302,149 @@ consent process. The existing diagnostic plan remains disabled.
    synthetic fixtures and review latency and fairness requirements.
 4. Obtain a separate explicit go/no-go decision on an immutable plan.
    Keep all existing gates closed until then.
+
+## M19-P assessment
+
+**26 December 2026 · Assessment accepted. Both paths remain NO-GO.**
+M19-Q is blocked pending scientific eligibility and explicit owner
+authorization. M19-O and O2
+are accepted within synthetic scope. Manual review is postponed and
+independent reviewers are unavailable. No owner decisions were inspected.
+Neither scientific path is eligible for fitting.
+
+### Two research questions
+
+**A · Independently validated research.** Retain the entire checklist,
+[review protocol](LABEL_REVIEW.md) and [evaluation criteria](#proposed-evaluation-criteria).
+Require independently adjudicated labels and supported populations.
+Keep validation-only threshold search (0.30–0.90 by .05, recall ≥90%,
+FPR ≤10%, no holds, F1 then recall then higher cutoff), frozen comparators,
+paired family intervals, latency and fairness review. Independent claims
+require a separate later evaluation decision and qualifying held-out
+evidence. No test access follows from a training decision.
+
+**B · [Publisher agreement](M19_EXPLORATORY_PROTOCOL.md).** A preliminary
+development study could answer a narrower question. Use original publisher
+targets only on eligible records and disclose that target in every result.
+Independent review still determines eligibility and exclusions. It cannot
+be replaced by self-review, a disclaimer or a short run. No threshold
+search, independent evaluation, acceptance claim or deployment. Restrict
+the first decision to feasibility. A subsequent three-seed study would
+need fresh approval. Neither counts as Path A evidence of performance.
+
+### Smallest useful optional review
+
+No votes are required for this assessment. If review resumes, choose
+**one** [existing draw](M19_REVIEW_ANALYSIS.md) in advance, seed 1729.
+Prefer P30 for breadth or D30 if deciding whether flagged cases justify
+more investigation. Postponing both leaves the decision unchanged.
+
+| Owner workload | What it can inform | Limitation |
+| --- | --- | --- |
+| P30, P50 or P100 | Stratified probability draws from 4,526 retained rows. Equal class counts, 30/48/90 distinct groups respectively. P30 covers all 18 strata. Larger draws deepen source coverage. | Only 1/1/4 long items. Use stratum N/n weights with full response. Report abstention and language gaps. Sparse cells and family dependence limit precision. |
+| D30, D50 or D100 | Purposive diagnostic draws including 22/36/66 holds and 17/24/44 long items. Investigate conflicts, tails and templates. | No population prevalence estimate. Flagged rows and repeated families are overrepresented. |
+| Repeat the same packet | Assess within-owner consistency after a predeclared interval. | Recall can inflate agreement. Two passes over 324 + 126 would cost 900 judgments and still supply no independent votes. |
+
+Keep P and D separate. Budgets are alternatives. Log uncertainty and
+privacy holds privately. Do not extrapolate errors, relabel automatically
+or interpret owner consistency as adjudication.
+
+### Readiness and minimum evidence
+
+| Area | Decision | Blocker and minimum action | Owner participation |
+| --- | --- | --- | --- |
+| A. Engineering | Pass for synthetic scope only | Exact controlled continuation and sequential accounting passed. The real gate rejects execution. Require a reviewed development runner binding the approved bytes and behavior, with targeted synthetic failure and recovery checks. | Independent technical review needed. Owner accepts scope and evidence. |
+| B. Exploratory science | NO-GO | Use clearance, privacy dispositions, independent review, family isolation, support and immutable membership are unresolved. Complete the common evidence below before considering one seed. | Yes, plus independent reviewers. |
+| C. Independently validated research | NO-GO | All common evidence plus an adjudicated label freeze, supported slices, reviewed comparator, threshold, long-input, fairness and latency protocols. Independent evaluation remains separately sealed. | Yes, plus independent review and separate future evaluation approval. |
+| D. Resources | Partial | Short synthetic jobs establish mechanics only. Recount frozen windows, distinct saves and retained bytes. Verify RAM headroom, time, disk and sustained monitoring against the [scenarios](M19_EXPLORATORY_PROTOCOL.md#workload-scenarios). Stop if the envelope cannot be justified. | Estimates need no owner action. Owner accepts limits and operating conditions. |
+| E. Trust and approval | NO-GO | No enrolled trust, verified live evidence, trusted time policy or persistent single-use consent at dispatch. Require the controls below and tests for rejection and replay. | Owner alone controls enrollment, revocation and consent. |
+| F. Actual training | Unauthorized | Both flags remain false. No reviewed executable plan or owner grant. Require all applicable evidence and separate explicit approval for the exact run. | Yes, never inferred from protocol acceptance. |
+
+### Common evidence before either fit
+
+1. **Use and privacy.** Owner reviews the [register](../DATASET_LICENSES.md),
+   notices, revisions, raw and derived hashes, transformations and retention
+   for the exact fit and validation use. Record any extended use, especially
+   Deniz, or omit it and reassess. Require restricted local handling and
+   documented human privacy dispositions or exclusions. Pattern filtering
+   alone cannot clear retained data.
+2. **Independence.** Owner arranges an independent coordinator, two isolated
+   language-competent reviewers per item and a qualified blinded third
+   opinion on disputes. Verify roster, conflicts, assignment, separate
+   submissions, hashes and coverage. Start with the original 324 (196
+   train sample and 128 validation) plus 126 English expansion items if
+   used. Resolve remaining in-scope cases before freeze. Report agreement,
+   kappa and uncertainty by source, language and split. Adjudicate ambiguity,
+   low confidence and consensus conflicts with publisher labels. Retain
+   unresolved holds. Neither two files nor two owner passes proves independence.
+3. **Lineage and support.** Reviewers resolve full contexts, omitted tails,
+   translations, shared templates, near matches and conflicts. Document
+   disjoint family and window checks, prior isolation evidence, exclusions
+   and per-class family counts. Require ≥50 positive and ≥100 negative
+   units per decision population. If 51/92 persists, seek separate owner
+   approval for at least eight additional eligible, unrelated negative
+   families or stop. Recompute both deficits after any change. No acquisition
+   or partition changes here.
+4. **Freeze.** Independent review verifies the exact eligible manifest,
+   long-input coverage, marker delivery, no silent truncation, language
+   limitations, fairness and CPU latency plan. Owner approves the use,
+   label handling, comparator pins, data version and budgets. Hash the
+   exact ordered inputs privately. Any drift voids the proposal.
+
+### Owner trust and execution boundary
+
+1. **Enrollment requires its own owner decision.** Only then would the
+   owner create an Ed25519 key offline, keep signing access and encrypted
+   recovery material separate from the runner, verify the 32-byte public
+   key fingerprint on an independent trusted display and pin it outside
+   the submitted bundle. Record key version, custodian and status privately.
+   Revoke before replacement, invalidate outstanding grants and repeat
+   fingerprint verification on rotation. Stop on suspected compromise.
+2. **Bind the intended work.** Independently pin canonical configuration,
+   evidence and experiment digests. Bind the stage, intended use, ordered
+   population and exclusions, family map, code, environment, model, seed
+   order, reporting rules, time, storage and resume limits. Verify origin
+   and substance of six distinct receipts for adjudication, semantic
+   review, population freeze, long inputs, runner review and owner approval.
+   Keep the approval receipt for plan review separate from final dispatch
+   consent to avoid signing a digest that depends on itself.
+3. **Obtain explicit consent separately.** Display exact scope, fingerprints,
+   limits and UTC expiry to the owner before any future detached signature.
+   The [application verifier](../scripts/research_authorization.py) checks
+   a canonical `aegis-owner-v1` statement, `m19-development-only`, explicit
+   consent, independent access false, three pins and integer Unix seconds
+   with issued ≤ now < expires. Use a short owner-chosen validity window.
+   Require a trustworthy synchronized clock, reject uncertain time or
+   rollback, and recheck expiry and revocation before launch and resume.
+   Use monotonic time for resource charging.
+4. **Enforce once.** Require a protected durable consumption record outside
+   restorable run directories. Under exclusive admission, verify the live
+   grant and atomically mark its identity spent for one campaign before
+   dispatch. Never refund a failed or stale launch. Only a predeclared
+   continuation of that campaign may use its remaining reservation and
+   verified parent under a unique attempt claim. Block on expiry, revocation,
+   mismatched state, clock failure or uncertain consumption. Require owner
+   reconciliation and fresh consent for any replacement.
+
+**Integration gap.** The current verifier accepts Miraoui/Karotra only
+and checks ≥150 validation rows, without proving class or family support.
+It cannot express Deniz, the shorter stage or fixed-only reporting. The
+current validation helper searches cutoffs. O2 claims cover fixtures only.
+A future reviewed schema and trusted handoff must independently recompute
+the experiment and snapshot from the actual bytes consumed, prevent
+substitution between verification and use, and enforce the signed scope,
+one-use record and persistent budgets in the worker. Require evidence
+that changed inputs, duplicate launches, stale journals, invalid time,
+revoked keys and failed restores stop safely. No live integration exists.
+
+### Prioritized stopping points
+
+1. Owner decides whether the narrow question merits further work. With
+   no independent reviewers, park fitting here. P30 or D30 is optional.
+2. If review becomes available, settle use, privacy, independence and
+   support first. Stop on any unresolved gate. Only then review a freeze.
+3. If viable, review the exact resource case, runner and trust controls.
+   Decide on enrollment separately. No enrollment implies no execution.
+4. Review a separate feasibility grant only after all evidence passes.
+   Reassess measured costs before deciding on a fresh three-seed proposal.
+   No automatic progression to any later mission.
