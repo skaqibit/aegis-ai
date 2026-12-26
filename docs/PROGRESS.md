@@ -1667,3 +1667,32 @@ the workload scenarios from accepted telemetry. The heavy estimate of
 43.1 minutes per evaluation seed leaves little margin under 45 minutes.
 The stress case exceeds that limit. No new runtime or regression tests.
 Both authorization flags remain false. Acceptance covers the assessment only.
+
+## M22-A | Product architecture and dependencies, 2026-12-26
+
+Assessment completed for owner review. The [architecture inventory](ARCHITECTURE.md#m22-a-product-assessment)
+and [roadmap](ROADMAP.md#m22-a-coordinated-tracks) propose V1 readiness
+guidance first. No product implementation or hybrid evaluation started.
+Both scientific paths remain NO-GO. M19-Q, M20 and training-dependent M21
+remain on hold. No enrollment, training or independent access authorized.
+
+- `git status --short --branch -uall`, `git rev-parse HEAD '@{u}' main origin/main refs/tags/v1.0.0 'v1.0.0^{}' backup/pre-email-fix`
+  and `git rev-list --left-right --count 'HEAD...@{u}'` showed clean
+  develop/v2.0 at 2656a68b70a0cef7e84bb39e08c60946f943695f with 0/0
+  against cached upstream and unchanged protected refs. Remote sync
+  owner-verified. No network verification.
+- `git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+  and read-only `.\.venv\Scripts\python.exe -IBS -` with check_application()
+  and distinct backup digest checks passed at intake. Six release files,
+  two backups and application inventory matched. No deserialization.
+- Reviewed tracked source, tests and operator guidance with `git ls-files`,
+  `rg` and `Get-Content`. Reused accepted research evidence. No private
+  research access, provider calls, acquisition or installation. Skipped
+  runtime tests, browser rendering and GPU work for documentation-only
+  scope. UX observations are source-level. Estimates are prospective.
+- Repeated the release and backup checks after drafting. `git diff --check`
+  and `git diff --cached --exit-code` passed. Git warned of future LF to
+  CRLF conversion for ARCHITECTURE and ROADMAP. Inline
+  `.\.venv\Scripts\python.exe -IBS -` verified 41 added links including
+  anchors, nine dependency rows, three proposals, both disabled flags,
+  protected refs and the exact four-document scope. No staging or commit.

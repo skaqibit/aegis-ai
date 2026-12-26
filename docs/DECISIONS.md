@@ -212,3 +212,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D76 | Recommend [NO-GO for both research paths](M19_READINESS.md#m19-p-assessment). Retain D69 and all existing gates. | Publisher agreement is a limited development question. Independent review, use and privacy clearance, family separation, support and a reviewed freeze remain open. The eight-negative gap is conditional on grouping. Owner sampling cannot resolve these gates. |
 | D77 | Propose [one bounded feasibility epoch](M19_EXPLORATORY_PROTOCOL.md) before any separately approved fresh three-seed study. Keep both inactive. | Short synthetic runs leave sustained time and memory uncertain. Each stage needs its own immutable identity, reviewed runner, measured operating checks and single-use consent. Neither a valid signature nor this assessment grants execution. |
+
+## M22-A, 2026-12-26
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D78 | Propose [separate product and scientific tracks](ROADMAP.md#m22-a-coordinated-tracks) while preserving the original mission exits and D76–D77. | V1 diagnostic usability can improve while independent review is unavailable. Operational status, coverage and synthetic checks supply no new quality claims. Both research paths remain NO-GO. |
+| D79 | Recommend shared V1 readiness and recovery guidance first. Retain [existing model and policy boundaries](ARCHITECTURE.md#m22-a-product-assessment). | Current status and analytics are independent reads, but the dashboard couples their presentation. Separate them without changing the API. A new detector would require versioned evidence, compatibility checks, verified rollback and explicit activation. |

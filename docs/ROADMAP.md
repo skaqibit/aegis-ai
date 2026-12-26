@@ -61,3 +61,126 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 
 If a check fails, document the failure and resolve it within the mission or record
 the blocker. Keep planned metrics separate from observed results.
+
+## M22-A coordinated tracks
+
+**Assessment only, 2026-12-26.** The historical identifiers and exit
+criteria above still apply. Product work can proceed on the trusted V1
+stack after separate scope approval. It does not complete M22 policy
+evaluation or authorize later milestones. See the [source inventory](ARCHITECTURE.md#m22-a-product-assessment).
+
+**Track A · Scientific research on hold.** M15–M18 engineering evidence
+stands within its recorded scope. M19-O/O2 qualified synthetic engineering.
+[M19-P](M19_READINESS.md#m19-p-assessment) accepted the assessment.
+Exploratory and independently validated eligibility remain **NO-GO**.
+Training and independent access remain false. Manual annotation is
+postponed. Keep M19-Q blocked pending scientific eligibility and explicit
+owner authorization. Retain rights, privacy, independent adjudication,
+family separation and support, immutable freeze, resource, runner and
+single-use consent gates. M20 comparisons and dependent M21 evaluation
+remain on hold. Neither operational counts nor product tests qualify a model.
+
+**Track B · Proposed product work.** Prioritize actionable V1 status,
+then offline setup diagnostics, then useful retained-event filtering.
+These solve separate operator problems without changing detection.
+Sequence by value and dependency cost. None requires completing Track A.
+No implementation has started.
+
+### Dependency map
+
+**A** can use V1 or isolated fixtures. **B** combines independent work
+with research-dependent outcomes. **C** waits for the applicable scientific
+gates. **D** needs a distinct owner decision for the named action, even
+after technical checks. Classes apply to individual parts of each row.
+All future work still requires mission authorization. Effort is an estimate
+in focused solo engineering days for the implementable portion only.
+Exclude reviewer availability, research runs, procurement and release lead
+time. The rows are alternatives for planning, not additional commitments.
+
+| Mission and current state | Dependencies and user benefit | Minimum acceptance evidence and limits | Days |
+| --- | --- | --- | ---: |
+| M22 · V1 rules and policy shipped, M05 diagnostics available | **A** explain decisions and verify fixed policy cases. **B** full policy evaluation. **C** candidate comparison requires M21 evidence and fresh scenarios. **D** policy changes. | Synthetic tests preserve denials and required reviews. Use no live prompts. Later quantify legitimate holds and suspicious allows separately. REVIEW earns no detection credit. | 3–5 |
+| M23 · EN/HI/BN interface and historical probes | **A** translated and accessible workflows. **B** language coverage analysis. **C** validated claims require qualified independent review and supported populations. | Exercise each locale and mixed-script layout on synthetic input. Require fresh per-script error intervals before claims. No traffic collection or language inference from a UI hint. | 2–4 |
+| M24 · Document context rules, no retrieval service | **A** synthetic passage and assembled-context fixtures with provenance and access checks. **B** effectiveness studies. **D** connecting any real corpus. | Show unauthorized material stays excluded and incomplete inspection holds. Use isolated invented records. No live retrieval or protection claim. | 5–9 |
+| M25 · Trusted operation policy, no agent executor | **A** simulated argument validation, grants, budgets and reauthorization for predictable permission handling. **D** any real execution. | Demonstrate denial, review, revocation and exhaustion without tools, credentials or side effects. An ALLOW cannot mint authority. | 5–9 |
+| M26 · Buffered output guard exists | **A** mocked clean release and withholding paths. **B** independent output study. **C** output ML needs separate validated output evidence. **D** provider or release-policy changes. | Mock interruption, partial reply, guard fault and expired session. No content persistence. Input metrics cannot validate output safety. | 3–5 |
+| M27 · ML Laboratory shows frozen evidence | **A** clarify runtime and historical provenance. **B** version-aware console. **C** new results require approved artifacts and populations. **D** activation. | Missing reports stay unavailable. Preserve historical values, scope and denominators. Never read private runs into the UI. | 3–5 |
+| M28 · Local suites and build scripts, no tracked Actions workflow | **A** repeatable fixture-only verification. **B** candidate promotion checks. **C** promotion evidence follows evaluation. **D** hosted automation or promotion. | Clean build, typed contracts, malformed response and failure tests. Mark private checks separately. No credentials, prompts or private binaries in runners, caches or logs. | 3–6 |
+| M29 · Windows source launcher, private detector required | **A** offline installation checks and recovery guidance. **D** distributing any package requires rights review and owner consent. | Test clean install, missing or changed assets, upgrade, removal and rollback on Windows. Preserve private storage by explicit choice. No self-contained scanning claim for a clone. | 3–6 |
+| M30 · Historical baseline only, no reviewed V2 release | **A** assemble V1 compatibility and rollback evidence. **B** review depends on release scope. **C** any new model requires its own acceptance. **D** release decision. | Independent security, rights, privacy and compatibility review of a reproducible candidate. Keep private material out. No release on missing evidence. | 2–4 |
+
+### Three proposed packages
+
+**1. M22-B recommendation · Make V1 readiness actionable (3–5 days).**
+Give the operator an answer to “Can I inspect this input, and what should
+I do next?” using the existing health and model status responses.
+
+- **Scope and dependencies.** Use the existing typed queries in
+  `frontend/src/data.tsx`. Share one status mapping and component across
+  navigation, Command Center, Threat Scanner and Settings. Update their
+  labels, messages and existing CSS tokens. Keep the dashboard model
+  panel independent of analytics. Label retained feature coverage with
+  its denominator and separate it from process health and detector state.
+- **User outcome.** Show checking, status unavailable, detector unavailable,
+  last inspection error and ready states with consistent recovery text.
+  Offer a GET-only refresh. For an unavailable model explain verified
+  restore and restart. For a recoverable detector error preserve the
+  explicit user-initiated retry scan. Never submit on refresh. Keep a
+  zero-feature result local to that input and suppress its score.
+- **Acceptance.** Vitest covers state precedence, malformed responses,
+  translations and unknown states. Playwright independently fails analytics
+  and model status, verifies partial availability, empty history, recovery,
+  no POST replay, no privileged reads for scan scope and correct keyboard
+  behavior. Verify warnings without color or hover. A successful health
+  check alone never displays model readiness. A failed read never shows
+  stale success. Preserve verdicts, reason order and sign-out behavior.
+- **Exclude** API, policy, classifier, Playground, report and storage
+  changes. No new polling, telemetry, model selector or research metrics.
+
+**2. Offline setup diagnostics (3–4 days).** Let a Windows operator find
+the missing prerequisite before Start, even when no console can open.
+
+- **Scope and dependencies.** Propose one local read-only check using
+  `aegis.py` and `launcher/hosting.py` validations, plus entry-point
+  guidance for a missing interpreter. Cover Python and package versions,
+  trusted detector bytes, matching metadata and production UI manifest.
+  Update README and the Windows runbook with actionable recovery by
+  category. Keep the supervisor Status command distinct.
+- **Acceptance.** Pytest with temporary fixtures plus Windows CLI checks
+  for missing interpreter, dependency drift, missing or mismatched model,
+  damaged build and known good installation. Require nonzero failure,
+  sanitized guidance and no state creation, network, vault access,
+  deserialization, browser or server start. Passing means static
+  prerequisites checked. Actual readiness still requires normal Start.
+- **Exclude** repair, installation, downloads, repinning, packaging,
+  credential setup and any change to startup checks. No dependence on
+  package 1 beyond using the intended build manifest.
+
+**3. Filter retained events across pages (4–6 days).** Help a dashboard
+operator find earlier reviews without paging through unrelated rows.
+
+- **Scope and dependencies.** Extend the existing dashboard-only events
+  GET with optional decision and risk enums. Apply both before the limit
+  in the SQLite repository. Preserve timestamp/ID ordering and unfiltered
+  response compatibility. Update PageQuery, FastAPI handler, API spec,
+  TypeScript query construction and cache keys, Monitor controls and
+  translations. Reset cursor history on a filter change. Make expired
+  cursors recoverable from the newest matching page.
+- **Acceptance.** Pytest checks combined filters, ties, invalid fields,
+  access denial, retention expiry and unchanged metadata projections.
+  On a fixed fixture spanning three pages, return every matching ID once
+  and no others. Vitest and Playwright cover paging both ways, old
+  responses arriving late, clear filters, empty store versus no matches,
+  expiry recovery and mobile details. State that concurrent changes can
+  alter the retained view. Global analytics remain unfiltered.
+- **Exclude** content search, user identifiers, exports, schema migration,
+  retention changes, model scoring and collection of extra event fields.
+
+For either UI package require typecheck, lint, Vitest, production build
+and relevant Playwright console and launcher flows. Check both themes,
+three locales, keyboard focus, reduced motion, zoom and phone/desktop
+widths. Include negative paths using synthetic fixtures and mocked
+providers. Review the clean build and [launcher asset pins](WINDOWS_LAUNCHER.md)
+before accepting changed assets. Record skipped private tests explicitly.
+Keep broader automation, Developer Hub cleanup and distribution outside
+these packages. The immediate owner decision is limited to package 1.
