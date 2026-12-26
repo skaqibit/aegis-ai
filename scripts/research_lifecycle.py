@@ -1,6 +1,7 @@
 """M19 safe boundaries. No pickle, destructive retention or implicit authorization."""
 import hashlib
 import json
+import math
 import random
 import re
 import shutil
@@ -52,7 +53,7 @@ def verify_membership(cfg):
 
 def real_gate(cfg):
     require(cfg == plan() and cfg["authorized"] is True, "Real training forbidden")
-    # A future approved revision must supply an independently verified evidence format.
+    # research_authorization only checks consistency. No execution trust anchor exists.
     raise PermissionError("Missing adjudication, population freeze and owner evidence")
 
 
@@ -91,7 +92,7 @@ def schedule(size, epoch, seed):
     return ids
 
 
-def checkpoint(root, identity, state, net, optimizer, scheduler, cap):
+def checkpoint(root, identity, state, net, optimizer, scheduler, cap, budget=None):
     import numpy as np
     import torch
     from safetensors.torch import save_file
@@ -109,9 +110,14 @@ def checkpoint(root, identity, state, net, optimizer, scheduler, cap):
         moments = optimizer.state[p]
         require(set(moments) == {"step", "exp_avg", "exp_avg_sq"}, "Optimizer schema")
         for k, v in moments.items():
+            require(torch.isfinite(v).all().item(), "Nonfinite optimizer state")
             arrays[k+"."+name] = v.detach().cpu()
     file = temp/"state.safetensors"
+    if budget:
+        budget.check()
     save_file(arrays, str(file))
+    if budget:
+        budget.check()
     numpy_state = list(np.random.get_state())
     numpy_state[1] = numpy_state[1].tolist()
     digest = run.complete(temp, dict(identity=identity, cursor=state, scheduler=scheduler.state_dict(),
@@ -126,23 +132,67 @@ def check_schedule(saved, step: int, lr: float):
             and saved["lr_lambdas"] == [None], "Constant schedule drift")
 
 
-def restore(ref, identity, net, optimizer, scheduler, device):
-    import numpy as np
-    import torch
-    from safetensors.torch import load_file
+def check_cursor(cursor: dict, identity: dict, step: int, device: str) -> None:
+    t = identity["training"]
+    size = identity["train_size"]
+    batch = t["effective_batch"]
+    per_epoch = math.ceil(size / batch)
+    epoch, part = divmod(step, per_epoch)
+    require(set(cursor) == {"update", "epoch", "offset", "history", "device", "stale",
+                            "elapsed", "best", "references"}
+            and all(type(cursor[k]) is int for k in ("update", "epoch", "offset", "stale"))
+            and (cursor["update"], cursor["epoch"], cursor["offset"]) == (step, epoch, part*batch)
+            and 0 < step <= min(t["max_updates_per_seed"], per_epoch*t["max_epochs"])
+            and cursor["device"] == device and type(cursor["elapsed"]) in (float, int)
+            and 0 <= cursor["elapsed"] < math.inf and len(cursor["history"]) == step,
+            "Invalid sampler cursor")
+    best, stale, boundaries = None, 0, []
+    for i, row in enumerate(cursor["history"], 1):
+        epoch, part = divmod(i-1, per_epoch)
+        n = min(batch, size-part*batch)
+        require(row["step"] == i and row["epoch"] == epoch and row["n"] == n
+                and row["lr"] == t["learning_rate"] and 0 <= row["loss"] < math.inf
+                and 0 < row["norm"] < math.inf and stale < t["patience"], "Invalid history")
+        if i % per_epoch == 0 or i % t["eval_every_updates"] == 0 or i == t["max_updates_per_seed"]:
+            loss = row["validation_loss"]
+            require(0 <= loss < math.inf and isinstance(row["validation"], dict), "Invalid validation")
+            boundaries.append(i)
+            if best is None or loss < best["loss"]:
+                best, stale = dict(loss=loss, step=i), 0
+            else:
+                stale += 1
+    require(boundaries and boundaries[-1] == step and cursor["best"] == best
+            and cursor["stale"] == stale and isinstance(cursor["references"], list)
+            and len(cursor["references"]) == len(boundaries)-1, "Invalid selection")
+    for ref, index in zip(cursor["references"], boundaries[:-1], strict=True):
+        require(re.fullmatch(run.ID + f":{index}:" + run.HASH, ref), "Invalid ancestor")
+
+
+def checkpoint_record(ref: str, identity: dict, device: str) -> tuple:
     require(re.fullmatch(run.ID+r":[1-9][0-9]{0,2}:"+run.HASH, ref), "Bad reference")
     name, step, digest = ref.split(":")
     folder = run.RUNS/name/("step-"+step)
     run.checked(folder/"manifest.json", digest)
     run.checked(folder/"COMPLETE", hashlib.sha256((digest+"\n").encode()).hexdigest())
-    record = json.loads((folder/"manifest.json").read_bytes())
-    cursor = record["cursor"]
-    require(record["identity"] == identity and cursor["update"] == int(step)
-            and cursor["device"] == device and record["scheduler"]["last_epoch"] == int(step),
+    raw = (folder/"manifest.json").read_bytes()
+    record = json.loads(raw)
+    require(run.encode(record) == raw and set(record) == {"identity", "cursor", "scheduler",
+            "rng", "numpy", "weights"} and run.encode(record["identity"]) == run.encode(identity),
             "Incompatible resume")
+    check_cursor(record["cursor"], identity, int(step), device)
     check_schedule(record["scheduler"], int(step), identity["training"]["learning_rate"])
     path = folder/"state.safetensors"
     run.checked(path, record["weights"])
+    return path, record
+
+
+def restore(ref, identity, net, optimizer, scheduler, device):
+    path, record = checkpoint_record(ref, identity, device)
+    import numpy as np
+    import torch
+    from safetensors.torch import load_file
+    cursor = record["cursor"]
+    step = cursor["update"]
     arrays = load_file(str(path), device="cpu")
     with torch.no_grad():
         for name, p in net.named_parameters():

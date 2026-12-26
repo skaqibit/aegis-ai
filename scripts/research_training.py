@@ -31,6 +31,27 @@ def synthetic():
     return rows(5, 19), rows(50, 6)
 
 
+def representative(tokenizer=None) -> tuple[list, list]:
+    """Deterministic letter sequences. Cross-check actual tokenization against pinned IDs."""
+    rng = random.Random(1729)
+
+    def group(lengths: tuple[int, ...]) -> list:
+        rows, expected = [], []
+        for i, length in enumerate(lengths):
+            letters = [rng.randrange(26) for _ in range(length)]
+            expected.append(document([1037+x for x in letters], i % 2, "synthetic"))
+            if tokenizer is not None:
+                rows.append(dict(text=" ".join(chr(97+x) for x in letters),
+                                 label=i % 2, language="synthetic"))
+        if tokenizer is not None:
+            require(prepare_documents(rows, tokenizer) == expected, "Fixture tokenization drift")
+        return expected
+
+    return (group((4, 12, 33, 64, 91, 125, 126, 127, 151, 220, 221, 315, 504,
+                   768, 992, 1442, 1443, 1535, 1536)),
+            group((9, 126, 127, 400, 1443, 1536)))
+
+
 def tensor_batch(inputs, device):
     padded, masks, _ = batches.pad([(ids, 0) for ids in inputs])
     return torch.tensor(padded, device=device), torch.tensor(masks, device=device)
@@ -41,6 +62,7 @@ def logits(net, inputs, device):
     with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device == "cuda"):
         values = net(input_ids=ids, attention_mask=mask).logits
     require(values.device.type == device and values.shape == (len(inputs), 2)
+            and (device != "cuda" or values.dtype == torch.bfloat16)
             and torch.isfinite(values).all().item(), "Invalid logits")
     return values.float()
 
@@ -143,13 +165,19 @@ def real(cfg, resume):
 
 
 def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None, budget=None):
-    require(cfg == life.plan() and seed in cfg["training"]["seeds"], "Plan")
+    require(run.encode(cfg) == run.encode(life.plan()) and seed in cfg["training"]["seeds"], "Plan")
     if mode == "real":
         life.real_gate(cfg)
         require(device == "cuda", "CUDA required")
     elif mode == "gpu-fixture":
         require(device == "cuda" and budget is not None and parent is None
                 and (train, valid) == synthetic(), "GPU fixtures only")
+    elif mode == "qualification":
+        require(device == "cuda" and seed == 1729 and budget is not None
+                and (train, valid) == representative() and interrupt in (None, 1)
+                and (parent is None or interrupt is None and parent.split(":")[1:2] == ["1"])
+                and sum(p.numel() for p in net.parameters()) == 66955010
+                and all(p.dtype == torch.float32 for p in net.parameters()), "Qualification only")
     else:
         require(mode == "synthetic" and device == "cpu" and (train, valid) == synthetic()
                 and sum(p.numel() for p in net.parameters()) < 50000, "Fixture contract")
@@ -162,7 +190,10 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
         t.update(eval_every_updates=1, max_updates_per_seed=6, precision="fp32")
     if mode == "gpu-fixture":
         t.update(eval_every_updates=4, max_updates_per_seed=4)
+    if mode == "qualification":
+        t.update(eval_every_updates=1, max_updates_per_seed=3)
     identity = dict(plan=life.PIN, mode=mode, seed=seed, dataset=identities(train, valid),
+                    train_size=len(train),
                     parameters=sum(p.numel() for p in net.parameters()), training=t,
                     torch=str(torch.__version__), source={p.name: env.sha(p) for p in
                         sorted((env.ROOT/"scripts").glob("research_*.py"))})
@@ -178,6 +209,11 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
                 and state["epoch"] < t["max_epochs"], "Already stopped")
         state["references"].append(parent)
         budget.start -= state["elapsed"]
+        if mode == "qualification":
+            last = state["history"][-1]
+            replay = validate(net, valid, device, cfg["evaluation"], budget)
+            require(run.encode(replay) == run.encode([last["validation_loss"], last["validation"]]),
+                    "Resume validation drift")
     report = dict(identity=identity, parent=parent, before=before, state=state,
                   revision=subprocess_revision(), stopped="limit")
     interval = t["eval_every_updates"]
@@ -212,8 +248,14 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
             val_loss, result = validate(net, valid, device, cfg["evaluation"], budget)
             record.update(validation_loss=val_loss, validation=result)
             stopped = advance(state, val_loss, t["patience"])
-            state["elapsed"] = budget.check()["elapsed"]
-            ref = life.checkpoint(root, identity, state, net, opt, scheduler, cap)
+            sample = budget.check()
+            if mode == "qualification":
+                # FP32 parameters plus two Adam moments need ~0.75 GiB. Reserve 1 GiB.
+                require(sample["free_disk"] >= (cfg["budget"]["min_free_disk_gib"]+1)*env.GIB
+                        and sample["ram"]["available"] >= (cfg["budget"]["min_free_system_gib"]+1)*env.GIB,
+                        "Checkpoint headroom")
+            state["elapsed"] = sample["elapsed"]
+            ref = life.checkpoint(root, identity, state, net, opt, scheduler, cap, budget)
             budget.check()
             state["references"].append(ref)
             print("Committed synthetic boundary", ref, flush=True)
