@@ -143,3 +143,98 @@ samples do not establish continuous minima. No actual exhaustion or
 timeout occurred. Limit trips and unavailable CUDA were mocked. No
 full-length 16-window stress, accuracy, fairness or real-data inference
 claim follows from this experiment.
+
+## M19-O | Synthetic recovery protocol
+
+The [predeclared comparison](DECISIONS.md#m19-o-2026-12-26) extends
+K/L with an isolated supervisor. The command is
+`.\.venv\Scripts\python.exe -IBS scripts\research_qualification.py`.
+It takes no input paths, seed overrides or external checkpoints. Each
+invocation creates fresh private directories and requires separate GPU
+authorization. It uses the M17 environment, offline model loader and
+the shared document optimizer. The supervisor times subprocess startup,
+checkpoint writes and exit. It caps A at 600 seconds, shares another
+600 seconds across both B workers and caps the whole comparison at
+1,800 seconds. No retry. Preflight 55 GiB free per worker, 30 GiB disk
+and 2 GiB host RAM floors, one extra GiB of each before checkpointing.
+The allocator fraction is capped at 78% on this 6 GiB GPU. The 4.8 GiB
+reserved limit and native CUDA BF16 requirement remain in force.
+
+Seed 1729 generates space-separated letters with alternating binary
+targets. The verified tokenizer must reproduce the expected window IDs
+and lengths with complete coverage. A warning above 512 tokens occurs
+before chunking. No model input exceeds 128 tokens. Payload lengths
+include 125/126/127, 1,442/1,443 and 1,535/1,536. The 19 training
+documents span 108 windows (seven single-window and twelve multi-window
+documents). Six validation documents span 40 windows. Three training
+and two validation documents reach 16 windows. The ordered fixture digest
+is `0e2a251ef2e6af3a31c7d8a1169ab433dd4fa9eea96a4edfecba279ba4a9e9eb`.
+The 1,537-token negative control must stop before fitting.
+
+As in K/L, forward logits must be BF16 on CUDA. Parameters stay FP32.
+Use the pinned 2 × 8 accumulation and dynamic right padding. The partial
+update uses two microbatches of sizes two and one with denominator three.
+Check finite logits, margins, loss, gradients, updated weights and saved
+Adam state. Validation runs every update for this fixture. Recovery
+also repeats the saved validation before the next update. The checkpoint
+reader verifies canonical metadata, sampler position, history counts,
+selection, ancestry shape, constant schedule and complete hashed files.
+Source fingerprints include every research script. Changing any of them
+invalidates earlier resume identities. Existing evidence stays private.
+
+### Measured on 2026-12-26
+
+NVIDIA GeForce RTX 3050 6GB Laptop GPU, torch 2.16.0+cu132,
+66,955,010 parameters. All six optimizer updates completed within
+budget. Both arms processed 35 training document visits and 211 scanned
+windows. A validated 18 document visits (120 windows). B validated 24
+(160 windows) including the separate six-document parity pass.
+
+| Update | Documents | Windows | Seconds A | Seconds B | Loss | Norm before clipping | Validation loss |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 16 | 83 | 3.0911 | 2.3689 | 0.694983 | 1.515237 | 0.693099 |
+| 2 | 3 | 25 | 0.5852 | 0.7497 | 0.757230 | 3.463547 | 0.694982 |
+| 3 | 16 | 103 | 1.7533 | 1.7640 | 0.690650 | 2.019043 | 0.695463 |
+
+Update durations span document scanning through post-step finite checks,
+excluding validation and writes. All gradients required clipping at 1.
+No nonfinite values or resource trips. Both arms selected step 1,
+then stopped at patience two coinciding with the three-update cap.
+No threshold qualified. Synthetic losses have no accuracy interpretation.
+
+| Worker | Wall seconds | Peak allocated MiB | Peak reserved MiB | Min free GPU MiB | Peak process MiB | Min free RAM MiB | Min free disk GiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A uninterrupted | 101.094 | 1,228.13 | 1,304 | 3,771 | 2,221.24 | 3,883.02 | 123.29 |
+| B through step 1 | 30.016 | 1,212.10 | 1,304 | 3,771 | 2,202.76 | 3,947.51 | 122.55 |
+| B fresh restore and steps 2–3 | 37.375 | 1,229.51 | 1,402 | 3,673 | 2,987.66 | 3,205.98 | 121.05 |
+
+Supervisor comparison time was **174.657 seconds** including child
+startup, checkpoint I/O, process exit and cross-run verification. Worker
+times sum to 168.485 seconds. CUDA allocator peaks and Windows peak
+working sets are high-water marks. Available memory and disk minima
+are cooperative samples including microbatch, validation and checkpoint
+checks. Transient lows between checks remain unknown.
+
+### Recovery outcome
+
+The interrupted worker exited normally after publishing step 1. A new
+interpreter restored it, reproduced validation exactly and processed
+the remaining three documents of epoch 0 before entering epoch 1.
+The three (epoch, next offset, stale count) tuples were (0,16,0),
+(1,0,1) and (1,16,2). Both arms had identical optimizer and scheduler
+counters, learning rates, Python and NumPy RNG, history including
+validation metrics, selection and cursor. Each pair of independent
+803,518,504-byte state files matched byte for byte. Each contained 104
+FP32 parameter tensors, both Adam moments and a step scalar per parameter,
+plus CPU and CUDA RNG. Final parameter difference was exactly zero.
+
+| Step | Shared state SHA-256 |
+| --- | --- |
+| 1 | `f3b58484c09cdde738370a61466f7f6ce5a274a5a1ff9cdc8ef4acce3c6ffdf9` |
+| 2 | `e866d79bf26b1df1027b0df292831dc3222ce6ad79ed4c44bf5cf6a22478a29a` |
+| 3 | `338c782f6f28da139ca9a38f974cd44366ca5112e6905973aaeaf4f503b3cef9` |
+
+This establishes controlled replay at one complete boundary on this
+machine. Physical power loss, abrupt termination mid-write, sustained
+loads and other seeds or hardware remain unverified. See
+[readiness](M19_READINESS.md) for outstanding gates.

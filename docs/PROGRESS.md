@@ -1453,3 +1453,84 @@ session or decision inspected. Independent verification remains pending.
   passed 94 tests including hidden Windows Tk integration. `git diff --check`
   passed. Real completed exports, keyboard-only walkthrough, adjudication,
   independent support and full-size restart equivalence remain unverified.
+
+## M19-O | Engineering qualification, 2026-12-26
+
+- Intake via `git branch --show-current`, `git rev-parse HEAD`,
+  `git status --short --branch`, `git show-ref --heads --tags` and
+  `git rev-parse origin/develop/v2.0 'v1.0.0^{commit}'` found clean
+  develop/v2.0 at 5b91af569d4921a9f8f2c3d1bcf5adaee0f7c4a9 matching
+  local upstream. No fetch. Main and tag matched the V1 inventory.
+  `git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+  passed. Read-only `.\.venv\Scripts\python.exe -IBS -` preflight hit
+  Git ownership refusal in the sandbox. Owner-context retry with no
+  permission changes passed check_workspace(), verify_python(), lock
+  inventory (55 plus pip), six frozen files, two distinct backup copies,
+  model.verify() (seven assets) and plan() with both gates false.
+  No real membership, annotation or sealed inputs opened.
+- Evidence verification and predeclaration before CUDA execution.
+  With plugin autoload disabled and fresh process-local TMP/TEMP,
+  `.\.venv\Scripts\python.exe -B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_authorization.py tests/test_research_training.py`
+  passed 62 in 0.57 s. `.\.venv\Scripts\python.exe -IBS scripts\research_training.py real`
+  stopped with ValueError as required. No actual approval created.
+  [Recovery criteria](DECISIONS.md#m19-o-2026-12-26) fixed before runs.
+- Pre-CUDA failure and regression checks used
+  `$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'; $env:TEMP=New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString())); $env:TMP=$env:TEMP`
+  and `.\.venv\Scripts\python.exe -B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_training.py tests/test_research_authorization.py tests/test_research_qualification.py tests/test_research_pilot.py tests/test_research_quality.py tests/test_research_expansion.py tests/test_research_sampling.py`.
+  177 passed in 12.66 s, zero failures or skips. Includes controlled
+  RAM, disk, VRAM, timeout and CUDA absence tests. No forced OOM.
+- Ran `.\.venv\Scripts\python.exe -IBS scripts\research_qualification.py`
+  once in owner context for exclusive sibling writes. [Results and
+  telemetry](M19_INFRASTRUCTURE.md#measured-on-2026-12-26). Three workers,
+  174.657 s through comparison, no limits tripped. Each tokenizer warned
+  above its native sequence length before bounded windowing. Both arms
+  completed three updates, exact parity at each checkpoint and step 1
+  selection. Summary reference
+  `m19-20261226T121619Z-fe7b4a537af5:ecfddb0184a513d040db9f12746c387fd4532ab4c0af851263c02d16e28cf99c`.
+  Read-only `.\.venv\Scripts\python.exe -IBS -` rechecked summary,
+  manifests, completion markers, script digests and states with
+  boundaries(), comparable(), safetensors header counts and
+  filecmp.cmp(shallow=False) on distinct files. All three pairs matched.
+- Because checkpoint writing and restoration are shared,
+  `.\.venv\Scripts\python.exe -IBS scripts\research_training.py synthetic`
+  ran once with GPU hidden in owner context. Six-update CPU regression
+  passed, selecting step 4 and reproducing the G–J final state hash.
+  Budget readings 0.563 s full, 0.546 s recovered including saved
+  elapsed time. Whole CPU command wall time was not instrumented.
+  Private summary
+  `m19-20261226T121732Z-03f82a7e2a7c:baff214d8d75cacd05caee641832f4589db02b216cc6db80ca6bba0f9e0e7565`.
+- Final rerun of the same seven-file Pytest command passed 177 in
+  5.53 s with zero failures or skips. Read-only owner-context intake
+  checks passed again, including both inventories, all six frozen files,
+  both backups and seven pretrained files. `git rev-parse HEAD '@{u}' main refs/tags/v1.0.0 'v1.0.0^{commit}'`
+  unchanged. V1 diff above, `git diff --exit-code HEAD -- configs/m19_training_plan.json requirements-m17.lock`,
+  `git diff --cached --exit-code` and `git diff --check` passed.
+  No live membership or packet rechecks, real or sealed record access,
+  owner session access, power-loss tests, unrelated application suites
+  or later missions. Both gates remain false.
+  [Readiness and unresolved conditions](M19_READINESS.md#m19-o-status-and-conditions-before-m19-p).
+
+### M19-O owner acceptance and local commit checks
+
+Owner accepted the synthetic engineering scope subject to verification.
+At 5b91af569d4921a9f8f2c3d1bcf5adaee0f7c4a9 on develop/v2.0,
+`git status --porcelain=v1 -uall` and `git diff --cached --exit-code`
+confirmed only the ten authorized paths and an empty index diff. The
+verifier uses interfaces already present at baseline. The qualification
+commit supplies the remaining code before the documentation commit.
+
+- Repeated the seven-file Pytest command above with the same isolation.
+  177 passed in 4.62 s, zero failed or skipped. The real command again
+  rejected execution with exit 1. Both authorization flags remain false.
+- Read-only `.\.venv\Scripts\python.exe -IBS -` checks matched the
+  pinned GPU summary, three worker identities, budget readings, six
+  updates, source digests, fixture identity and D71 comparisons. All
+  three state pairs matched byte for byte, including all Adam step
+  counters. No new GPU experiment or training.
+- Repeated the protected ref, frozen file, backup, dependency, model
+  and configuration checks above. Private runs are ignored by the
+  sibling checkout. `.\.venv\Scripts\python.exe -IBS scripts\validate_ballots.py verify`
+  verified both original 324-item packets and blanks. Owner session
+  file metadata matched before and after checks without reading any
+  annotation contents. No sealed access. Training and later missions
+  remain blocked pending separate approvals.

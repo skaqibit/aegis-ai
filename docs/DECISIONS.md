@@ -189,3 +189,11 @@ and reference any entry it supersedes.
 | D67 | Align only complete, validated owner exports by alias and emit intra-reviewer aggregates. | Randomized order varies by pass. Consistency cannot establish independence or truth. |
 | D68 | Separate stratified draws of retained rows from targeted draws that include holds. | A small probability draw trades precision for coverage. Diagnostic findings have no population interpretation. No persistent selection files are required. |
 | D69 | Keep the exploratory protocol outside executable configuration. | Publisher-label feasibility findings cannot authorize fitting or release. Preserve all current gates. |
+
+## M19-O, 2026-12-26
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D70 | Check a prospective canonical freeze and detached evidence against external pins, observed digests and all six receipt hashes. Keep the real gate closed unconditionally. | Matching bytes cannot establish authorship, independent review or scientific adequacy. Restrict this schema to the original development publisher roles. |
+| D71 | Require exact replay at steps 1, 2 and 3. Interrupt after step 1 at offset 16, exit the worker and continue in a new process after validation parity. | Require identical verified safetensors bytes (all parameters, AdamW state and CPU/CUDA RNG) and canonical equality of identity, scheduler, Python/NumPy RNG, epoch, offset, update, history, best and patience. Ignore only elapsed time, step duration, resource samples and run references. Zero numerical tolerance. Any difference fails qualification. |
+| D72 | Use seed 1729, 19 generated training and six validation documents, validation every update and a three-update cap. | Includes a partial batch, epoch transition, full 16-window coverage and nonzero resume offset. Limit each arm including restart to 600 seconds and the experiment to 1,800 seconds. Preserve partial directories. No real inputs or power-loss claim. |

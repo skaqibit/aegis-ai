@@ -180,3 +180,63 @@ The [development analysis](M19_REVIEW_ANALYSIS.md) and optional short
 passes do not resolve the pending family or independent review gates.
 The [exploratory proposal](M19_EXPLORATORY_PROTOCOL.md) is inactive.
 No new population, label policy, threshold or execution is approved.
+
+## M19-O status and conditions before M19-P
+
+| Decision | Status on 2026-12-26 |
+| --- | --- |
+| Engineering qualification | Pass within the [fixed synthetic protocol](M19_INFRASTRUCTURE.md#m19-o--synthetic-recovery-protocol). Full-size 16-window workloads, partial accumulation and fresh-process continuation matched the predeclared criteria. |
+| Exploratory fitting | Blocked. The N4 proposal remains inactive. No approval, real-data execution or threshold change. |
+| Independently validated research | Blocked. No adjudicated freeze, established independent support, authorized independent evaluation or release evidence. |
+
+### What evidence verification establishes
+
+`scripts/research_authorization.py` is an offline consistency check
+with no CLI, file discovery or execution capability. Its prospective
+freeze references the disabled plan by SHA-256 and inherits its exact
+resource constraints. Both canonical documents must explicitly say
+authorized with JSON boolean true. Both must match separately trusted
+digests. Evidence must name the exact config digest and bind distinct
+nonempty receipt bytes for every required gate. Exact reconstruction
+rejects missing and extra fields, duplicate keys, noncanonical encodings,
+wrong types, independent access and budget changes.
+
+The verifier compares the supplied observed snapshot to the pinned
+configuration, including manifest and code digests, ordered membership
+and source digests, counts, bootstrap lock, weights and tokenizer.
+Only Miraoui training and Karotra validation fit this schema. It rejects
+identical partition fingerprints and validation totals below 150.
+The current diagnostic plan has only 95 validation rows. The Deniz
+extension needs a new reviewed schema and explicit population approval.
+
+Synthetic tests supplied all inputs in memory. There are no live approval
+pins. The verifier assumes independently derived snapshot fingerprints
+and trusted receipt pins. It cannot authenticate an approver, interpret
+receipt content, establish disjoint families or prove class support.
+Those checks and a verified link to the exact bytes consumed by a future
+runner require separate review. Nothing calls this checker to authorize
+training. The pinned real gate still rejects execution before loading
+data or initializing the framework.
+
+### Outstanding work
+
+Require explicit owner acceptance of M19-O and separate scope and
+approval before M19-P. Any proposal to fit even exploratory data must
+retain the checklist above and resolve these items first.
+
+- Establish a trusted approval process, independently verify all
+  receipts and provenance and freeze a new immutable population and
+  plan. Recheck rights, exclusions, family and cross-window isolation,
+  label policy, training and validation identities and comparator pins.
+- Complete independent human review, adjudication, privacy resolution,
+  conflict and semantic tail review. M19-N2 is postponed. Solo review
+  cannot supply independent evidence. The [group sensitivity](M19_REVIEW_ANALYSIS.md)
+  of 51 positives and 92 negatives still falls eight negatives short,
+  even before unresolved exclusions. Reassess support per decision
+  population and review fairness, language and long-input coverage.
+- Review multi-seed routing and persistent, cumulative time and storage
+  accounting across independent invocations, including startup and I/O.
+  The M19-O supervisor only shares deadlines within one comparison.
+  Review sustained resource use, crash durability and latency separately.
+  Reconcile N4's descriptive-only threshold rule with any later proposal.
+  No independent test, promotion or deployment approval follows.
