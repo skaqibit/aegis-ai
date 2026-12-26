@@ -2,6 +2,8 @@
 import hashlib
 import json
 import math
+import os
+from pathlib import Path
 import random
 import re
 import shutil
@@ -92,6 +94,23 @@ def schedule(size, epoch, seed):
     return ids
 
 
+def publish_checkpoint(temp: Path, step: int, metadata: dict) -> str:
+    """Flush each component before making a completed boundary visible by rename."""
+    root = temp.parent
+    require(root.parent == run.RUNS and temp.resolve() == temp
+            and temp.name == f".partial-{step}" and step > 0, "Invalid staging path")
+    dest = root / f"step-{step}"
+    file = temp / "state.safetensors"
+    require(not dest.exists() and file.resolve() == file and file.stat().st_nlink == 1
+            and file.stat().st_size > 0, "Incomplete checkpoint")
+    digest = run.complete(temp, metadata | dict(weights=env.sha(file)))
+    for path in (file, temp/"manifest.json", temp/"COMPLETE"):
+        with path.open("r+b") as stream:
+            os.fsync(stream.fileno())
+    temp.rename(dest)
+    return f"{root.name}:{step}:{digest}"
+
+
 def checkpoint(root, identity, state, net, optimizer, scheduler, cap, budget=None):
     import numpy as np
     import torch
@@ -120,10 +139,8 @@ def checkpoint(root, identity, state, net, optimizer, scheduler, cap, budget=Non
         budget.check()
     numpy_state = list(np.random.get_state())
     numpy_state[1] = numpy_state[1].tolist()
-    digest = run.complete(temp, dict(identity=identity, cursor=state, scheduler=scheduler.state_dict(),
-                                     rng=random.getstate(), numpy=numpy_state, weights=env.sha(file)))
-    temp.rename(dest)
-    return f"{root.name}:{step}:{digest}"
+    return publish_checkpoint(temp, step, dict(identity=identity, cursor=state,
+                              scheduler=scheduler.state_dict(), rng=random.getstate(), numpy=numpy_state))
 
 
 def check_schedule(saved, step: int, lr: float):

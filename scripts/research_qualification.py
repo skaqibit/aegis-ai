@@ -32,14 +32,12 @@ class Monitor(life.Budget):
         return sample
 
 
-def worker(stage: str, parent: str | None) -> None:
+def initialize(cfg: dict, seed: int):
     require(sys.flags.isolated and Path.cwd() == env.LAB and Path(sys.prefix) == env.VENV
             and os.environ.get("HF_HUB_OFFLINE") == "1"
             and os.environ.get("CUBLAS_WORKSPACE_CONFIG") == ":4096:8"
-            and stage in ("full", "interrupt", "resume")
-            and (stage == "resume") == (parent is not None), "Invalid worker")
+            and seed in cfg["training"]["seeds"], "Invalid worker")
     sys.addaudithook(gpu.deny_remote)
-    cfg = life.plan()
     budget = Monitor(cfg)
     life.model.verify()
     import torch
@@ -51,12 +49,21 @@ def worker(stage: str, parent: str | None) -> None:
             "Unexpected GPU")
     torch.use_deterministic_algorithms(True)
     training.torch = pilot.torch = torch
-    seed = cfg["training"]["seeds"][0]
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     net, tokenizer, _ = pilot.initialize(training.batches.Settings(seed=seed))
     train, valid = training.representative(tokenizer)
+    return net, train, valid, budget
+
+
+def worker(stage: str, parent: str | None) -> None:
+    require(stage in ("full", "interrupt", "resume")
+            and (stage == "resume") == (parent is not None), "Invalid worker stage")
+    cfg = life.plan()
+    seed = cfg["training"]["seeds"][0]
+    net, train, valid, budget = initialize(cfg, seed)
+    torch = training.torch
     try:
         ref, _ = training.fit(net, train, valid, cfg, seed, "cuda", "qualification",
                               parent, 1 if stage == "interrupt" else None, budget)

@@ -164,16 +164,24 @@ def real(cfg, resume):
         del net
 
 
-def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None, budget=None):
+def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None, budget=None,
+        *, attempt: Path | None = None, experiment: str | None = None):
     require(run.encode(cfg) == run.encode(life.plan()) and seed in cfg["training"]["seeds"], "Plan")
+    managed = mode == "orchestration"
+    if managed:
+        require(attempt is not None and attempt.parent == run.RUNS and attempt.resolve() == attempt
+                and attempt.is_dir() and not any(attempt.iterdir()) and experiment
+                and (seed == 2718 or parent is None and interrupt is None), "Attempt mismatch")
+    else:
+        require(attempt is None and experiment is None, "Unexpected orchestration")
     if mode == "real":
         life.real_gate(cfg)
         require(device == "cuda", "CUDA required")
     elif mode == "gpu-fixture":
         require(device == "cuda" and budget is not None and parent is None
                 and (train, valid) == synthetic(), "GPU fixtures only")
-    elif mode == "qualification":
-        require(device == "cuda" and seed == 1729 and budget is not None
+    elif mode == "qualification" or managed:
+        require(device == "cuda" and (managed or seed == 1729) and budget is not None
                 and (train, valid) == representative() and interrupt in (None, 1)
                 and (parent is None or interrupt is None and parent.split(":")[1:2] == ["1"])
                 and sum(p.numel() for p in net.parameters()) == 66955010
@@ -190,14 +198,16 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
         t.update(eval_every_updates=1, max_updates_per_seed=6, precision="fp32")
     if mode == "gpu-fixture":
         t.update(eval_every_updates=4, max_updates_per_seed=4)
-    if mode == "qualification":
-        t.update(eval_every_updates=1, max_updates_per_seed=3)
+    if mode == "qualification" or managed:
+        t.update(eval_every_updates=1, max_updates_per_seed=2 if managed else 3)
     identity = dict(plan=life.PIN, mode=mode, seed=seed, dataset=identities(train, valid),
                     train_size=len(train),
                     parameters=sum(p.numel() for p in net.parameters()), training=t,
                     torch=str(torch.__version__), source={p.name: env.sha(p) for p in
                         sorted((env.ROOT/"scripts").glob("research_*.py"))})
-    root = run.new_run()
+    if managed:
+        identity["experiment"] = experiment
+    root = attempt if managed else run.new_run()
     opt = torch.optim.AdamW(net.parameters(), lr=t["learning_rate"], betas=tuple(t["betas"]),
                             eps=t["eps"], weight_decay=t["weight_decay"], foreach=False)
     scheduler = torch.optim.lr_scheduler.LambdaLR(opt, lambda _: 1.0)
@@ -208,8 +218,9 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
         require(state["stale"] < t["patience"] and state["update"] < t["max_updates_per_seed"]
                 and state["epoch"] < t["max_epochs"], "Already stopped")
         state["references"].append(parent)
-        budget.start -= state["elapsed"]
-        if mode == "qualification":
+        if not managed:  # Managed workers already receive the remaining wall-time allowance.
+            budget.start -= state["elapsed"]
+        if mode == "qualification" or managed:
             last = state["history"][-1]
             replay = validate(net, valid, device, cfg["evaluation"], budget)
             require(run.encode(replay) == run.encode([last["validation_loss"], last["validation"]]),
@@ -249,7 +260,7 @@ def fit(net, train, valid, cfg, seed, device, mode, parent=None, interrupt=None,
             record.update(validation_loss=val_loss, validation=result)
             stopped = advance(state, val_loss, t["patience"])
             sample = budget.check()
-            if mode == "qualification":
+            if mode == "qualification" or managed:
                 # FP32 parameters plus two Adam moments need ~0.75 GiB. Reserve 1 GiB.
                 require(sample["free_disk"] >= (cfg["budget"]["min_free_disk_gib"]+1)*env.GIB
                         and sample["ram"]["available"] >= (cfg["budget"]["min_free_system_gib"]+1)*env.GIB,
