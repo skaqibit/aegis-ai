@@ -2,6 +2,7 @@
 from dataclasses import asdict, dataclass
 import hashlib
 import re
+import time
 
 from scripts import research_lifecycle as life, research_run as run
 from scripts.research_env import require
@@ -73,3 +74,39 @@ def verify_evidence(config: bytes, evidence: bytes, observed: Snapshot, *,
     require(evidence == run.encode(dict(schema="m19-evidence-1", authorized=True,
                                         config_sha256=config_pin, receipts=hashes)),
             "Evidence drift")
+
+
+@dataclass(frozen=True)
+class ApprovalTrust:
+    """Provision out of band. Never derive the public key or pins from a submission."""
+
+    public_key: bytes
+    experiment: str
+    config_pin: str
+    evidence_pin: str
+
+
+def verify_approval(config: bytes, evidence: bytes, observed: Snapshot, *,
+                    receipts: dict[str, bytes], trust: ApprovalTrust | None,
+                    statement: bytes, signature: bytes, issued: int, expires: int) -> None:
+    """Application-side verification only. No grant, key discovery or runner dispatch."""
+    require(isinstance(trust, ApprovalTrust) and type(trust.public_key) is bytes
+            and len(trust.public_key) == 32, "Missing approval trust")
+    _digest(trust.experiment)
+    require(type(issued) is int and type(expires) is int and 0 < issued <= time.time() < expires,
+            "Approval outside validity period")
+    expected = run.encode(dict(schema="aegis-owner-v1", scope="m19-development-only",
+                               consent=True, independent_access=False, experiment=trust.experiment,
+                               config=trust.config_pin, evidence=trust.evidence_pin,
+                               issued=issued, expires=expires))
+    require(type(statement) is bytes and statement == expected and type(signature) is bytes
+            and len(signature) == 64, "Invalid approval statement")
+    # Only the existing application environment supplies this library.
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    try:
+        Ed25519PublicKey.from_public_bytes(trust.public_key).verify(signature, statement)
+    except InvalidSignature:
+        raise ValueError("Unverified approval") from None
+    verify_evidence(config, evidence, observed, config_pin=trust.config_pin,
+                    evidence_pin=trust.evidence_pin, receipts=receipts)

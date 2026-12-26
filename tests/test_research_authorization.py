@@ -93,3 +93,38 @@ def test_reject_incomplete_or_inconsistent(sample, change):
         sample["observed"] = replace(obs, validation=replace(obs.validation, **fields[change]))
     with pytest.raises(ValueError):
         auth.verify_evidence(**sample)
+
+
+@pytest.mark.parametrize("case", ["consistent", "no-trust", "wrong-key", "damaged", "scope",
+                                  "consent", "expired", "future", "experiment", "receipt", "pin"])
+def test_detached_approval(sample, monkeypatch, case):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    monkeypatch.setattr(auth.time, "time", lambda: 100)
+    ephemeral = Ed25519PrivateKey.generate()
+    key = Ed25519PrivateKey.generate() if case == "wrong-key" else ephemeral
+    trust = auth.ApprovalTrust(key.public_key().public_bytes_raw(), digest(b"fixture-experiment"),
+                               sample.pop("config_pin"), sample.pop("evidence_pin"))
+    issued, expires = (101 if case == "future" else 90), (100 if case == "expired" else 110)
+    statement = run.encode(dict(schema="aegis-owner-v1", scope="other" if case == "scope"
+                                else "m19-development-only", consent=case != "consent",
+                                independent_access=False, experiment=trust.experiment,
+                                config=trust.config_pin, evidence=trust.evidence_pin,
+                                issued=issued, expires=expires))
+    signature = ephemeral.sign(statement)
+    if case == "damaged":
+        signature = bytes(64)
+    elif case == "experiment":
+        trust = replace(trust, experiment=digest(b"another"))
+    elif case == "receipt":
+        del sample["receipts"]["explicit_owner_approval"]
+    elif case == "pin":
+        sample["config"] += b" "
+    sample.update(statement=statement, signature=signature, issued=issued, expires=expires,
+                  trust=None if case == "no-trust" else trust)
+    if case == "consistent":
+        assert auth.verify_approval(**sample) is None
+        with pytest.raises(ValueError):
+            life.real_gate(life.plan())
+    else:
+        with pytest.raises(ValueError):
+            auth.verify_approval(**sample)
