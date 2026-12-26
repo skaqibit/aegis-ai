@@ -51,10 +51,21 @@ button.legend:hover:not(:disabled), .legend[aria-pressed=true] { background: var
 .track .LOW { background: var(--ALLOW) }
 .track .HIGH { background: var(--REVIEW) }
 .track .CRITICAL { background: var(--BLOCK) }
-.readiness .model-id { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 20px }
-.model-id strong { font: 550 13px var(--mono) }
-.model-id .status { color: var(--green) }
+.model-strip, .model-id { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-width: 0 }
+.model-strip {
+  margin-bottom: var(--gap); padding: 9px 16px; background: var(--glass);
+  border: 1px solid var(--edge); border-radius: var(--radius);
+}
+.model-strip .model-id { flex: 1 1 300px }
+.model-strip button { margin-left: auto }
+.model-strip button[aria-disabled=true] { cursor: progress; color: var(--muted) }
+.model-panel .model-id { justify-content: space-between; margin-top: 16px }
+.model-id p { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted) }
+.model-id strong { font: 550 13px var(--mono); overflow-wrap: anywhere }
+.model-id .status { color: var(--green); white-space: normal; padding-left: 4px }
+.model-id .status::before { flex: none }
 .model-id .status:not(.up) { color: var(--amber) }
+.coverage-meter small { display: block; margin-bottom: 8px }
 .readiness dl { margin: 9px 0 0 }
 .readiness dl > div { padding: 10px 0 }
 .readiness dl > div:last-child { border-bottom: none }
@@ -97,9 +108,13 @@ tr:hover td, tr:focus-within td { background: var(--tint) }
 }
 @media (max-width: 1100px) {
   .dashboard { grid-template-columns: minmax(0,1fr) }
-  .dashboard > .stack:last-child { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start }
+  .dashboard > .stack:last-child { grid-row: 1; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start }
 }
 @media (max-width: 760px) {
+  .dashboard .notice { flex-wrap: wrap }
+  .model-strip { padding: 14px 16px 6px }
+  .model-strip button { margin-left: 0 }
+  header .status { white-space: normal; line-height: 1.25 }
   .dashboard > .stack:last-child { grid-template-columns: minmax(0,1fr) }
   .filters strong { width: 100% }
   .filters select { flex: 1; min-width: 0; font-size: 13px; padding-left: 8px }

@@ -1,5 +1,34 @@
 // English source text is the key. Each pair is [Hindi, Bengali].
 export const messages = {
+  'Checking model…': ['मॉडल की जाँच हो रही है…', 'মডেল যাচাই করা হচ্ছে…'],
+  'Last scan request': ['पिछला स्कैन अनुरोध', 'শেষ স্ক্যানের অনুরোধ'],
+  'Last scan result': ['पिछले स्कैन का परिणाम', 'শেষ স্ক্যানের ফলাফল'],
+  'API status unknown': ['API की स्थिति अज्ञात', 'API-এর অবস্থা অজানা'],
+  'Model status unknown': ['मॉडल की स्थिति अज्ञात', 'মডেলের অবস্থা অজানা'],
+  'Detector unavailable': ['डिटेक्टर उपलब्ध नहीं है', 'ডিটেক্টর উপলব্ধ নেই'],
+  'Last inspection failed': ['पिछली जाँच विफल रही', 'শেষ পরীক্ষা ব্যর্থ হয়েছে'],
+  'Check the trusted V1 installation. Restore verified files if needed, restart AEGIS and sign in again.': [
+    'विश्वसनीय V1 इंस्टॉलेशन की जाँच करें। ज़रूरत हो तो सत्यापित फ़ाइलें बहाल करें, AEGIS फिर से शुरू करें और दोबारा साइन इन करें।',
+    'বিশ্বস্ত V1 ইনস্টলেশন যাচাই করুন। প্রয়োজনে যাচাইকৃত ফাইল পুনরুদ্ধার করুন, AEGIS আবার চালু করে সাইন ইন করুন।',
+  ],
+  'A detector reported an error. You can try a new scan. If it fails again, restart AEGIS.': [
+    'एक डिटेक्टर में त्रुटि आई। आप नया स्कैन कर सकते हैं। दोबारा विफल होने पर AEGIS फिर से शुरू करें।',
+    'একটি ডিটেক্টরে ত্রুটি হয়েছে। নতুন করে স্ক্যান করতে পারেন। আবার ব্যর্থ হলে AEGIS পুনরায় চালু করুন।',
+  ],
+  'Readiness could not be confirmed. Check the local service and refresh.': [
+    'तैयारी की पुष्टि नहीं हुई। स्थानीय सेवा की जाँच करें और रीफ़्रेश करें।',
+    'প্রস্তুতি নিশ্চিত করা যায়নি। স্থানীয় পরিষেবা যাচাই করে রিফ্রেশ করুন।',
+  ],
+  'Try a new scan': ['नया स्कैन करें', 'নতুন করে স্ক্যান করুন'],
+  'A scan may have been recorded. Ask the dashboard operator before resubmitting.': [
+    'स्कैन दर्ज हो सकता है। दोबारा भेजने से पहले डैशबोर्ड ऑपरेटर से पूछें।',
+    'স্ক্যান নথিভুক্ত হয়ে থাকতে পারে। আবার পাঠানোর আগে ড্যাশবোর্ড অপারেটরকে জিজ্ঞাসা করুন।',
+  ],
+  'Retained analytics unavailable': ['सहेजे गए स्कैन का विश्लेषण उपलब्ध नहीं है', 'সংরক্ষিত স্ক্যানের বিশ্লেষণ উপলব্ধ নেই'],
+  '{covered} of {total} retained scans · Coverage is not accuracy.': [
+    'सहेजे गए {total} में से {covered} स्कैन · कवरेज सटीकता नहीं दर्शाता।',
+    'সংরক্ষিত {total}টির মধ্যে {covered}টি স্ক্যান · কভারেজ নির্ভুলতার মাপ নয়।',
+  ],
   'Manual sign-in': ['मैन्युअल साइन-इन', 'ম্যানুয়াল সাইন-ইন'],
   'One-time code': ['एक बार का कोड', 'একবারের কোড'],
   'Use the one-time code from M in the launcher.': ['लॉन्चर में M दबाकर मिला एक बार का कोड डालें।', 'লঞ্চারে M চেপে পাওয়া একবারের কোড দিন।'],

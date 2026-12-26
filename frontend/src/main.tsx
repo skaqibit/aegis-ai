@@ -15,6 +15,7 @@ import { ApiError, client, initialApiPort, launchId, validPort, type Api } from 
 import { Session, useRead, useSession } from './data'
 import { SignIn, type Connect } from './pages/SignIn'
 import { Brand, Monogram } from './ui'
+import { ModelStatus } from './ModelStatus'
 import { Dashboard, Monitor } from './pages/Operations'
 import { Playground } from './pages/Playground'
 import { Scanner } from './pages/Scanner'
@@ -107,7 +108,7 @@ function Login({ connect, initialPort, notice }: {
 
 function Navigation({ close, compact, toggle }: { close?: () => void, compact?: boolean, toggle?: () => void }) {
   const { t } = useLocale()
-  const { dashboard, disconnect, api, model } = useSession()
+  const { dashboard, disconnect, api } = useSession()
   return <>
     <div className="line"><Brand />{toggle && <button className="icon desktop" aria-label={t('Toggle sidebar')} aria-expanded={!compact} title={t('Toggle sidebar')} onClick={toggle}>{compact ? <PanelLeftOpen/> : <PanelLeftClose/>}</button>}{close && <button className="icon" aria-label={t('Close navigation')} onClick={close}><X/></button>}</div>
     <nav aria-label={t('Main')}>
@@ -118,8 +119,7 @@ function Navigation({ close, compact, toggle }: { close?: () => void, compact?: 
       </div>)}
     </nav>
     <div className="side-foot">
-      <div className={'node' + (model.data?.ready ? ' ready' : '')}><Cpu/><div><strong>{model.data?.ready ? t('Model ready') : model.error ? t('Status unavailable') : model.data ? t('Model degraded') : t('Checking…')}</strong>
-        <small>{model.data?.model_version ?? '—'}</small></div></div>
+      <ModelStatus view="navigation"/>
       <div className="line"><div><strong>{dashboard ? t('Dashboard') : t('Scan only')}</strong><small>127.0.0.1:{api.port}</small></div>
         <button className="icon" aria-label={t('Disconnect')} title={t('Disconnect')} onClick={disconnect}><LogOut /></button></div>
     </div>
@@ -128,7 +128,7 @@ function Navigation({ close, compact, toggle }: { close?: () => void, compact?: 
 
 function Console() {
   const { t, language } = useLocale()
-  const { dashboard, theme, toggleTheme, health, model, remaining } = useSession()
+  const { dashboard, theme, toggleTheme, health, remaining } = useSession()
   const [compact, setCompact] = useState(false)
   const menu = useRef<HTMLDialogElement>(null)
   const { pathname } = useLocation()
@@ -139,6 +139,7 @@ function Console() {
   useEffect(() => {
     window.scrollTo(0,0)
     menu.current?.close()
+    document.getElementById('content')?.focus({ preventScroll: true })
   }, [current])
   return <div className={'shell' + (compact ? ' compact' : '')}>
     <a href="#content" className="skip" onClick={e => { e.preventDefault(); document.getElementById('content')?.focus() }}>{t('Skip to content')}</a>
@@ -149,16 +150,14 @@ function Console() {
         <button className="icon mobile" aria-label={t('Open navigation')} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu/></button>
         <i className="mobile mark" aria-hidden="true"/>
         <div className="crumb"><span>{t('Console')}</span><ChevronRight/>{current && t(current.title)}</div>
-        <span className={'status ml-auto ' + (health.data ? 'up' : '')}>{health.data ? t('API online') : health.error ? t('API offline') : t('Checking')}</span>
+        <span className={'status ml-auto ' + (health.data ? 'up' : '')}>{health.data ? t('API online') : health.error ? t('API status unknown') : t('Checking')}</span>
         <div className="preferences"><LanguagePicker/><ThemeButton theme={theme} toggle={toggleTheme}/></div>
       </header>
       <main id="content" tabIndex={-1}>
         {remaining !== null && remaining <= 120 && <div className="notice" role="status">
           {t('Session expiring soon. Finish your work and sign in again.')}</div>}
         {!dashboard && <div className="notice">{t('Scan-only access. Dashboard data requires a dashboard token.')}</div>}
-        {(model.error || model.data?.ready === false) && <div className="notice" role="alert">
-          {model.error ? t(model.error.message) : t('Model degraded') + ' · ' + model.data?.detector_status}
-          <button onClick={model.retry}>{t('Check readiness')}</button></div>}
+        {!['/', '/scanner', '/settings'].includes(pathname) && <ModelStatus view="warning"/>}
         <motion.div key={pathname} initial={{ y: 6 }} animate={{ y: 0 }} transition={{ duration: .2, ease: 'easeOut' }}>
           <Routes>
             {pages.filter(p => dashboard || ('shared' in p && p.shared)).map(({path, page: Page}) => <Route key={path} path={path} element={<Page/>}/>)}

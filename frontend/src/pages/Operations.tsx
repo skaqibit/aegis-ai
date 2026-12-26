@@ -4,6 +4,7 @@ import { ArrowRight, Activity, Cpu, Info, ChevronDown, ChartNoAxesColumn, ChartP
 import { Link } from 'react-router'
 import { decision, risk, type EventRow, type Result } from '../contracts'
 import { Load, useRead, useSession } from '../data'
+import { ModelStatus } from '../ModelStatus'
 import { Badge, Evidence, Facts, Heading, Refresh, icons, latency, number, percent } from '../ui'
 
 const DecisionPie = lazy(() => import('../DecisionPie'))
@@ -127,25 +128,19 @@ function Latency({ data }: { data: Result<'analytics'> }) {
   </div>
 }
 
-function Readiness({ data }: { data: Result<'analytics'> }) {
+function Coverage({ data }: { data: Result<'analytics'> }) {
   const { t } = useLocale()
-  const { model } = useSession()
   const covered = data.detector_status_distribution.AVAILABLE
   const fraction = data.total_scans ? covered / data.total_scans : null
   const help = t('Retained scans with one or more matched TF-IDF features. Coverage does not measure accuracy.')
-  return <section className="readiness">
-    <h2 className="panel-title"><Cpu/>{t('System readiness')}</h2>
-    <Load query={model}>{m => <>
-      <div className="model-id"><strong>{m.model_version}</strong>
-        <span className={'status ' + (m.ready ? 'up' : '')}>{m.ready ? t('Model ready') : t('Model degraded')}</span>
-      </div>
-      <Facts items={[[t('ML detector'), t(m.detector_status)], [t('Rule detector'), t(m.heuristic_status)], [t('Engine'), m.engine_version]]}/>
-    </>}</Load>
+  return <>
     <div className="coverage-meter">
       <div className="line"><span>{t('Scans with ML features')}
         <span className="help" tabIndex={0} role="img" aria-label={help}><Info/><span role="tooltip">{help}</span></span>
       </span><b>{fraction === null ? '—' : percent(fraction)}</b></div>
       <div className="track"><div style={{width: (fraction ?? 0) * 100 + '%'}}/></div>
+      <small>{t('{covered} of {total} retained scans · Coverage is not accuracy.')
+        .replace('{covered}', number(covered)).replace('{total}', number(data.total_scans))}</small>
       <div className="line"><span>{t('No ML coverage')}</span><b>{number(data.detector_status_distribution.INSUFFICIENT_COVERAGE)}</b></div>
     </div>
     <details><summary><Activity/>{t('Detector status by scan')}<ChevronDown/></summary>
@@ -153,7 +148,7 @@ function Readiness({ data }: { data: Result<'analytics'> }) {
         ([label, value]) => [t(label as keyof typeof data.detector_status_distribution).replaceAll('_', ' ').toLowerCase(), number(value)]
       )}/>
     </details>
-  </section>
+  </>
 }
 
 export function Dashboard() {
@@ -163,18 +158,25 @@ export function Dashboard() {
     <Heading title={t('Command Center')} description={t('Security overview across all retained scans.')}>
       <div className="actions"><Refresh action={refresh}/><Link className="primary" to="/scanner"><ScanLine/>{t('New scan')}</Link></div>
     </Heading>
-    <Load query={analytics}>{data => <div className="dashboard">
+    <div className="dashboard">
       <div className="stack">
-        <Distribution data={data}/>
-        <section className="events"><div className="line"><h2>{t('Recent events')}</h2><Link to="/monitor">{t('View monitor')}<ArrowRight/></Link></div>
-          <Events items={data.recent_activity.slice(0,5)}/>
+        {analytics.error && <h2>{t('Retained analytics unavailable')}</h2>}
+        <Load query={analytics}>{data => <>
+          <Distribution data={data}/>
+          <section className="events"><div className="line"><h2>{t('Recent events')}</h2><Link to="/monitor">{t('View monitor')}<ArrowRight/></Link></div>
+            <Events items={data.recent_activity.slice(0,5)}/>
+          </section>
+        </>}</Load>
+      </div>
+      <div className="stack">
+        <section className="readiness">
+          <h2 className="panel-title"><Cpu/>{t('System readiness')}</h2>
+          <ModelStatus view="panel"/>
+          {analytics.data && <Coverage data={analytics.data}/>}
         </section>
+        {analytics.data && <RiskPanel data={analytics.data}/>}
       </div>
-      <div className="stack">
-        <RiskPanel data={data}/>
-        <Readiness data={data}/>
-      </div>
-    </div>}</Load>
+    </div>
   </>
 }
 

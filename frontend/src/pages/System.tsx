@@ -5,6 +5,7 @@ import { baseUrl } from '../api'
 import type { Route } from '../contracts'
 import { Load, useRead, useSession } from '../data'
 import { Badge, Facts, Heading, Refresh } from '../ui'
+import { ModelStatus } from '../ModelStatus'
 
 export function Policy() {
   const { t } = useLocale()
@@ -91,10 +92,7 @@ export function Settings() {
           <Load query={health}>{data => <Facts items={[[t('Process'), data.status]]}/>}</Load>
         </section>
         <section><div className="line"><h2 className="panel-title"><Cpu/>{t('Model status')}</h2><Refresh action={model.retry}/></div>
-          <Load query={model}>{m => <Facts items={[
-            [t('Ready'), m.ready ? t('Yes') : t('No')], [t('Detector'), t(m.detector_status)], [t('Heuristics'), t(m.heuristic_status)],
-            [t('Model'), m.model_version], [t('Engine'), m.engine_version],
-          ]}/>}</Load></section>
+          <ModelStatus view="panel"/></section>
       </div>
     </div>
   </>

@@ -4,6 +4,8 @@ import { ArrowRight, LoaderCircle, ScanLine, ClipboardCheck, Trash2, HardDrive, 
 import { type ApiError, type Hint, prepare } from '../api'
 import type { Result } from '../contracts'
 import { useSession } from '../data'
+import { ModelStatus } from '../ModelStatus'
+import { readiness } from '../readiness'
 import { Badge, Evidence, Monogram, Heading, latency, number } from '../ui'
 
 const exampleIcons = { Sorting: FileText, Museum: Landmark, Ambiguous: MessageCircleQuestion }
@@ -15,7 +17,9 @@ const examples = {
 
 export function Scanner() {
   const { t } = useLocale()
-  const { api, model, scanned } = useSession()
+  const { api, model, health, dashboard, scanned } = useSession()
+  const state = readiness(model)
+  const canScan = state === 'ready' || state === 'error'
   const [text, setText] = useState('')
   const [hint, setHint] = useState<Hint>('')
   const [busy, setBusy] = useState(false)
@@ -24,7 +28,7 @@ export function Scanner() {
   const editor = useRef<HTMLTextAreaElement>(null)
   const resultHeading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if ((result || error) && window.matchMedia('(max-width: 760px)').matches) {
+    if ((result || error) && (document.activeElement === document.body || window.matchMedia('(max-width: 760px)').matches)) {
       resultHeading.current?.focus()
     }
   }, [result, error])
@@ -36,7 +40,7 @@ export function Scanner() {
   }
   async function analyze(e: FormEvent) {
     e.preventDefault()
-    if (issue || busy || !model.data) return
+    if (issue || busy || !canScan) return
     setBusy(true)
     setError(undefined)
     setResult(undefined)
@@ -45,11 +49,13 @@ export function Scanner() {
       scanned()
     } catch (err) {
       setError(err as ApiError)
+      health.retry()
       model.retry()
     } finally { setBusy(false) }
   }
   return <>
     <Heading title={t('Threat Scanner')} description={t('Inspect a single input with the local hybrid firewall.')}/>
+    <ModelStatus view="scanner"/>
     <div className="scanner">
       <section className="composer"><form onSubmit={analyze}>
         <div className="line"><h2 className="panel-title"><TextCursorInput/>{t('Prompt input')}</h2>
@@ -81,17 +87,21 @@ export function Scanner() {
         <p className="hint">{t('The hint selects the example language. It does not change detection. Mixed text is accepted.')}</p>
         <div className="submit-row">
         <kbd title={t('Scanner shortcut')}>Ctrl / ⌘ + Enter</kbd>
-        <button className="primary" aria-keyshortcuts="Control+Enter Meta+Enter" disabled={busy || !!issue || !model.data}>{busy ? <><LoaderCircle className="spin"/>{t('Analyzing…')}</> : <><ScanLine/>{model.data?.ready === false ? t('Try a scan while degraded') : t('Analyze input')}<ArrowRight/></>}</button>
+        <button className="primary" aria-keyshortcuts="Control+Enter Meta+Enter" disabled={busy || !!issue || !canScan}>{busy ? <><LoaderCircle className="spin"/>{t('Analyzing…')}</> : <><ScanLine/>{state === 'error' ? t('Try a new scan') : t('Analyze input')}<ArrowRight/></>}</button>
         </div>
         <p className="hint"><HardDrive/>{t('Local inspection only. Completed scans retain metadata.')}</p>
       </form></section>
       <section aria-live="polite" className="result">
-        <h2 ref={resultHeading} tabIndex={-1} className="panel-title"><ClipboardCheck/>{t('Inspection result')}</h2>
+        <h2 ref={resultHeading} tabIndex={-1} className="panel-title"><ClipboardCheck/>
+          {error ? t('Last scan request') : result ? t('Last scan result') : t('Inspection result')}
+        </h2>
         {error ? <div role="alert" className="notice">{t(error.message)} {t('No verdict received.')}
-          {[0,200,500].includes(error.status) && ' ' + t('A scan may have been recorded. Check events before resubmitting.')}</div>
-          : !result ? <div className="empty stage">{busy ? <LoaderCircle className="spin"/> : <Monogram/>}
+          {[0,200,500].includes(error.status) && ' ' + (dashboard
+            ? t('A scan may have been recorded. Check events before resubmitting.')
+            : t('A scan may have been recorded. Ask the dashboard operator before resubmitting.'))}</div>
+          : !result ? <div className="empty stage">{busy ? <LoaderCircle aria-hidden="true" className="spin"/> : <Monogram/>}
             <strong>{busy ? t('Inspecting input') : t('Awaiting analysis')}</strong>
-            {!busy && t('Run a scan to see the decision and supporting evidence.')}
+            {!busy && canScan && t('Run a scan to see the decision and supporting evidence.')}
             {!busy && <p className="hint">{t('Hindi and Bengali probes matched no features. Mixed text can match only in part.')}</p>}</div>
           : <>
             <div className={'verdict ' + result.decision}><Badge value={result.decision}/>
