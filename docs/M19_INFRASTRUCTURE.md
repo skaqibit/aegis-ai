@@ -238,3 +238,131 @@ This establishes controlled replay at one complete boundary on this
 machine. Physical power loss, abrupt termination mid-write, sustained
 loads and other seeds or hardware remain unverified. See
 [readiness](M19_READINESS.md) for outstanding gates.
+
+## M19-O2 | Sequential synthetic qualification
+
+The [fixed protocol](DECISIONS.md#m19-o2-2026-12-26) uses the existing
+M19-O letter sequences, head initialization and training loop. Each seed
+gets its own shuffle, optimizer, scheduler, RNG streams and checkpoints.
+The orchestrator accepts no input path, real-data mode, seed override
+or alternate resume reference. It leaves the disabled plan untouched.
+
+The primary interpreter runs `scripts/research_orchestration.py` with
+`-IBS`. The single private campaign has three supervisor actions.
+
+| Action | Effect |
+| --- | --- |
+| `start` | Exclusive creation. Run 1729 and the first update of 2718, then return with incomplete results. |
+| `resume` | Replay the journal, validate claims, checkpoints and lineage, and route the next unfinished seed. The planned continuation restores 2718, checks validation parity and finishes before 3141 starts. |
+| `status` | Verify recorded results and print the aggregate, including incomplete attempts. No worker launch. |
+
+The per-workspace lock excludes concurrent supervisors. Private run
+IDs and single-use launch files prevent accidental repeats, including
+when a suffix of journal entries disappears. A second start cannot
+replace an existing directory. There is no reset action. Never delete
+evidence to retry. Replaying a complete, failed or unresolved running
+attempt cannot start another worker. Review partial evidence separately.
+
+### Accounting and publication
+
+The identity binds the plan, ordered fixtures, schedule, model size,
+torch version and research source hashes. A script change stops replay.
+Each canonical event names the preceding digest and has a sequence
+number and content hash in its filename. Write and flush exclusively,
+then rename on the same volume. Reconstruct counts from events, check
+the next seed, parent, remaining allowance and legal transition, and
+reconcile settled events against the private reports and states.
+This assumes a trusted local filesystem. The chain cannot authenticate
+the operator or prevent a privileged replacement of the entire workspace.
+
+Charge a running attempt its seed's entire remaining allowance before
+launch. On successful completion or planned interruption replace that
+reservation with measured monotonic milliseconds rounded up, including
+attempt preflight, worker startup, validation, checkpoint writes, exit
+and immediate read-back verification. Lock acquisition, supervisor setup,
+prior journal verification, final event publication and idle time between
+commands are outside this counter. The parent withholds ten seconds
+from the subprocess timeout for shutdown and read-back. The experiment
+and per-seed ceilings both apply. Failed or unresolved attempts retain
+the full time and storage reservation. Completed update counts only
+include verified boundaries. Unobserved work cannot be inferred.
+
+For each new boundary count logical bytes of safetensors, manifest
+and completion marker exactly once. Exclude allocation overhead, run
+summaries and journal files. Reserve one GiB per outstanding checkpoint.
+Use the M19-O CUDA, RAM and disk guards. Checkpoint components are
+flushed before directory rename. Incomplete staging directories are
+preserved and never used as resume references.
+
+### Durability evidence
+
+Disposable tests used an isolated Python child and synthetic byte
+containers. The child exited itself after a partial state write (81),
+during a manifest write (82) or after component flush immediately before
+rename (83). In every case the previously published files were unchanged
+and the old cursor could be read and verified. Separate tests reject
+missing or corrupted state, manifest and marker, invalid journal records,
+wrong seeds, stale attempts, and inconsistent telemetry. These crashes
+exercise publication and boundary selection. They do not demonstrate
+model continuation after an uncontrolled crash. The full model uses
+controlled interruption. Storage failure, physical power loss and
+filesystem directory durability remain unverified.
+
+An independent test process was refused the supervisor lock while
+held and acquired it after release. An injected journal flush error
+left the prior event intact and an unresolved partial file. Reopen
+refused to launch. The reserved time of stale running or failed
+attempts was retained in fixture tests. Resource failures were injected
+without consuming physical capacity.
+
+### O2 results on 2026-12-26
+
+One RTX 3050 6GB Laptop GPU, 66,955,010 FP32 parameters, BF16 CUDA
+forwards, six updates across four worker processes. No CPU fallback.
+The accepted 128-token dynamic padding, 32-token overlap, 16-window
+ceiling, gradient accumulation, constant AdamW and norm clip 1 applied.
+Each seed processed 19 documents and 108 windows. The partial update
+used three actual documents. All gradients required clipping. Finite
+checks passed for every update and each validation. No threshold was
+selected. Losses only describe synthetic numerical behavior.
+
+| Seed | Step | Documents | Windows | Update seconds | Training loss | Preclip norm | Validation loss |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1729 | 1 | 16 | 83 | 3.047891 | 0.694983 | 1.515237 | 0.693099 |
+| 1729 | 2 | 3 | 25 | 0.529767 | 0.757230 | 3.463547 | 0.694982 |
+| 2718 | 1 | 16 | 103 | 2.734538 | 0.695590 | 1.286874 | 0.686016 |
+| 2718 | 2 | 3 | 5 | 0.553313 | 0.746827 | 6.377694 | 0.702615 |
+| 3141 | 1 | 16 | 100 | 2.691412 | 0.696448 | 1.165370 | 0.683281 |
+| 3141 | 2 | 3 | 8 | 0.375435 | 0.755954 | 7.284348 | 0.682345 |
+
+| Attempt | Charged seconds | Peak allocated MiB | Peak reserved MiB | Minimum free GPU MiB | Peak process MiB | Minimum free RAM MiB | Minimum free disk GiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1729 complete | 42.079 | 1,212.10 | 1,304 | 3,771 | 2,214.04 | 3,377.29 | 119.55 |
+| 2718 interrupted | 31.281 | 1,212.10 | 1,304 | 3,771 | 2,195.14 | 3,533.18 | 118.80 |
+| 2718 resumed | 33.564 | 1,207.10 | 1,400 | 3,675 | 2,980.68 | 2,897.24 | 118.05 |
+| 3141 complete | 33.891 | 1,212.10 | 1,304 | 3,771 | 2,213.89 | 3,644.23 | 116.56 |
+
+| Seed | Outcome | Selected step | Total seconds | Checkpoint bytes |
+| --- | --- | ---: | ---: | ---: |
+| 1729 | Completed | 1 | 42.079 | 1,607,078,124 |
+| 2718 | Completed after planned interruption | 1 | 64.845 | 1,607,078,276 |
+| 3141 | Completed | 2 | 33.891 | 1,607,078,340 |
+| Total | Six verified boundaries | | 140.815 | 4,821,234,740 |
+
+The first supervisor returned an incomplete result with three updates,
+73.360 seconds charged and 2,410,616,067 bytes. The next supervisor
+preserved both earlier attempts and reserved the remaining 568.719
+seconds for 2718. It verified the parent at epoch 0 offset 16, replayed
+validation exactly, and reached epoch 1 offset 0 after the tail. All
+three seeds finished at that cursor. The six validations plus one
+parity pass covered 42 document visits and 280 windows. Training
+covered 57 visits and 324 scanned windows.
+
+Independent status replay reproduced the final summary with no open
+reservation. All six safetensors headers contained the expected parameter
+count, 104 Adam step counters at the corresponding step, moments and
+RNG state. Both 1729 state files matched the earlier M19-O steps 1
+and 2 byte for byte. There was no separate uninterrupted 2718 control.
+No resource trip occurred. Available memory and disk minima are sampled.
+This is a short sequential workload. It does not bound multi-epoch
+runtime, long-duration thermal behavior or real population storage.

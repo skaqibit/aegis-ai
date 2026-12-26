@@ -1534,3 +1534,82 @@ commit supplies the remaining code before the documentation commit.
   file metadata matched before and after checks without reading any
   annotation contents. No sealed access. Training and later missions
   remain blocked pending separate approvals.
+
+## M19-O2 | Synthetic orchestration, 2026-12-26
+
+Clean develop/v2.0 at 11d405672b3f385a6082c914fe96a6c624214fcf
+matched local upstream via `git branch --show-current`, `git status -sb -uall`
+and `git rev-parse HEAD '@{u}' main refs/tags/v1.0.0 'v1.0.0^{commit}'`.
+Protected refs matched. `git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+passed. Owner-context read-only `.\.venv\Scripts\python.exe -IBS -`
+with check_workspace(), verify_python(), inventory(), model.verify(),
+plan() and distinct backup hashes passed both inventories, all six V1
+files, two backups, seven pretrained assets and disabled gates. Private
+runs ignored. 121.05 GiB free disk and 5.27 GiB available RAM. Verified
+the accepted M19-O summary via reference() without replaying its arms.
+
+- D73–D75 and the fixed synthetic workload were recorded before GPU
+  execution. The existing application environment provided cryptography
+  51.0.1. With the same plugin isolation and fresh session TMP/TEMP
+  setup as M19-O, `.\.venv\Scripts\python.exe -B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_authorization.py`
+  passed 49 in 0.74 s. Test keys existed only in memory.
+- Lightweight checks via `.\.venv\Scripts\python.exe -B -m pytest -q --tb=short -p no:cacheprovider tests/test_research_training.py tests/test_research_authorization.py tests/test_research_qualification.py tests/test_research_pilot.py tests/test_research_quality.py tests/test_research_expansion.py tests/test_research_sampling.py tests/test_research_orchestration.py`
+  passed 223 in 8.69 s, then 224 in 8.86 s after adding claim and
+  telemetry reconciliation. No failures or skips. Includes injected
+  subprocess exits during synthetic state staging, manifest writing
+  and before publication, plus journal reopen, corruption, stale worker,
+  duplicate and resource failure checks.
+- In owner context for private sibling writes, ran
+  `.\.venv\Scripts\python.exe -IBS scripts\research_orchestration.py start`,
+  then `.\.venv\Scripts\python.exe -IBS scripts\research_orchestration.py resume`
+  in a new process. A shell orchestration helper failed before dispatching
+  the resume command. Direct dispatch succeeded once. No GPU retries.
+  The tokenizer warned above 512 tokens before chunking, as in M19-O.
+  [Measurements](M19_INFRASTRUCTURE.md#o2-results-on-2026-12-26)
+  cover six updates, four processes, 140.815 charged seconds and
+  4,821,234,740 verified checkpoint bytes. Experiment fingerprint
+  `6d5abd1fd291a2e497e244bbbfb3f7b831b1d9d89f6e007312a2b9a8ba04c5f9`.
+  Final journal digest
+  `12b0c7eb89c9654d53a11a6ce3732bbe6e04dc2af1553ebfeabee89e7a39619d`.
+- `.\.venv\Scripts\python.exe -IBS scripts\research_orchestration.py status`
+  reproduced the completed aggregate. Read-only
+  `.\.venv\Scripts\python.exe -IBS -` checks of the ledger, headers,
+  seeds, steps and storage passed. filecmp.cmp(shallow=False) confirmed
+  both 1729 states equal the corresponding accepted M19-O files.
+- Repeated the eight-file command above after adding the separate-process
+  lock, journal flush and preflight tests. 228 passed in 11.20 s, zero
+  failed or skipped. `.\.venv\Scripts\python.exe -IBS scripts\research_training.py real`
+  rejected execution with exit 1. The intake inventory and protected
+  ref checks passed again. `git diff --exit-code HEAD -- configs/m19_training_plan.json requirements-m17.lock`,
+  `git diff --cached --exit-code` and `git diff --check` passed. Git
+  warned about future LF to CRLF conversion. Raw script fingerprint
+  checks intentionally stop on such byte changes.
+- No real records, sealed inputs, owner annotations or original packets
+  opened. No physical power-loss test, sustained multi-epoch run,
+  application-wide tests, installation, training approval or later
+  mission. [Readiness matrix](M19_READINESS.md#readiness-matrix).
+
+### M19-O2 owner acceptance and local commit checks
+
+At 11d405672b3f385a6082c914fe96a6c624214fcf on develop/v2.0,
+`git status --porcelain=v1 -uall` and `git diff --cached --exit-code`
+confirmed exactly twelve authorized paths and no staged changes.
+The approval interface uses existing baseline dependencies. The
+orchestration commit includes its lifecycle changes, ledger and tests.
+
+- Repeated the eight-file command above with the same isolation.
+  228 passed in 9.85 s with no failures or skips. The real command
+  again rejected execution with exit 1. Both gates remained false.
+- Read-only `.\.venv\Scripts\python.exe -IBS -` checks matched all 27
+  raw research source hashes, the experiment and journal pins, launch
+  claims, manifests, six checkpoint hashes and optimizer counters.
+  The 2718 parent and remaining 568.719 s matched the recorded
+  interruption. Charged time was 140.815 s, peak reserved GPU memory
+  1,400 MiB and checkpoint storage 4,821,234,740 bytes. Both 1729
+  states matched the accepted M19-O files byte for byte. No GPU rerun.
+- Repeated the protected ref, inventory, frozen artifact, backup, model,
+  config, lock and private exclusion checks above.
+  `.\.venv\Scripts\python.exe -IBS scripts\validate_ballots.py verify`
+  verified both 324-item packets and blanks. Owner session and private
+  run metadata stayed unchanged across checks. No annotation contents
+  or sealed records accessed. Acceptance covers synthetic scope only.

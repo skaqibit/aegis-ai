@@ -240,3 +240,62 @@ retain the checklist above and resolve these items first.
   Review sustained resource use, crash durability and latency separately.
   Reconcile N4's descriptive-only threshold rule with any later proposal.
   No independent test, promotion or deployment approval follows.
+
+## M19-O2 | Local trust and engineering readiness
+
+**Training remains disabled.** The [multi-seed supervisor](M19_INFRASTRUCTURE.md#m19-o2--sequential-synthetic-qualification)
+only handles fixed synthetic fixtures. Neither a matching evidence
+bundle nor a valid signature opens the real execution gate.
+
+| Question | Verification boundary |
+| --- | --- |
+| Integrity | M19-O checks canonical bytes, independent config and evidence pins, all six receipt digests, provenance and the supplied snapshot. It cannot establish truth of receipt contents. |
+| Authenticity | The application-side verifier uses the existing cryptography library's Ed25519 public-key verification. A valid signature demonstrates use of a corresponding signing key. It identifies the owner only after trustworthy key enrollment. |
+| Consent | Require a signed versioned statement, explicit consent, exact development-only scope, no independent access, the trusted experiment/configuration/evidence digests and a current validity interval in Unix seconds. |
+| Scientific adequacy | Separate review of rights, adjudication, lineage, family support and protocol remains mandatory even with a valid signature. |
+
+For single-owner use, the owner would generate and retain the private
+key separately, verify the public key fingerprint out of band, and
+provision that public key and independently reviewed pins outside the
+submitted bundle. Fix the experiment identity to the exact reviewed
+population, code, environment, seeds, budgets and intended use. Review
+the displayed scope and expiry before signing. Keep signing access away
+from the runner. Replace or revoke compromised trust configuration before
+further use. A trusted clock and an independent record of approvals
+already consumed are needed for future live use. The interface itself
+does not prevent replay of a valid statement during its validity window.
+
+The tests use ephemeral in-memory test keys. No owner key, identity,
+signed authorization, enrollment store, revocation service or signing
+workflow was created. The isolated training lock remains unchanged.
+Verification runs in the application environment. The future handoff to
+an execution service and its trust configuration require separate review.
+
+### Readiness matrix
+
+| Category | Status after M19-O2 | Evidence or remaining condition |
+| --- | --- | --- |
+| A. Completed engineering | Pass for fixed synthetic scope | [Three seeds](M19_INFRASTRUCTURE.md#o2-results-on-2026-12-26), sequential admission, private checkpoints, planned resume, validation replay, persistent budgets, duplicate prevention, failed and incomplete states, controlled integrity tests and detached signature interface. |
+| B. Partially verified engineering | Bounded evidence | One GPU and one epoch per seed with one interrupted seed. M19-O demonstrated exact continuation for 1729. Controlled staging faults preserve earlier checkpoints. Available resource samples are discontinuous. No physical power-loss or long-duration guarantee. |
+| C. Outstanding engineering | Required before real execution | Bind a reviewed frozen population to the actual bytes consumed, enforce trust and one-use approval, review persistent campaign limits including failed-work reconciliation, full retention, expected duration and validation cadence. Requalify any changed configuration. |
+| D. Scientific blockers | Open | Independent review, adjudication, lawful final use, privacy, semantic tails, source and family isolation, long-input and language support, fairness and comparator protocol. Group sensitivity remains 51 positive and 92 negative, eight negatives short. |
+| E. Owner decisions | Pending | Choose the owner trust anchor and key lifecycle, approve the population, intended exploratory claim, label policy, stop limits and review evidence, then separately authorize an immutable plan. Independent evaluation and promotion require distinct decisions. |
+
+**Exploratory engineering readiness is partial.** The synthetic
+orchestration requirements passed. A separately scoped exploratory
+fit still lacks an approved data binding, operating envelope and live
+consent process. The existing diagnostic plan remains disabled.
+
+### Finite path to a decision
+
+1. Resolve human review and support, including the possible validation
+   deficit. Freeze eligible membership, rights and exclusions or stop.
+2. Have the owner decide whether to pursue the N4 question, choose a
+   trust and revocation process and approve an exact protocol for review.
+3. Independently review the future runner against that freeze. Bind
+   configured trust, receipt verification, one-use approval, training
+   inputs and resource budgets. Include storage estimates and an
+   operator procedure for stale attempts. Test changed paths with
+   synthetic fixtures and review latency and fairness requirements.
+4. Obtain a separate explicit go/no-go decision on an immutable plan.
+   Keep all existing gates closed until then.
