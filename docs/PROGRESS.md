@@ -1696,3 +1696,66 @@ remain on hold. No enrollment, training or independent access authorized.
   `.\.venv\Scripts\python.exe -IBS -` verified 41 added links including
   anchors, nine dependency rows, three proposals, both disabled flags,
   protected refs and the exact four-document scope. No staging or commit.
+
+### M22-A final acceptance
+
+Owner accepted the assessment. Rechecked the four paths, 41 links, M22–M30
+dependencies, research holds, release inventory, backups and refs. The
+staged whitespace check passed. One local documentation commit
+`046ae143a15a47ce21d1684a0eb30bdb944e7cdf` has parent `2656a68`.
+`git write-tree` matched `git rev-parse 'HEAD^{tree}'`.
+`git log -1 --name-status`, `git status --short --branch -uall` and
+`git diff --cached --exit-code` confirmed the correct paths, clean tree
+and empty index diff before M22-B. No remote operation.
+
+## M22-B | V1 readiness and recovery, 2026-12-26
+
+Implemented [shared readiness and recovery](FRONTEND.md#m22-b-readiness-and-recovery)
+for owner review. Dashboard status survives analytics failure. Scanner
+refresh cannot replay a submission. Existing session and scope enforcement,
+V1 decisions, event storage and historical benchmarks remain unchanged.
+Both scientific paths remain NO-GO. Training and independent access remain
+false. No private research access, installation, GPU experiment, live
+provider, new model or subsequent mission.
+
+| Local command from repository root | Outcome |
+| --- | --- |
+| `npm.cmd --prefix frontend test` | Vitest baseline 39 passed. Final 42 passed across four files. |
+| `npm.cmd --prefix frontend run typecheck` and `npm.cmd --prefix frontend run lint` | Both passed. Lint also passed after extending the browser fixture. |
+| `npm.cmd --prefix frontend run build` | TypeScript and Vite passed. Two consecutive final builds produced identical inventories. |
+| `npm.cmd --prefix frontend run e2e` | Baseline two workflows passed with the existing pinned build. |
+| `$env:READINESS_SHOTS='1'; npm.cmd --prefix frontend run e2e` | Final three Playwright workflows passed, no skips. Installed headless Chrome in owner context, isolated local console, offline launcher and synthetic readiness fixture. |
+| `$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'; .\.venv\Scripts\python.exe -B -m pytest -q tests/test_launcher.py -p no:cacheprovider --tb=short` | 21 passed. Disposable launcher state and mocked provider. |
+| `.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"` | 19 verified before and after. Reviewed HTML references, compiled status strings and chunk inventory. Updated only the five changed pins for HTML, entry JS, CSS, translation and dependent chart chunks. |
+
+The ignored `frontend/.cache/readiness/` contains 14 synthetic screenshots.
+Inspected representative desktop and mobile captures in both themes.
+The 320 px partial view retained model status. The 360 px recovery action
+wrapped below the guidance. Checked English, Hindi and Bengali layouts,
+keyboard focus and refresh, blocked shortcuts, one POST despite recovery,
+expired access, scan-only restrictions and sampled text contrast ≥4.5:1.
+640 × 450 emulated the layout width of 200% zoom at 1280 × 900.
+No physical-device, native screen reader or full accessibility certification.
+
+Repeated the M22-A protected checks. Six frozen files, both backups,
+application inventory and protected refs matched. No staged changes.
+Git reported LF to CRLF warnings on working files. M22-B awaited acceptance.
+
+### M22-B final acceptance
+
+Owner accepted the bounded product scope subject to final verification.
+At `046ae143a15a47ce21d1684a0eb30bdb944e7cdf`, `git status -sb -uall`,
+`git diff --check` and `git diff --cached --exit-code` confirmed exactly
+11 implementation, test and asset paths, three documentation paths and
+no staged changes. Rechecked the application inventory, six V1 release
+hashes, two distinct backups, historical refs and both disabled flags.
+No private research access. Both research paths remain NO-GO.
+
+Repeated the unit, typecheck, lint, build, asset and launcher commands
+above. All passed with 42 Vitest tests, 19 verified assets and 21 launcher
+tests. The rebuilt inventory matched the approved manifest exactly.
+With CHECK_LAYOUT and READINESS_SHOTS unset, `npm.cmd --prefix frontend run e2e`
+passed all three Playwright workflows with zero skips. Verified the 14
+existing synthetic screenshots remained ignored and unchanged. Reused
+rendered evidence for both themes. Frontend readiness remains advisory.
+Server enforcement and the documented verification limitations still apply.

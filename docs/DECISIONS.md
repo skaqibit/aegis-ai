@@ -219,3 +219,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D78 | Propose [separate product and scientific tracks](ROADMAP.md#m22-a-coordinated-tracks) while preserving the original mission exits and D76–D77. | V1 diagnostic usability can improve while independent review is unavailable. Operational status, coverage and synthetic checks supply no new quality claims. Both research paths remain NO-GO. |
 | D79 | Recommend shared V1 readiness and recovery guidance first. Retain [existing model and policy boundaries](ARCHITECTURE.md#m22-a-product-assessment). | Current status and analytics are independent reads, but the dashboard couples their presentation. Separate them without changing the API. A new detector would require versioned evidence, compatibility checks, verified rollback and explicit activation. |
+
+## M22-B, 2026-12-26
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D80 | Derive [five readiness states](FRONTEND.md#m22-b-readiness-and-recovery) from the authenticated V1 snapshot independently of liveness, analytics, session state and scan results. | A ready flag requires both detectors available. Contradictions stay unknown. Missing analytics cannot hide model status. Detector state reflects the service and may come from another request. |
+| D81 | Pause Threat Scanner submission on pending, unknown or unavailable status. Permit a deliberate new scan after a detector error. Refresh reads only. | A successful inspection can clear an earlier runtime error. Refreshing cannot establish the fate of a prior POST. Keep uncertain event writes explicit and preserve server decisions and scope. No change to research eligibility or benchmark interpretation. |

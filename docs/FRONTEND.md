@@ -115,6 +115,37 @@ The console does not retry POSTs or save raw input. No sample telemetry is
 used when a route fails. The small evaluation sets and multilingual coverage
 gaps limit generalization. See the [evaluation report](EVALUATION_REPORT.md).
 
+## M22-B readiness and recovery
+
+Navigation, Command Center, Threat Scanner and Settings use the same
+[state rules](../frontend/src/readiness.ts) and [presentation](../frontend/src/ModelStatus.tsx).
+API health only indicates liveness. Model status is the latest authenticated
+snapshot. Neither establishes permission, scan success or accuracy. A status
+refresh replaces the previous snapshot with a checking state. There is no
+background detector poll. Session expiry and reconnection remain separate.
+
+| Display | Evidence and action |
+| --- | --- |
+| Checking model… | Wait for the current status request. The scanner pauses submission. |
+| Model ready | The server returned ready and both detectors reported AVAILABLE. Submit deliberately. |
+| Model status unknown | The read failed, the contract was invalid or the fields were inconclusive. Check the API and connection, then check readiness again. No scan while unknown. |
+| Detector unavailable | The service reports an unavailable detector. The API does not identify the root cause. Check [trusted installation and recovery](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback), restore verified files if needed, restart and sign in again. |
+| Last inspection failed | A detector reported ERROR. This is a service observation, possibly from another request. A new explicit scan may recover. Restart if errors persist. |
+
+**Check readiness** requests health and model status without submitting
+the editor. Settings can refresh each separately. Command Center can show
+usable status when analytics fails and retained activity when status fails.
+Missing analytics produces no counts or coverage estimate. An empty store
+has zero rows and no coverage percentage. Zero matching features on a
+single input suppress its score without marking the service unavailable.
+
+The result panel describes the last submission. A missing response can
+follow an event write. Check Threat Monitor or ask a dashboard operator
+before submitting again. If the console returns to sign-in, verify the
+running instance and reconnect. Never enter a launcher root key in the UI.
+The historical metrics panel is unchanged. Interface translations do not
+establish classifier language support.
+
 ## Verify
 
 ```powershell
@@ -142,6 +173,14 @@ Desktop captures include `login-dark.png`, `login-light.png`, `overview.png`
 series uses `login-1920-*`, `command-1920-*` and `scanner-1920-*`. The
 390 px drawer uses `navigation-390-*`. Separate verdict captures crop
 out the input pane. Earlier M07.2 captures remain under `frontend/.cache/glass/`.
+
+The [readiness workflow](../frontend/e2e/readiness.test.mjs) intercepts
+API traffic and supplies synthetic status and analytics. For optional
+screenshots set `$env:READINESS_SHOTS='1'` for the e2e command in a fresh
+shell. Only that fixture captures the built-in example, with no login
+fields. Keep `frontend/.cache/readiness/` ignored and local. Rebuild and
+verify [launcher assets](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback)
+after intentional production UI changes.
 
 The Playground defaults to local inspection. Provider credentials stay on the
 backend. Compare safeguards unmounts the prompt form, clearing its content and consent.
