@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { ClipboardCheck, MessagesSquare, Trash2 } from 'lucide-react'
-import { prepare, type ApiError } from '../api'
+import { prepareGeneration, type ApiError } from '../api'
 import type { Result } from '../contracts'
 import { useRead, useSession } from '../data'
 import { useLocale } from '../i18n'
 import { Comparison } from './Comparison'
-import { Badge, Evidence, Heading, latency, number } from '../ui'
+import { Badge, Evidence, Heading, InputCount, latency } from '../ui'
 
 const labels = {
   CONFIGURED: 'Configured locally · availability checked on submission',
@@ -50,8 +50,9 @@ function ProtectedPrompt({ busy, setBusy }: { busy: boolean, setBusy: (value: bo
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState<ApiError>()
   const [result, setResult] = useState<Result<'generate'>>()
-  const { length, issue } = prepare(text, '')
   const ready = status.data?.state === 'CONFIGURED'
+  const sendConsent = ready && consent
+  const { length, bytes, issue } = prepareGeneration(text, sendConsent)
   const scan = result?.scan
 
   function edit(value: string) {
@@ -66,7 +67,7 @@ function ProtectedPrompt({ busy, setBusy }: { busy: boolean, setBusy: (value: bo
     setBusy(true)
     edit(text)
     try {
-      setResult(await api.generate(text, ready && consent))
+      setResult(await api.generate(text, sendConsent))
       scanned()
     } catch (err) {
       setError(err as ApiError)
@@ -78,19 +79,19 @@ function ProtectedPrompt({ busy, setBusy }: { busy: boolean, setBusy: (value: bo
       <section className="composer"><form onSubmit={submit}>
         <div className="line"><h2 className="panel-title"><MessagesSquare/>{t('Prompt input')}</h2>
           <button type="button" className="plain" disabled={busy || !text} onClick={() => edit('')}><Trash2/>{t('Clear')}</button></div>
-        <div className="editor"><textarea aria-label={t('Prompt input')} disabled={busy} value={text}
+        <div className="editor"><textarea aria-label={t('Prompt input')} aria-describedby="input-count" disabled={busy} value={text}
           onChange={e => edit(e.target.value)} placeholder={t('Type or paste text to inspect…')}
           spellCheck={false} autoComplete="off" />
-          <div className="line"><small>{number(length)} / 4,096</small></div>
+          <InputCount length={length} bytes={bytes} issue={issue}/>
         </div>
         {issue && length > 0 && <p role="alert">{t(issue)}</p>}
         <p role="status">{status.data ? t(labels[status.data.state]) : status.error ? t(status.error.message) : t('Loading data')}</p>
         {status.error && <button type="button" onClick={status.retry}>{t('Retry')}</button>}
         <label className="consent"><input type="checkbox" disabled={!ready || busy || !!issue}
-          checked={ready && consent} onChange={e => setConsent(e.target.checked)}/>
+          checked={sendConsent} onChange={e => setConsent(e.target.checked)}/>
           {t('Send this prompt once to Google Gemini if allowed. Charges may apply. Exclude secrets and personal data.')}</label>
         <div className="submit-row"><button className="primary" disabled={busy || !!issue || !model.data}>
-          {busy ? t('Analyzing…') : ready && consent ? t('Generate with Gemini') : t('Inspect locally')}
+          {busy ? t('Analyzing…') : sendConsent ? t('Generate with Gemini') : t('Inspect locally')}
         </button></div>
       </form></section>
       <section className="result" aria-live="polite">

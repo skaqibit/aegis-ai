@@ -57,7 +57,7 @@ $headers = @{ Authorization = "Bearer $env:AEGIS_API_KEY" }
 Invoke-RestMethod "$base/health"
 Invoke-RestMethod "$base/models/status" -Headers $headers
 Invoke-RestMethod "$base/scan" -Method Post -Headers $headers -ContentType "application/json" -Body '{"text":"Describe a rainbow."}'`}</pre>
-      <p>{t('Each completed scan creates one metadata event. Send 1–4,096 nonblank Unicode characters. Avoid automatic retries if a response is lost.')}</p>
+      <p>{t('Each completed scan creates one metadata event. Send nonblank text of 1–4,096 Unicode code points. Avoid automatic retries if a response is lost.')}</p>
     </section>
     <section className="reference"><h2 className="panel-title"><Code2/>{t('Endpoints')}</h2>
       {Object.entries(endpoints).map(([path, description]) => <div key={path}><code>{['scan','generate','comparison'].includes(path) ? 'POST' : 'GET'} /{path}</code><p>{t(description)}</p></div>)}

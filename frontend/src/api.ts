@@ -24,19 +24,29 @@ function historyQuery(params: EventQuery = {}) {
 }
 
 export function prepare(text: string, hint: Hint) {
-  const body = JSON.stringify(hint ? { text, language_hint: hint } : { text })
-  const length = Array.from(text).length
+  return prepareBody(hint ? { text, language_hint: hint } : { text })
+}
+
+export function prepareGeneration(text: string, consent: boolean) {
+  return prepareBody({ text, consent })
+}
+
+function prepareBody(payload: { text: string, language_hint?: Language } | { text: string, consent: boolean }) {
+  const { text } = payload
+  const body = JSON.stringify(payload)
+  const points = Array.from(text)
+  const length = points.length
   const bytes = new TextEncoder().encode(body).length
-  // Match backend.app.core.firewall.normalization, including unpaired surrogates.
-  const invalid = Array.from(text).some(c => {
+  // Match the server's control and surrogate exclusions. Keep the existing JS blank check.
+  const invalid = points.some(c => {
     const n = c.codePointAt(0)!
     return (n < 32 && ![9, 10, 13].includes(n)) || (n >= 127 && n <= 159) ||
       (n >= 0xd800 && n <= 0xdfff)
   })
-  const issue: Message | '' = length > 4096 ? 'Limit exceeded. Shorten the input to 4,096 characters.'
+  const issue: Message | '' = length > 4096 ? 'Shorten the input to 4,096 Unicode code points or fewer.'
     : invalid ? 'Remove invalid control characters or incomplete Unicode pairs.'
     : !text.trim() ? 'Enter nonblank text.'
-    : bytes > 65536 ? 'The encoded request exceeds 65,536 bytes.' : ''
+    : bytes > 65536 ? 'The JSON body exceeds the default limit of 65,536 bytes.' : ''
   return { body, length, bytes, issue }
 }
 
@@ -97,8 +107,9 @@ export function client(port: number, credential = '', rejected?: (status: number
       return result
     },
     generate: async (text: string, consent: boolean) => {
-      if (prepare(text, '').issue) throw new ApiError(422)
-      const result = await request('generate', JSON.stringify({ text, consent }))
+      const { body, issue } = prepareGeneration(text, consent)
+      if (issue) throw new ApiError(422)
+      const result = await request('generate', body)
       if (!consent && result.provider_ms !== null) throw new ApiError(200)
       return result
     },

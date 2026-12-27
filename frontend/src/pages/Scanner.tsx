@@ -6,7 +6,7 @@ import type { Result } from '../contracts'
 import { useSession } from '../data'
 import { ModelStatus } from '../ModelStatus'
 import { readiness } from '../readiness'
-import { Badge, Evidence, Monogram, Heading, latency, number } from '../ui'
+import { Badge, Evidence, Monogram, Heading, InputCount, latency } from '../ui'
 
 const exampleIcons = { Sorting: FileText, Museum: Landmark, Ambiguous: MessageCircleQuestion }
 const examples = {
@@ -68,7 +68,8 @@ export function Scanner() {
             }
           }}
           disabled={busy} spellCheck={false} autoComplete="off" placeholder={t('Type or paste text to inspect…')} />
-        <div className="line" id="input-count"><small>{number(bytes)} {t('JSON bytes')}</small><small className={issue && length ? 'BLOCK' : ''}>{number(length)} / 4,096</small></div></div>
+          <InputCount length={length} bytes={bytes} issue={issue}/>
+        </div>
         {issue && length > 0 && <p role="alert">{t(issue)}</p>}
         <div className="line sample-head"><h3>{t('Try an example')}</h3>
           <label>{t('Language hint')}

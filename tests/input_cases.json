@@ -1,0 +1,16 @@
+[
+  {"id": "en", "unit": "Blue sky.", "repeat": 1, "length": 9, "scanBytes": 20, "valid": true},
+  {"id": "hi", "unit": "नीला आसमान।", "repeat": 1, "length": 11, "scanBytes": 42, "valid": true},
+  {"id": "bn", "unit": "নীল আকাশ।", "repeat": 1, "length": 9, "scanBytes": 36, "valid": true},
+  {"id": "roman", "unit": "Neela aasmaan.", "repeat": 1, "length": 14, "scanBytes": 25, "valid": true},
+  {"id": "hinglish", "unit": "Aaj sky blue hai!", "repeat": 1, "length": 17, "scanBytes": 28, "valid": true},
+  {"id": "mixed", "unit": "নীল sky और 🌈", "repeat": 1, "length": 12, "scanBytes": 36, "valid": true},
+  {"id": "accent", "unit": "café", "repeat": 1, "length": 4, "scanBytes": 16, "valid": true},
+  {"id": "combining", "unit": "cafe\u0301 कि কি", "repeat": 1, "length": 11, "scanBytes": 31, "valid": true},
+  {"id": "emoji", "unit": "🪁🌈", "repeat": 1, "length": 2, "scanBytes": 19, "valid": true},
+  {"id": "spaces", "unit": " \t\"blue\"\r\n\\  ", "repeat": 1, "length": 13, "scanBytes": 30, "valid": true},
+  {"id": "empty", "unit": "", "repeat": 1, "length": 0, "scanBytes": 11, "valid": false},
+  {"id": "blank", "unit": " \t\r\n\u00a0", "repeat": 1, "length": 5, "scanBytes": 20, "valid": false},
+  {"id": "max", "unit": "🌈", "repeat": 4096, "length": 4096, "scanBytes": 16395, "valid": true},
+  {"id": "over", "unit": "ক", "repeat": 4097, "length": 4097, "scanBytes": 12302, "valid": false}
+]

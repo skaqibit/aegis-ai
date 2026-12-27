@@ -47,6 +47,17 @@ export function Refresh({ action }: { action: () => void }) {
   return <button onClick={action}><RefreshCw />{t('Refresh')}</button>
 }
 
+export function InputCount({ length, bytes, issue }: { length: number, bytes: number, issue: string }) {
+  const { t } = useLocale()
+  return <div id="input-count">
+    <div className="line">
+      <small className={issue && length ? 'BLOCK' : ''}>{number(length)} / 4,096 {t('code points')}</small>
+      <small>{number(bytes)} {t('JSON bytes')}</small>
+    </div>
+    <p>{t('One visible character can use several Unicode code points. Bytes include the full JSON body in UTF-8.')}</p>
+  </div>
+}
+
 export function Badge({ value }: { value: Decision }) {
   const Icon = icons[value]
   return <span className={'badge ' + value}><Icon />{value}</span>

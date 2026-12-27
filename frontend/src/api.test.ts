@@ -1,10 +1,45 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, client, prepare, validPort } from './api'
+import { ApiError, client, prepare, prepareGeneration, validPort } from './api'
 import { contracts } from './contracts'
+import cases from '../../tests/input_cases.json'
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('local input', () => {
+  it.each(cases)('matches the shared input contract for $id', async row => {
+    const text = row.unit.repeat(row.repeat)
+    const api = client(8000)
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json({}, { status: 413 }))
+    vi.stubGlobal('fetch', fetcher)
+
+    async function check(route: string, input: ReturnType<typeof prepare>, expected: object, overhead: number,
+                         send: () => Promise<unknown>) {
+      expect(input.length).toBe(row.length)
+      expect(input.bytes).toBe(row.scanBytes + overhead)
+      expect(!input.issue).toBe(row.valid)
+      expect(JSON.parse(input.body)).toEqual(expected)
+      if (!row.valid) {
+        await expect(Promise.resolve().then(send)).rejects.toMatchObject({ status: 422 })
+        expect(fetcher).not.toHaveBeenCalled()
+        return
+      }
+      await expect(send()).rejects.toMatchObject({ status: 413 })
+      expect(fetcher).toHaveBeenCalledOnce()
+      const [url, init] = fetcher.mock.calls[0]
+      expect(String(url)).toMatch('/api/v1/' + route)
+      expect(init?.body).toBe(input.body)
+      expect(Buffer.byteLength(input.body)).toBe(input.bytes)
+      fetcher.mockClear()
+    }
+    for (const hint of ['', 'en', 'hi', 'bn'] as const) {
+      await check('scan', prepare(text, hint), hint ? { text, language_hint: hint } : { text },
+        hint ? 21 : 0, () => api.scan(text, hint))
+    }
+    for (const consent of [false, true]) {
+      await check('generate', prepareGeneration(text, consent), { text, consent },
+        consent ? 15 : 16, () => api.generate(text, consent))
+    }
+  })
   it('preserves original whitespace, code points and UTF-8', () => {
     const text = ' \t🌈क\n'
     const input = prepare(text, 'hi')
@@ -19,6 +54,7 @@ describe('local input', () => {
     const spy = vi.fn()
     vi.stubGlobal('fetch', spy)
     expect(() => client(8000).scan(text, '')).toThrow(ApiError)
+    await expect(client(8000).generate(text, true)).rejects.toMatchObject({ status: 422 })
     expect(spy).not.toHaveBeenCalled()
   })
   it.each(['0','65536','123@host','//example.org','80/path','-1'])('rejects invalid ports %#', value => {
