@@ -2,36 +2,42 @@
 .scanner section { background: none; border: none; box-shadow: none; backdrop-filter: none; border-radius: 0; padding-top: 0 }
 .scanner .result {
   border-left: 1px solid var(--edge); display: flex; flex-direction: column; align-self: stretch;
-  border-radius: 0 var(--radius) var(--radius) 0; background-color: color-mix(in srgb, var(--bg) 45%, transparent);
+  border-radius: 0 var(--radius) var(--radius) 0; background: linear-gradient(150deg, color-mix(in srgb, var(--result-tint) 8%, transparent), transparent 64%), var(--glass);
 }
-.composer form > .line:first-child, .result > h2 { min-height: 68px; border-bottom: 1px solid var(--line); margin-bottom: 20px }
+.result > h2.panel-title > svg { color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, transparent) }
+.composer form > .line:first-child, .result > h2 { min-height: 74px; border-bottom: 1px solid var(--line); margin-bottom: 20px }
 .composer .plain { font-size: 12px; margin-right: -6px }
-.editor { background: var(--input); border: 1px solid var(--outline); border-radius: 10px; transition: border-color var(--speed), box-shadow var(--speed) }
-.editor:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--tint) }
+.editor { box-shadow: inset 0 2px 6px var(--editor-shadow); background: var(--input); border: 1px solid var(--outline); border-radius: 10px; transition: border-color var(--speed), box-shadow var(--speed) }
+.editor:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--highlight) }
 .editor textarea { padding: 16px 18px; outline: none; margin: 0; min-height: clamp(212px, 28vh, 360px); border: 0; background: transparent; resize: vertical; font: 14px/1.8 var(--mono) }
-.editor .line { padding: 11px 16px; border-top: 1px solid var(--line) }
+.editor .line { background: var(--track); border-radius: 0 0 9px 9px; padding: 11px 16px; border-top: 1px solid var(--line) }
 .editor small { font: 11px var(--mono) }
 .sample-head { margin: 20px 0 12px }
 .sample-head h3 { margin: 0 }
-.sample-head label { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-size: 12px }
+.sample-head label { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-size: 12px }
 .sample-head select { min-height: 34px; color: var(--fg); padding-block: 6px; font-size: 13px }
-.examples button { font-size: 13px; min-height: 34px; padding: 6px 10px; gap: 7px; box-shadow: none; background: var(--track); border-color: transparent }
-.examples svg { color: var(--muted); width: 15px; height: 15px }
+.examples button { font-size: 13px; min-height: 34px; padding: 6px 10px; gap: 7px; box-shadow: none; background: var(--glass); border-color: var(--edge) }
+.examples svg { color: var(--accent); width: 15px; height: 15px }
 .submit-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 24px }
 .submit-row .primary { min-height: 43px; padding-inline: 18px; font-size: 14px }
-.submit-row kbd { color: var(--muted); font-size: 11px }
+.submit-row kbd { border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 6px; background: var(--glass); padding: 3px 7px; color: var(--muted); font-size: 11px }
 .submit-row + .hint { margin-top: 16px }
 .stage { flex: 1; min-height: 300px; max-width: 40ch; align-self: center; gap: 7px; padding-bottom: 65px }
-.stage .lens { color: var(--accent); width: 154px; height: 134px; margin-bottom: 12px }
+.stage .lens { color: var(--accent); filter: drop-shadow(0 8px 20px var(--highlight)); width: 154px; height: 134px; margin-bottom: 12px }
 .stage strong { font-size: 21px; font-weight: 550; letter-spacing: -.025em }
+.stage:not(:has(svg)) { font-size: 17px; font-weight: 550; color: var(--fg) }
+.stage:not(:has(svg))::before {
+  content: ''; width: 86px; height: 86px; margin-bottom: 12px;
+  background: var(--action); mask: url("/mark-mono.svg") center / contain no-repeat;
+}
 .stage .hint { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--edge) }
 .verdict {
   background: color-mix(in srgb, currentColor 7%, transparent);
   border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
   border-radius: 10px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: space-between; gap: 8px; animation: present .2s ease-out;
+  justify-content: space-between; gap: 8px;
 }
-.verdict .badge { font: 650 23px/1.2 "Geist Variable", sans-serif; padding: 0; gap: 9px; background: transparent; letter-spacing: -.035em }
+.verdict .badge { box-shadow: none; font: 650 23px/1.2 "Geist Variable", sans-serif; padding: 0; gap: 9px; background: transparent; letter-spacing: -.035em }
 .verdict .badge svg { width: 23px; height: 23px }
 .verdict strong { flex-basis: 100%; font-size: 14px; font-weight: 500; color: var(--fg) }
 .verdict-metrics { display: flex; align-items: center; gap: 14px; font: 12px var(--mono); flex-wrap: wrap }
@@ -87,12 +93,17 @@
   .verdict { padding: 13px }
 }
 
-.composer .consent { display: flex; align-items: flex-start; gap: 10px; line-height: 1.6 }
+.composer p[role=status] { margin-top: 18px; font-weight: 560; color: var(--fg) }
+.composer .consent { padding: 13px; background: var(--track); border-radius: 10px; margin-top: 12px; display: flex; align-items: flex-start; gap: 10px; line-height: 1.6 }
 .consent input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 2px 0; accent-color: var(--accent) }
 .result .generated { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow: auto; user-select: text }
 
-.playground-mode { margin-bottom: 16px }
+.playground-mode {
+  margin-bottom: var(--gap); width: fit-content; gap: 5px; padding: 5px;
+  border: 1px solid var(--edge); border-radius: 14px; background: var(--rail-glass);
+}
+.playground-mode button { flex: 1 0 auto; max-width: 100%; background: transparent; box-shadow: none; border-color: transparent; color: var(--muted) }
 .playground-mode button[aria-pressed=true], .examples button[aria-pressed=true] {
   border-color: var(--accent); background: var(--tint); color: var(--accent)
 }
-.composer blockquote { border-left: 3px solid var(--accent); padding: 12px 16px; margin: 24px 0; background: var(--track) }
+.composer blockquote { border-radius: 0 10px 10px 0; border-left: 3px solid var(--accent); padding: 12px 16px; margin: 24px 0; background: var(--track) }

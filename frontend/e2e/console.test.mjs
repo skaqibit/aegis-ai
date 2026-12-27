@@ -11,6 +11,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { checkDashboardContrast } from './contrast.mjs'
+import { inspectGlass } from './glass.mjs'
 
 const host = '127.0.0.1'
 async function freePort() {
@@ -302,6 +303,7 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   await page.locator('.columns button').nth(9).waitFor()
   await page.locator('.recharts-pie-sector').first().waitFor()
   await wide('command')
+  if (process.env.GLASS_SHOTS) await inspectGlass(page, t, process.env.GLASS_SHOTS)
   await link('Threat Monitor').click()
   await visible('Page 1 · 10 of 10 shown')
   await captureBoth('monitor')

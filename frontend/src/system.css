@@ -1,15 +1,16 @@
 .lab { padding: 10px 0 18px }
 .lab h2 { font-size: 19px }
-.population .accent { font: 550 12px var(--mono); color: var(--accent) }
-.population h2 { margin-top: 9px; font-size: 18px }
+.population .accent { font: 600 12px var(--mono); color: var(--accent); background: var(--tint); padding: 4px 8px; border-radius: 7px }
+.population h2 { margin-top: 14px; font-size: 18px }
 .accuracy { margin: 20px 0 0; display: grid; grid-template-columns: 1fr auto; align-items: baseline }
 .accuracy small { color: var(--fg); font-size: 14px }
-.accuracy strong { font-size: 28px; font-weight: 540; letter-spacing: -.045em }
+.accuracy strong { font-size: 29px; font-weight: 540; letter-spacing: -.045em }
 .accuracy .track { grid-column: 1/-1; color: var(--accent); height: 5px; margin-bottom: 4px }
+.accuracy .track > div { background: var(--action) }
 .population dl:last-child { margin-bottom: 0 }
 .population dl > div { padding-block: 9px }
 .matrix { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; font-size: 12px; color: var(--muted) }
-.matrix div { background: var(--track); padding: 12px; border-radius: 6px; overflow-wrap: anywhere }
+.matrix div { background: var(--track); padding: 12px; border-radius: 9px; border: 1px solid var(--line); overflow-wrap: anywhere }
 .matrix strong { display: block; color: var(--fg); font-size: 19px; margin-top: 5px; font-weight: 550 }
 .matrix div:first-child, .matrix div:last-child { background: var(--tint) }
 .probe, .hybrid, section > .actions { margin-top: var(--gap) }
@@ -18,23 +19,35 @@
 .probe dd { font-weight: 600 }
 .policy { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) }
 .guide { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: baseline; margin-top: 24px }
-.guide p { margin: 0 }
+.guide p { margin: 0; color: var(--fg) }
+.policy section:first-child p { background: var(--track); padding: 14px; border-radius: 10px; font-size: 13px }
 .developer { display: grid; gap: var(--gap); grid-template-columns: minmax(0,1fr) minmax(0,1.08fr); align-items: start }
 .developer h2, .policy h2, .settings section > h2 { padding-bottom: 17px; margin-bottom: 16px; border-bottom: 1px solid var(--edge) }
-.code-title { padding: 12px 16px; margin-bottom: 0; border: 1px solid var(--edge); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--elevated) }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 18px; margin: 0 0 16px; line-height: 1.9; border-color: var(--edge); border-radius: 0 0 8px 8px }
+.code-title { padding: 12px 16px; margin-bottom: 0; border: 1px solid var(--edge); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--track); color: var(--fg) }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto; padding: 18px; margin: 0 0 16px; line-height: 1.9; border-color: var(--edge); border-radius: 0 0 8px 8px }
 .reference div { padding: 14px 0; border-bottom: 1px solid var(--line) }
 .reference div:first-of-type { padding-top: 0 }
 .reference div:last-child { border: 0; padding-bottom: 0 }
 .reference p { margin: 4px 0 0; font-size: 13px }
-.reference code { color: var(--accent); font-weight: 560 }
+.reference code { color: var(--accent); font-weight: 600 }
+.settings .stack section > .line { padding-bottom: 14px; border-bottom: 1px solid var(--edge) }
+.settings dl { margin-block: 6px }
+.settings dl > div:last-child { border-bottom: 0 }
+.settings .themes { margin-top: 10px }
 .themes button { min-height: 52px; flex: 1; flex-wrap: wrap; justify-content: start; padding: 12px }
 .themes button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: var(--tint) }
-.swatch { flex-basis: 100%; height: 62px; border-radius: 6px; overflow: hidden; border: 1px solid var(--edge); background: #09090b; display: flex; gap: 6px; padding: 7px }
-.swatch::before, .swatch::after { content: ''; border-radius: 4px; background: #1c1c22; width: 24% }
-.swatch::after { flex: 1; border-top: 6px solid #a5b4fc }
-.swatch.light { background: #ebedf2 }
-.swatch.light::before, .swatch.light::after { background: white; border-color: #4f46e5 }
+.swatch {
+  flex-basis: 100%; height: 72px; border-radius: 8px; border: 1px solid var(--edge);
+  background: linear-gradient(125deg, #13495d, #080d17, #30295a); display: flex; gap: 6px; padding: 8px;
+}
+.swatch::before, .swatch::after { content: ''; border-radius: 5px; border: 1px solid #abd8ff30; background: #162435b0; width: 24% }
+.swatch::after { flex: 1; border-top: 6px solid #22d3ee }
+[data-theme=dark] .swatch.dark { background: linear-gradient(125deg, var(--ambient), var(--bg), var(--bloom)) }
+[data-theme=dark] .swatch.dark::before, [data-theme=dark] .swatch.dark::after { background: var(--rail-glass); border-color: var(--edge) }
+[data-theme=dark] .swatch.dark::after { border-top-color: var(--accent) }
+.swatch.light { background: linear-gradient(125deg, #a5d8f5, #edf2f8, #d5c6f2) }
+.swatch.light::before, .swatch.light::after { background: #fffc; border-color: #39678d35 }
+.swatch.light::after { border-top-color: #005e92 }
 @media (max-width: 1180px) {
   .matrix { grid-template-columns: repeat(4,minmax(0,1fr)) }
   .developer { grid-template-columns: minmax(0,1fr) }

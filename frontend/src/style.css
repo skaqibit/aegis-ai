@@ -18,10 +18,13 @@ html:is(:lang(hi),:lang(bn)) :is(nav a, p, button, select, label, dt, summary) {
   :root { --pad: 17px; --radius: 12px }
   .two { grid-template-columns: minmax(0,1fr) }
   .heading { flex-direction: column; align-items: flex-start; margin-bottom: 20px }
+  .heading > div:first-child { flex: auto }
   .heading .actions { width: 100% }
   .heading .primary { flex: 1 }
   input, textarea { font-size: 16px }
-  .icon { min-width: 38px; min-height: 38px }
+  button:not(.columns button), .icon, .locale select, .sample-head select, select, summary, .heading .primary { min-height: 42px }
+  .icon { min-width: 42px }
+  .heading { overflow-wrap: anywhere }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
