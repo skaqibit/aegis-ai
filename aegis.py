@@ -9,10 +9,15 @@ ROOT = Path(__file__).resolve().parent
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
-from launcher import LaunchError
-from launcher.control import Control, installation_id, user_home
-from launcher.runtime import Service, start
-from launcher.vault import Provider, WindowsStore, configure, optional_provider
+try:
+    from launcher import LaunchError
+    from launcher.control import Control, installation_id, user_home
+    from launcher.runtime import Service, start
+    from launcher.vault import Provider, WindowsStore, configure, optional_provider
+except (ImportError, SyntaxError, OSError):
+    if __name__ != "__main__":
+        raise
+    sys.exit("Launcher files unavailable. Check the trusted checkout and run diagnose.py per README.md.")
 
 
 class Arguments(argparse.ArgumentParser):
@@ -89,10 +94,14 @@ def main() -> int:
         return 0
     except KeyboardInterrupt:
         print("Cancelled.")
+        return 1
     except LaunchError as exc:
         print(str(exc))
     except Exception:
         print("AEGIS could not complete the operation. Check Windows profile access and setup.")
+    if args.action == "start":
+        mode_flag = " --environment" if args.environment else ""
+        print(r"Offline checks from the checkout root: .\.venv\Scripts\python.exe -IBS .\diagnose.py" + mode_flag)
     return 1
 
 
