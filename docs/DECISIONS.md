@@ -241,3 +241,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D85 | Keep [installation diagnostics](WINDOWS_LAUNCHER.md#offline-installation-check) separate from Start, Status and D80–D81. Inspect wheel metadata with the site module disabled. | Missing dependencies can prevent normal imports. Static checks avoid provider storage, database initialization and live probes. They cannot confirm native imports, writes or runtime readiness. Runtime UNKNOWN blocks a healthy result. |
 | D86 | Share bounded file checks with the launcher and use the published V1 training report digest for diagnostic metadata verification. Retain the independent serving loader and existing release recovery policy. | Matching two mutable JSON files cannot establish trust. The reviewed record binds the selected metadata and detector digest without importing model code. No distribution, scientific authorization, application API or frontend changes follow. |
+
+## M22-E, 2026-12-27
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D87 | Supersede D26's page-only filters with [dashboard-only history queries](API_SPECIFICATION.md#events-and-analytics). Keep the existing cursor and make counts opt-in. | Strict v1 clients reject extra response keys. Use the same SQL predicates and cleanup transaction for matches, rank and rows. Later reads can see changed ranks or expired anchors. Keep scan replay prohibited. |
+| D88 | Limit literal search to server-generated event IDs and model and engine versions. Apply filters explicitly and keep global analytics and D80–D81 independent. | No new stored data, content indexing or background reads. Substring matches can scan the table. [Local measurements](PROGRESS.md#history-query-and-sqlite-measurements) support retaining the current schema and indexes. |

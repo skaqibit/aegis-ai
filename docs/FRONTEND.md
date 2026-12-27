@@ -103,7 +103,7 @@ visible even when the disclosure is closed.
 | Command Center | `/analytics`, `/models/status` and `/health`. Retained totals span clients and policies. Review and insufficient coverage can overlap. Latency covers engine work. A dash indicates unavailable data. Refresh for other clients' activity. |
 | Threat Scanner | One deliberate `POST /scan` per submission. The client counts original code points and JSON bytes. Results explain ordered codes, rule signals, detector statuses, risk, versions and engine time. An LR score is uncalibrated and only shown with positive coverage and an available detector. |
 | Security Playground | Dashboard only. Reads local Gemini configuration and submits one protected request. Input edits and submission clear consent. Only screened responses render as inert text. |
-| Threat Monitor | `/events` in pages of ten. Filters apply to the displayed page. Refresh restarts at the newest events when a cursor expires. Times are UTC. The server's default retention is seven days. |
+| Threat Monitor | [Full retained history](#m22-e-retained-event-history) in pages of ten. Filter on the server before pagination. Times are UTC. Default retention is seven days. |
 | ML Laboratory | `/models/metrics` returns four separate offline populations. Single-input timings come from the digest-checked M04 report at build time. The [M07.2 probe](MULTILINGUAL_PLAN.md) is a separate static observation for aegis-m03-v1. |
 | Policy Center | `/policies` describes the active, read-only policy. ALLOW grants no rights. REVIEW holds input. BLOCK stops processing. No execution or approval action exists. |
 | Developer Hub | Endpoint descriptions, synthetic PowerShell requests and a link to development-only Swagger. Running the scan example creates an event. |
@@ -190,7 +190,7 @@ disables CSS transitions and animations. Verdict text appears immediately.
 | --- | --- |
 | Command Center | Inset engine latency, separate status label, detector facts and coverage. Retained analytics may fail independently. |
 | Threat Scanner | Bordered editor with focus ring, tinted results pane and prominent recovery action. Readiness refresh never submits. |
-| Threat Monitor | Stronger filter controls, table headers and metadata rows. Narrow screens stack rows, with details in a scrollable dialog. Filters still apply to the current page. |
+| Threat Monitor | Stronger filter controls, table headers and metadata rows. Narrow screens stack rows, with details in a scrollable dialog. M22-E supersedes page-only filtering. |
 | Security Playground | Grouped mode buttons, explicit consent area and paired panes. The scripted comparison stays labelled. |
 | ML Laboratory | Population tags, matrix cells and accuracy bars keep M03, both M04 populations, the separate probe and M05 distinct. No live performance or research eligibility claim. |
 | Policy Center | Separate policy facts, failure guidance and labelled decision guide. All policy values remain read-only. |
@@ -238,6 +238,50 @@ reduced-transparency fallback. All captures use reduced motion. Keyboard
 focus captures show the editor after Tab from Check readiness. See the
 [verification log](PROGRESS.md#m22-c--aegis-cyber-glass-2026-12-27)
 for sampled contrast, timings and limitations.
+
+## M22-E retained event history
+
+Dashboard operators can apply decision, risk, UTC time and a literal
+event ID, model version or engine version fragment together. Use only
+metadata in search. The GET URL contains the filters. Avoid secrets or
+prompt text. The UI accepts up to 64 visible ASCII characters without
+spaces. Times use the entered UTC minute regardless of the browser zone.
+From includes the boundary. Before excludes it. To include an entire UTC
+day, enter midnight of the following day as Before.
+
+Editing does not issue reads. Apply filters or press Enter in search to
+restart at the newest match. Clear filters restores all retained events.
+Paging pauses during edits. Refresh restarts with the applied filters and
+refreshes dashboard data. Retry repeats a failed read, restarting from
+the newest match for an expired cursor. Session rejection returns to sign-in.
+Queries and cursor history live only in memory. Read keys include the
+filters, cursor and retry revision. Late replies cannot replace a later
+selection. No event polling or extra detail fetch.
+
+The [counted response](API_SPECIFICATION.md#events-and-analytics) separates
+retained events, matches and the range on screen. Page numbers count the
+current navigation steps. Live ranks can move between requests. An empty
+store offers a scan. A filter miss keeps the retained count visible.
+Command Center independently reads all retained analytics. Readiness
+remains independent of either query. Historical laboratory populations
+and timings still come from the pinned reports.
+
+The [synthetic history workflow](../frontend/e2e/history.test.mjs) uses
+intercepted API traffic. Set `$env:HISTORY_SHOTS='1'` for the e2e command
+to capture only this workflow in the ignored `frontend/.cache/history/`
+directory with the other capture switches unset.
+
+| View | Local PNG names |
+| --- | --- |
+| English, 1440 × 1000 | `emerald-en.png`, `pearl-filtered-en.png`, `pearl-no-match.png`, `pearl-error.png` |
+| Hindi, Pearl Glass | `pearl-hi-{768,640,390,320,detail}.png` |
+| Bengali, Midnight Emerald | `emerald-bn-{768,640,390,320,detail}.png` |
+
+Widths are CSS pixels. The 640 × 450 viewport approximates reflow at
+200% on a 1280 × 900 screen. Other narrow views use height 844. The
+detail screenshots show the visible dialog at 320 × 844. Other images
+capture the full document. Keep credentials and real event history out
+of captures.
 
 ## Verify
 

@@ -250,3 +250,18 @@ and [launcher](../frontend/e2e/launcher.test.mjs) use Playwright.
 Separate fixture-only build checks from trusted Windows checks that need
 private assets. A clean clone cannot stand in for the latter. No tracked
 GitHub Actions workflow was found. No suites were run for this assessment.
+
+## M22-E retained history
+
+The [Monitor](FRONTEND.md#m22-e-retained-event-history) now reads the
+[counted event page](API_SPECIFICATION.md#events-and-analytics) through
+the existing dashboard dependency. The page-only behavior above describes
+the M22-A assessment. Only the server filters retained metadata. One
+SQLite transaction covers cleanup, cursor validation, optional population
+counts and the ordered page. The browser holds that page and a stack of
+cursor IDs for backward navigation. Event details reuse the authorized
+row. There is no additional event store or history access for scan scope.
+
+Global analytics and model readiness keep independent reads. Historical
+report consumers do not use query results. See [D87–D88](DECISIONS.md#m22-e-2026-12-27)
+and the [storage tradeoffs](BACKEND.md#sqlite-table-events).

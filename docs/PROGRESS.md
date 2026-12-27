@@ -2026,3 +2026,177 @@ tests. No skips or deselections. This closes the loopback regression gap.
 Fresh offline setup and private archive recovery remain unrehearsed.
 Research remains NO-GO, training authorization FALSE and independent
 evaluation access FALSE. No external publication or subsequent mission.
+
+## M22-E | Retained event history, 2026-12-27
+
+`git status --short --branch`, `git rev-parse HEAD` and
+`git diff --cached --exit-code` confirmed clean develop/v2.0 at
+abb9784bbf773de3b3abefdac1cad1e38b274add, matching cached upstream.
+Read contributor, roadmap, decision, security, architecture, API, backend,
+frontend and launcher records. Traced dashboard authorization, retention,
+schema, analytics and strict client parsing via Get-Content and git grep.
+The Monitor filtered only ten loaded rows. Preserve the original envelope
+for existing callers. No migration needed.
+
+Inline `.\.venv\Scripts\python.exe -IBS -` used pathlib, SHA-256 and Git to
+verify the six V1 recovery files, four release report blobs, two separate
+backup copies, dist inventory and ignored PNGs. Recorded 110 glass-ui and
+14 readiness captures plus 45 glass and 64 identity files.
+`git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+passed. Local references checked without fetching.
+
+### History query and SQLite measurements
+
+With provider and launcher variables cleared and Pytest plugin autoload
+disabled, `.\.venv\Scripts\python.exe -B -m pytest -q tests/test_event_history.py -p no:cacheprovider --tb=short`
+passed 20 tests in 35.92 s. Included a 150-row tie, 25 older matches
+across three pages, scope and session rejection, literals, expiry, inserts,
+UTC normalization, invalid input, global analytics and legacy response shape.
+
+Inline `.\.venv\Scripts\python.exe -B -` used runpy on the synthetic test
+helper, one temporary disk-backed store per size, seven-day retention,
+rows numbered from zero one minute apart newest first starting an hour
+ago, REVIEW every fifth row and HIGH on odd rows. One warm-up then 30
+sequential EventStore.page calls per case timed with perf_counter_ns,
+including cleanup transaction, validation of returned rows and counts,
+excluding query construction, seeding, HTTP and rendering. Every call
+asserted retained size, matches, preceding rows and page length. Limit
+10 with counts. Times in ms, nearest-rank p95.
+
+| Rows | Query | Matches | Preceding | Returned | Median | p95 |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1000 | First | 1000 | 0 | 10 | 1.032 | 1.865 |
+| 1000 | Combined | 50 | 0 | 10 | 1.558 | 2.174 |
+| 1000 | Deep | 100 | 50 | 10 | 1.563 | 3.328 |
+| 1000 | Oldest ID | 1 | 0 | 1 | 2.477 | 3.169 |
+| 10000 | First | 10000 | 0 | 10 | 0.911 | 1.608 |
+| 10000 | Combined | 50 | 0 | 10 | 1.572 | 2.516 |
+| 10000 | Deep | 1000 | 500 | 10 | 3.561 | 4.580 |
+| 10000 | Oldest ID | 1 | 0 | 1 | 17.506 | 22.375 |
+
+Combined used REVIEW, HIGH, q=FIXTURE and [row 499 time, row 0 time).
+Deep used REVIEW and HIGH after row N/2 minus 5. Oldest ID used q.
+SQLite EXPLAIN QUERY PLAN on the bound 10k warm-ups showed timestamp
+index range searches for cleanup, combined results/count and deep page
+and rank. Cursor lookup used the primary key. Ordered reads used a
+temporary B-tree for the ID tie-breaker. Total used the covering timestamp
+index. Deep matching count and literal count scanned the table. Literal
+page scanned the timestamp index. No new index or schema change justified
+by these local samples. No production throughput or contention inference.
+
+### Monitor integration
+
+Extended the authenticated read, strict response checks, localized form,
+cursor history, recovery and population labels. Initial
+`npm.cmd --prefix frontend run typecheck`, `npm.cmd --prefix frontend run lint`,
+`npm.cmd --prefix frontend test` (43 passed) and
+`npm.cmd --prefix frontend run build` passed. With HISTORY_SHOTS=1,
+`Push-Location frontend` then `node --test e2e/history.test.mjs` initially
+timed out finding Decision by exact label. Restored explicit localized
+select names, rebuilt and reran successfully (1 passed). Returned with
+`Pop-Location`. Reviewed synthetic desktop, tablet, phone, dialog and
+error captures. Adjusted the dialog capture to the visible viewport.
+Added an oldest-ID lookup to the real isolated console flow.
+
+### Build and launcher
+
+With npm offline and update checks off, ran the following from the root.
+Vitest passed 43 tests in four files. Type checking and lint passed.
+
+```powershell
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run typecheck
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+```
+
+Inline `.\.venv\Scripts\python.exe -IBS -` ran both consecutive builds,
+compared all 19 relative paths and raw file digests, and hashed the sorted
+JSON inventory with Python defaults. Both matched
+`3525ac4a03e9619e0018fb2428ffa3c69e33f16c69daf28e77f8e0d3095b1fcd`.
+Reviewed the entry imports and five changed assets. Replacing the new
+entry filename in the DecisionPie chunk in memory reproduced its old
+hash. Updated only that chunk, the JS and CSS entries, translations and
+index.html using the existing launcher normalization. Fonts, marks and
+validation bundle retained their pins. console_files verified 19 assets.
+Static diagnosis returned HEALTHY with 35 dependency pins and verified
+detector metadata and bytes. No vault or real configuration check.
+
+### Acceptance preparation
+
+From the root with the provider, database, API key and prior capture
+variables cleared for the child processes, npm offline and no external
+network calls, ran the complete M22-D regression set plus history tests.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_diagnostics.py tests/test_launcher.py tests/test_backend.py tests/test_auth.py tests/test_sessions.py tests/test_pairing.py tests/test_generation.py tests/test_event_history.py -p no:cacheprovider --tb=short
+$env:HISTORY_SHOTS='1'
+npm.cmd --prefix frontend run e2e
+```
+
+**165 Pytest passed in 113.63 s** including all loopback launcher checks.
+**Four Playwright workflows passed in 73.04 s** with no skips, including
+the isolated console, counted history, offline launcher and independent
+readiness. Existing tests use the verified serving detector with synthetic
+input. The history workflow uses intercepted replies including delayed,
+expired cursor, storage failure and sign-in recovery responses. Tested
+keyboard focus, reduced motion, three locales and both themes. Minimum
+sampled filter text contrast 8.08:1 Emerald and 6.14:1 Pearl. Sampled
+control borders passed 3:1. No physical phone, screen reader, native
+translation review or accessibility certification.
+
+Confirmed 14 ignored [history screenshots](FRONTEND.md#m22-e-retained-event-history).
+Repeated the intake release and backup checks. The original 233 ignored
+PNG path and SHA-256 pairs (including all 124 readiness and glass-ui
+captures) yielded the same sorted JSON digest before and after
+(`e92d97fcc33f800e11473169f41a72d4cf1f002c80abe1023704c1c3c996f7ec`).
+The 19 dist files matched the reviewed manifest. HEAD, cached upstream,
+main, origin/main, annotated and peeled v1.0.0 and backup/pre-email-fix
+were unchanged. `git diff --check` passed with line ending warnings only.
+Inline Python checked whitespace on the two new files and Git exclusions.
+`git diff --cached --exit-code` passed. `git status -sb -uall` showed
+20 modified files and two new tests. No changes to authorization, storage
+schema, retention, policy, classifiers, dependency pins or frozen reports.
+No private research, annotation, sealed evaluation, training, GPU work,
+real event or provider access. Research eligibility NO-GO, training
+authorization FALSE and independent evaluation access FALSE. Stopped for
+acceptance without staging, committing, publishing or starting M23.
+
+### M22-E final acceptance
+
+At abb9784 on develop/v2.0, `git status -sb -uall` and an inline Python
+comparison confirmed exactly the authorized 20 modifications and two
+new tests. The index was empty. Reviewed bound predicates, UTC boundaries,
+legacy response shape, dashboard scope, detail reuse and navigation.
+Previous revisits an earlier anchor against current retention. Next uses
+the last returned ID. Either can see changed ranks or an expired anchor.
+Explicit retry of an expired cursor clears the stack and retains filters.
+
+Fresh root checks with the same isolated settings passed.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_event_history.py -p no:cacheprovider --tb=short
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run typecheck
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+git diff --check
+```
+
+20 history tests passed in 8.39 s and 43 Vitest checks passed. The new
+build matched the full 19-file inventory digest above without repinning.
+Launcher verification passed and diagnosis returned HEALTHY. Git reported
+line-ending warnings only. Rechecked release files, backups, report blobs,
+protected references, 14 ignored history images and 233 prior image hashes.
+The reviewed diff and source/test modification times matched the earlier
+run, with all implementation and test edits preceding regression. Reused
+the 165-test backend and four-workflow browser results, prior double build,
+rendered evidence and SQLite measurements. No new captures or timings.
+Accepted for the authorized three local commits only. Research remains
+NO-GO, training and independent evaluation access remain FALSE.
