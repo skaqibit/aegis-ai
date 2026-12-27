@@ -6,6 +6,83 @@ Use a trusted local checkout and a private Windows desktop. This is a
 single-operator development launcher. No elevation, execution-policy change,
 background service, package installation or network lookup is required at launch.
 
+## Offline installation check
+
+From the trusted checkout root in Windows PowerShell 5.1, choose one command.
+Read `$LASTEXITCODE` immediately afterwards.
+
+```powershell
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+.\.venv\Scripts\python.exe -IBS .\diagnose.py --json
+.\.venv\Scripts\python.exe -IBS .\diagnose.py --environment --json
+```
+
+Use `-IBS` to isolate Python, suppress bytecode writes and skip site startup
+hooks. If the interpreter cannot run, there is no diagnostic exit code.
+Check the [exact Windows setup](../README.md#prerequisites) and the original
+base Python installation before using the command. Do not substitute another
+environment to claim readiness. A missing or damaged launcher helper can
+produce a single `diagnostics` UNKNOWN result. Restore the trusted source first.
+
+The command checks the prepared local installation without contacting a
+service, changing credentials, writing files, loading models, starting the
+app or invoking build tools. It performs no repair. **Status-AEGIS.cmd**
+checks supervisor ownership and can create control files. Use Start separately
+after resolving failures and wait for authenticated readiness. After sign-in,
+use the existing detector status and explicit refresh. Never replay an
+uncertain scan automatically.
+
+| Exit | State | What to do |
+| --- | --- | --- |
+| 0 | HEALTHY | Required static checks passed. Continue with normal Start. |
+| 1 | DEGRADED | Required checks passed. Resolve the optional warning or use `start --offline` for local operation. |
+| 2 | UNUSABLE | At least one required check failed or could not be verified. Stop and investigate that installation or configuration. |
+| 3 | Invalid command | See `--help`. No report. Never supply credentials as arguments. |
+
+JSON contains `state`, `exit_code` and an ordered `checks` array. Each entry has
+`id`, `category`, `status`, `explanation` and `recovery` (empty if no action).
+`PASS` means the stated check succeeded. `FAIL` indicates a required problem.
+`UNKNOWN` means insufficient evidence. Every `runtime` check must pass.
+`WARNING` flags an optional problem. `NOT_REQUIRED` excludes an unused feature
+or development tool from the runtime decision. A required failure or unknown
+takes precedence over optional warnings.
+
+| Check IDs | Scope and recovery |
+| --- | --- |
+| `python`, `interpreter`, `application` | Windows Python 3.12.10, checkout executable, basic venv configuration and required source inventory. Check the original local checkout and base installation. File presence cannot establish source integrity. |
+| `dependencies` | Start requires all 35 M02, M03 and M06 pins, including Pytest. Diagnostics inspect standard Windows wheel metadata and package entry files without importing installed packages. Check the first flagged package and the complete pin chain. Native libraries, alternate layouts and import success need separate verification. |
+| `frontend` | Verify all assets listed in the trusted manifest using the launcher's size, path, normalization and digest checks. Restore the matching production build. Only a rebuild needs Node and npm. Never change pins to silence a failure. |
+| `detector.metadata`, `detector.artifact` | See the recovery procedure below. Both must pass. |
+| `storage` | Check the SQLite driver, local profile or existing parent and control/database path attributes. Missing first-run files are normal. Windows access hints cannot prove ACLs, disk space, locks, database health or write success. Start alone initializes the database and may run retention. Keep existing files private and intact. |
+| `configuration` | Launcher defaults ignore shell credentials. Only `--environment` checks the optional scan credential format and separation from the provider key. An invalid scan credential blocks this mode. Use a valid separate credential or the offline mode. Manual API configuration is outside this check. |
+| `gemini` (optional) | No vault access. With `--environment`, check provider settings locally and the SDK entry file if enabled. Absent settings are fine. Missing or malformed requested settings can degrade provider use. No claim of valid remote credentials, SDK compatibility or consent. |
+| `build_tools` (development) | Node, npm and Git are unnecessary for a prepared launch. The command skips PATH discovery. CUDA and private research inputs are outside setup. |
+
+### Detector recovery
+
+The private `models/aegis_detector.joblib` must match the size and SHA-256
+in the selected training record. The check verifies the reviewed V1 training
+report digest with CRLF normalized to LF and compares its selected metadata
+with `models/model_metadata.json`. A missing record, unsupported snapshot
+or inconsistent metadata leaves any present detector **unverified**.
+Missing bytes and a size or digest mismatch are separate failures.
+No pickle or joblib is opened for deserialization. Static agreement cannot
+establish scientific validity, live inference or publisher identity.
+
+Stop on failure. Preserve suspect files. Follow the [separately authorized
+recovery procedure](V2_FOUNDATION.md#rollback-procedure-for-a-separately-authorized-recovery)
+using the reviewed inventory and a trusted private archive. A checksum
+generated beside an unknown file cannot establish trust. Never substitute
+the offline comparison model, retrain, repin or download a replacement.
+A fresh clone lacks the private bytes. No approved public distribution
+channel is provided. Without an authorized original, scanning stays blocked.
+Recheck the prepared installation before restarting.
+
+**Sharing reports.** Review output privately. Share only necessary check IDs,
+statuses and sanitized recommendations. Even configuration presence can
+be sensitive. Omit shell history, environment dumps, paths, database data,
+screenshots, pairing codes, prompts and keys. Nothing is uploaded.
+
 ## Start, sign in and stop
 
 1. Complete [one-time setup](../README.md#install-once) in the repository

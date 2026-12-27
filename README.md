@@ -46,19 +46,46 @@ for first-time setup, private login, offline options, recovery and limitations.
 
 ### Prerequisites
 
-Use a trusted checkout on a private Windows machine. Run commands from the
-repository root in PowerShell. Verified with Python 3.12.10, Node 24.22.3,
-npm 11.19.1 and Chrome. The optional manual workflow below uses separate shells.
+Use a trusted local checkout on a private Windows machine. Run commands from
+the repository root in Windows PowerShell 5.1. A prepared launcher needs
+its own `.venv` with Python **3.12.10**, the complete M06 pin chain
+(including M02 test packages), application files, a matching production
+`frontend/dist`, the private detector and a writable local profile for
+control and SQLite. Use a current desktop browser for the console.
+
+Building the UI uses Node and npm (verified with 24.22.3 and 11.19.1).
+Git supports checkout and release verification. A prebuilt launch needs
+none of these. Gemini and its SDK are optional. CUDA, research environments
+and datasets play no part in local launch.
 
 **Required private file** — The original `models/aegis_detector.joblib`
 is intentionally excluded from Git. Restore it from a trusted local
 archive with the matching tracked metadata and reports. A clone alone can
 serve diagnostics but cannot scan. The local dataset and `models/comparison.joblib`
 are needed for full offline evaluation and test coverage. Never load unknown
-joblib files. They can execute code. See [reproduction](#offline-reproduction).
+joblib files. They can execute code. Follow [verified recovery](docs/V2_FOUNDATION.md#recovery-inventory).
+
+### Check a prepared installation offline
+
+```powershell
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+$LASTEXITCODE
+```
+
+Run this before Start or after a startup failure. Add `--json` for structured
+output or `--environment` to check the explicit launcher environment mode.
+Exit 0 means healthy static checks, 1 degraded optional functionality,
+2 failed or unknown prerequisites and 3 invalid options. If Python itself
+is missing, prepare the exact interpreter first. See the [check descriptions
+and recovery steps](docs/WINDOWS_LAUNCHER.md#offline-installation-check).
+Only normal startup and authenticated status can confirm live readiness.
 
 ### Install once
 
+The commands below may need network access. A **fresh offline setup** requires
+locally available trusted Python and matching wheels, the reviewed build
+or all build inputs, plus authorized private detector bytes. This repository
+provides no bundled installer or public detector download.
 Use the existing virtual environment. On a new machine create it only if missing.
 The pinned M08 set includes the optional SDK and all earlier requirements.
 For the scanner alone, `requirements-m06.txt` is sufficient.

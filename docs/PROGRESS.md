@@ -1923,3 +1923,106 @@ workflows, 21 launcher tests, contrast samples and Pearl comparisons.
 Verified all 124 local screenshot hashes and Git exclusions without new
 captures. Release files, backups and protected refs matched. No push,
 research access, authorization change or subsequent mission.
+
+## M22-D | Offline installation diagnostics, 2026-12-27
+
+Intake on develop/v2.0 at aa95f9d1c720ae7eae2295beca33c1af2dde77cd.
+`git status -sb -uall`, `git rev-parse HEAD '@{u}' main origin/main refs/tags/v1.0.0 'v1.0.0^{}' backup/pre-email-fix`
+and `git diff --cached --exit-code` showed a clean tree, matching cached
+upstream, empty staged diff and preserved local release refs. No fetch.
+Read contributor, security, mission and launcher records. Traced source,
+pin chains, storage startup and readiness with Get-Content and git grep.
+Start enforces all M02/M03/M06 versions. Status can create control files.
+The serving loader independently checks the frozen digest before loading.
+
+From the root, `.\.venv\Scripts\python.exe -IBS -` with inline pathlib,
+hashlib, JSON and Git checks matched the [six release files](V2_FOUNDATION.md),
+four report blobs, metadata, independent binary pins and two distinct
+ignored backups. The same interpreter with `-IBS -c` and the root on
+sys.path ran only `scripts.research_env.check_application()` successfully.
+`git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+passed. Inline `-IB -c` with launcher.hosting validate_runtime, check_model
+and console_files passed with 19 assets. No model loading in these checks.
+
+Shared bounded file readers and launcher verifiers passed an inline
+`-IBS -c` check of runtime_pins (35), verified_assets (19) and check_model.
+`.\.venv\Scripts\python.exe -IBS .\diagnose.py` returned HEALTHY, exit 0,
+on the prepared checkout. This static check skips provider storage, live
+readiness, database initialization, browser and development tool discovery.
+
+### Implementation and acceptance checks
+
+Added the local [command and recovery guide](WINDOWS_LAUNCHER.md#offline-installation-check)
+and D85–D86. The launcher points to the checks after Start failures and
+does not run the diagnostic suite during normal startup. Shared readers
+reject redirected paths, bound input sizes and retain the reviewed asset
+hashing rules. Diagnostic metadata verification additionally requires the
+published normalized V1 report digest. No model loading in diagnose.py.
+Only fixed public package names can identify a failed wheel check.
+
+The text and `--json` invocations in the guide both returned HEALTHY (0).
+Inline `.\.venv\Scripts\python.exe -IBS -` ran the CLI in subprocesses
+with minimal environments. Two JSON outputs were byte-identical. Enabling
+the provider with no credentials under `--environment` returned DEGRADED
+(1). Adding an invalid synthetic scan credential returned UNUSABLE (2).
+The isolated tests also checked rejected arguments (3), required UNKNOWN,
+no reads of database contents, no vault, no network or pickle load,
+missing interpreter CMD guidance and pre-bind refusal of missing files.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_diagnostics.py -p no:cacheprovider --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_diagnostics.py tests/test_launcher.py tests/test_backend.py tests/test_auth.py tests/test_sessions.py tests/test_pairing.py tests/test_generation.py -k "not repeated_default_start and not foreign_port and not partial_startup and not unready_model_prevents_browser and not live_scope_host and not windows_cli_cycles" -p no:cacheprovider --tb=no
+```
+
+The initial diagnostic run passed 27 tests in 9.79 s. The expanded run
+passed 31 in 10.87 s. The second command without tests/test_diagnostics.py
+passed 108 existing tests in 31.51 s. The final combined run passed **139**
+in 41.61 s. Both regression runs deselected six launcher tests that open
+sockets or use live loopback under the no-network constraint. Covered
+in-process API, unavailable detector rejection, authentication, pairing,
+session, launcher control and mocked provider behavior. Existing in-process
+tests may load the verified frozen serving model. No live Start, desktop,
+fresh install, real provider, vault or recovery rehearsal. No frontend
+changes, rebuild, repinning or browser suite.
+
+Repeated intake release, application, backup and reference checks. The
+runbook console_files command with validate_runtime and check_model passed.
+Inline `-IBS -` checked syntax and whitespace of new files, matched the
+diagnostic report digest against services.metrics.PINS, selected metadata
+against evaluation.models.FROZEN and all 19 dist files against the verified
+inventory. `git diff --check` passed with line-ending warnings only.
+`git status -sb -uall` showed nine intended paths and
+`git diff --cached --exit-code` passed. No changes under backend, frontend,
+ml, models or benchmarks, to dependency manifests or launcher/assets.json.
+No installation, private research access, annotation, evaluation run,
+training or GPU activity. Research eligibility remains NO-GO, training
+authorization FALSE and independent evaluation access FALSE. Awaiting
+owner acceptance. No staging, commits, publication or M22-E work.
+
+### M22-D final acceptance
+
+Owner authorized isolated localhost regression testing and two local
+commits. At aa95f9d on develop/v2.0 the nine approved paths matched
+`git status -sb -uall`, with an empty staged diff. Reviewed the static
+diagnostic, redaction, required UNKNOWN handling and bounded hosting
+readers. Failed checks retain startup refusal and independent serving
+verification. Repeated the protected inventory, backup, local reference,
+application and console_files checks above. All passed, including all
+19 production assets. `git diff --check` passed with line-ending warnings.
+The documented `-IBS .\diagnose.py` command returned HEALTHY (0).
+Two `--json` subprocesses returned identical bytes, 11 checks and exit 0.
+
+With provider and launcher credential variables cleared for the test
+process and Pytest plugin autoload disabled, ran the complete command
+without the earlier exclusions.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_diagnostics.py tests/test_launcher.py tests/test_backend.py tests/test_auth.py tests/test_sessions.py tests/test_pairing.py tests/test_generation.py -p no:cacheprovider --tb=no
+```
+
+**145 passed in 66.42 s**, including all six previously excluded launcher
+tests. No skips or deselections. This closes the loopback regression gap.
+Fresh offline setup and private archive recovery remain unrehearsed.
+Research remains NO-GO, training authorization FALSE and independent
+evaluation access FALSE. No external publication or subsequent mission.
