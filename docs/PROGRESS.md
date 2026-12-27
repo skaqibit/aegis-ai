@@ -1759,3 +1759,167 @@ passed all three Playwright workflows with zero skips. Verified the 14
 existing synthetic screenshots remained ignored and unchanged. Reused
 rendered evidence for both themes. Frontend readiness remains advisory.
 Server enforcement and the documented verification limitations still apply.
+
+## M22-C | AEGIS Cyber Glass, 2026-12-27
+
+### Intake and rendered baseline
+
+- `git status --short --branch`, `git rev-parse HEAD '@{u}' main origin/main refs/tags/v1.0.0 'v1.0.0^{}' backup/pre-email-fix`
+  and `git rev-list --left-right --count 'HEAD...@{u}'` confirmed clean
+  develop/v2.0 at a31d6aff24461576317b217f5c358540b5160689, cached 0/0.
+  Owner verified remote sync. No fetch.
+- `git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+  passed. Inline `.\.venv\Scripts\python.exe -IBS -` checked the six release
+  sizes and SHA-256s against V2_FOUNDATION and two distinct backup copies.
+  Recorded all 14 readiness PNG hashes with `Get-FileHash`. The M22-B
+  console_files command verified the existing 19 assets.
+- With CHECK_LAYOUT and READINESS_SHOTS unset, `$env:GLASS_SHOTS='before'; npm.cmd --prefix frontend run e2e`
+  passed all three workflows against the pinned production build. New optional
+  Playwright sweep saved 46 synthetic captures under the ignored
+  `frontend/.cache/glass-ui/before/`. Existing 91–92% opaque cards, near-neutral
+  canvas, flat status rows and similar inspection panes left little depth.
+
+### Styling and browser review
+
+Applied the [glass hierarchy](FRONTEND.md#m22-c-aegis-cyber-glass) in the
+existing seven stylesheets. Added an optional browser sweep and extended
+the existing pixel sampler. `npm.cmd --prefix frontend run build` passed.
+An initial standalone Node import omitted the repository-relative frontend
+prefix and failed before starting the workflow. Corrected to
+`$env:GLASS_SHOTS='after'; node -e "process.chdir('frontend'); import('./frontend/e2e/console.test.mjs')"`.
+The first sweep passed. Reviewed renders, strengthened the editor ring,
+adjusted Pearl secondary text and used viewport shots for open dialogs.
+
+The expanded run passed desktop contrast and narrow locale samples, then
+failed the Settings resize check. A local `node` stdin Playwright reproduction
+showed that detaching Chrome media emulation cleared reduced motion.
+At 390 px the desktop rail margin briefly left a 533 px document before
+settling. Disabled the workspace transition in drawer mode, explicitly
+restored media preferences and covered the motion-enabled resize.
+
+### Final verification for owner review
+
+| Command from repository root | Result |
+| --- | --- |
+| `npm.cmd --prefix frontend test` | 42 passed across four Vitest files. |
+| `npm.cmd --prefix frontend run typecheck` and `npm.cmd --prefix frontend run lint` | Passed. Rechecked lint after extending the resize check. |
+| `npm.cmd --prefix frontend run build` twice consecutively | TypeScript and Vite passed both times. Identical paths, lengths and raw SHA-256s across 19 production assets. |
+| `.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"` | 19 verified before and after the pin update against their respective builds. |
+| `$env:GLASS_SHOTS='after'; npm.cmd --prefix frontend run e2e` | All three passed, zero skips. CHECK_LAYOUT and READINESS_SHOTS unset. Isolated loopback console, offline Windows launcher and independent synthetic readiness fixture. |
+| `$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'; .\.venv\Scripts\python.exe -B -m pytest -q tests/test_launcher.py -p no:cacheprovider --tb=short` | 21 passed in 25.74 s. |
+
+Inline `.\.venv\Scripts\python.exe -IBS -` compared inventories, raw sizes and
+per-file gzip level 6 sizes. Checked HTML imports, local CSS references and
+the [launcher manifest procedure](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback).
+Only index.html, index-Bj5jVrQ8.css, index-bJ5ScQzw.js and
+DecisionPie-D5f6BszP.js needed new pins. Substituting the original chunk
+filenames in memory reproduced the old HTML and both JS hashes exactly.
+The other 15 pins matched without substitution. No integrity logic changed.
+
+| Production bytes | Before | After | Difference |
+| --- | ---: | ---: | ---: |
+| CSS | 45,264 | 52,083 | +6,819 |
+| CSS gzip | 13,238 | 14,563 | +1,325 |
+| JavaScript | 914,401 | 914,401 | 0 |
+| JavaScript gzip | 278,815 | 278,814 | −1 |
+| All 19 files, raw | 1,122,710 | 1,129,529 | +6,819 |
+
+In each full e2e run, sampled ten theme toggles after two warm-ups on the
+1440 × 1000 populated dashboard, installed headless Chrome with reduced motion.
+Median click to second requestAnimationFrame callback was 33.75 ms before
+(25.5–160.5) and 32.45 ms after (28.2–83.4). This noisy scheduling and
+rendering proxy includes local test contention. No FPS or speedup claim.
+
+Reviewed [rendered evidence](FRONTEND.md#local-glass-evidence) for all eight
+pages in both themes and representative mobile captures. The new header
+groups liveness and preferences. Readiness now stands apart from retained
+coverage. Editor focus and results have distinct surfaces. The corrected
+390 px resize immediately measured 390 px. All six viewport cases passed
+page-width checks. Both additional locales fit at 320 px on all pages.
+Checked keyboard focus and return, drawer and detail sizing, reduced motion
+and opaque fallback. Sampled desktop text over actual composited backgrounds
+across the eight pages reached minima of 6.04:1 Graphite and 5.32:1 Pearl.
+Sampled scanner editor, focus and language-hint borders reached at least
+3:1 in both themes. Separate readiness checks passed the 4.5:1 text floor.
+No physical device, native zoom control, screen reader or other browser engine
+tested. These samples cannot certify accessibility.
+
+The browser suites exercised M22-B partial failures, conservative unknown
+status, detector recovery without automatic submission, explicit scans,
+permissions, expiry, rotation, sign-out and revocation. Checked historical
+population labels, theme and locale changes, and scripted comparison.
+The ignored `frontend/.cache/glass-ui/inventory.csv` records paths, viewport
+sizes, PNG dimensions and SHA-256s for this review. Inline Python and
+`git check-ignore --stdin` verified all 46 before and 47 after captures.
+All 14 accepted readiness images retained their intake hashes.
+
+Repeated the release, backup and local reference checks. `git status -sb -uall`
+showed only seven stylesheets, three browser test files, the asset manifest
+and three documentation files. `git diff --check` and
+`git diff --cached --exit-code` passed with Git line-ending warnings for
+working files. No staging, commit or publication. No backend, database,
+classifier, policy, dependency or benchmark changes. No installation, external
+provider, private research access, training or GPU work. Research remains
+NO-GO, training authorization FALSE and independent evaluation access FALSE.
+M22-D installation diagnostics and M22-E retained-event filtering remain proposals.
+
+### Owner palette refinement within M22-C
+
+At intake, `git status -sb -uall`, `git rev-parse HEAD` and
+`git diff --cached --exit-code` confirmed the same 14 uncommitted paths,
+empty staged diff and develop/v2.0 at a31d6aff24461576317b217f5c358540b5160689.
+The console_files check above passed for all 19 original glass assets.
+Inline `.\.venv\Scripts\python.exe -IBS -` matched the existing 93 captures
+to inventory.csv. The 14 earlier readiness hashes matched as well.
+Kept the Graphite verification above as the original implementation record.
+Applied Midnight Emerald to the dark palette only. No geometry, blur,
+opacity, animation or application logic changes.
+
+Repeated the unit, typecheck, lint, production build, console_files and
+launcher commands in the M22-C table above. All passed with 42 unit tests,
+21 launcher tests (22.53 s) and 19 verified assets. Two consecutive builds
+produced identical full inventories. CSS grew from 52,083 to 52,817 bytes
+(14,563 to 14,710 gzip level 6). JS remained 914,401 bytes. Total raw assets
+grew by 734 bytes to 1,130,263. Updated only index.html, index-zPYftEpn.css,
+index-Cy7XvEMp.js and DecisionPie-D4RQhriM.js. Substituting the previous
+filenames in memory reproduced the previous HTML and both JS pins.
+
+`$env:GLASS_SHOTS='midnight-emerald'; npm.cmd --prefix frontend run e2e`
+with CHECK_LAYOUT and READINESS_SHOTS unset passed all three workflows
+without skips. Checked session scopes and revocation, explicit submission,
+no replay, unknown status and independent readiness and analytics. Reviewed
+all eight dark pages, mobile Scanner and Command Center, keyboard focus and
+both failure views. All six layout widths passed, with Hindi and Bengali
+also checked at 320 px. The reduced-motion check passed. Sampled composited
+text minima were 5.75:1 Midnight Emerald, 6.51:1 mobile detector recovery
+and 5.32:1 Pearl. Sampled control and focus borders passed 3:1.
+The browser, zoom and accessibility limits above still apply.
+
+An inline `node` Playwright pixel comparison with the original M22-C
+`after/` set found identical Pearl mobile Scanner pixels. Outside the
+disposable API port digits, only 6 desktop Scanner pixels, 4 Policy
+Center pixels and 5 Settings pixels differed by at most one RGB level.
+No visible Pearl palette or layout change observed. Inline Python checked
+dimensions, hashes and Git exclusions for the [17 focused captures](FRONTEND.md#local-glass-evidence).
+The separate `frontend/.cache/glass-ui/midnight-emerald/inventory.csv`
+lists exact paths and viewport sizes. All 107 earlier screenshots, the
+original inventory, release hashes, recovery copies and refs matched intake.
+The accumulated scope remains 14 paths. The index is unchanged. M22-C
+awaits owner acceptance with all scientific and product boundaries above intact.
+
+### M22-C final acceptance
+
+Owner authorized acceptance and two local commits after focused checks.
+At a31d6aff24461576317b217f5c358540b5160689 on develop/v2.0,
+`git status -sb -uall` matched the 11 implementation, test and pin paths
+and three documentation paths. `git diff --check` and
+`git diff --cached --exit-code` passed with line-ending warnings only.
+Repeated the M22-C unit, typecheck, lint, build and console_files commands
+above. All passed with 42 unit tests and 19 verified assets. Both the
+existing and freshly built inventories matched the two Midnight Emerald
+builds by path, size and SHA-256. Source timestamps predated the rendered
+evidence and no relevant changes were observed. Reused the three browser
+workflows, 21 launcher tests, contrast samples and Pearl comparisons.
+Verified all 124 local screenshot hashes and Git exclusions without new
+captures. Release files, backups and protected refs matched. No push,
+research access, authorization change or subsequent mission.

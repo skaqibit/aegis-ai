@@ -226,3 +226,11 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D80 | Derive [five readiness states](FRONTEND.md#m22-b-readiness-and-recovery) from the authenticated V1 snapshot independently of liveness, analytics, session state and scan results. | A ready flag requires both detectors available. Contradictions stay unknown. Missing analytics cannot hide model status. Detector state reflects the service and may come from another request. |
 | D81 | Pause Threat Scanner submission on pending, unknown or unavailable status. Permit a deliberate new scan after a detector error. Refresh reads only. | A successful inspection can clear an earlier runtime error. Refreshing cannot establish the fate of a prior POST. Keep uncertain event writes explicit and preserve server decisions and scope. No change to research eligibility or benchmark interpretation. |
+
+## M22-C, 2026-12-27
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D82 | Implement [AEGIS Cyber Glass](FRONTEND.md#m22-c-aegis-cyber-glass) in the existing CSS layers. Retain D80–D81 and the session-only theme controls. | Apply blur to outer surfaces only. Use opaque inputs and dialogs for legibility and fall back to opaque panels when transparency is unsuitable. Keep labels and icons alongside color. No new runtime dependency or change to routing, decisions, benchmark populations or authorization. |
+| D83 | Review the production build with the isolated Playwright console, including composited color samples and narrow layouts. | Raw token values cannot establish contrast on a gradient. Synthetic captures stay local and separate from M22-B. Samples and frame timings depend on browser and machine. They provide neither certification nor a performance guarantee. |
+| D84 | Finalize the M22-C dark theme as Midnight Emerald. Keep D82–D83, the original Graphite captures and all Pearl colors. | The owner selected the dark canvas, surface and two action colors. Separate leaf green, amber and red tokens retain status distinctions. A blue medium-risk marker keeps the risk chart legible. Only the dark Settings view receives the updated thumbnail. |

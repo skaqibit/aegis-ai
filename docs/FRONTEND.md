@@ -146,6 +146,99 @@ running instance and reconnect. Never enter a launcher root key in the UI.
 The historical metrics panel is unchanged. Interface translations do not
 establish classifier language support.
 
+## M22-C AEGIS Cyber Glass
+
+Midnight Emerald and Pearl use the existing dark and light theme values, labelled
+Smoked glass and Frosted glass in English Settings. The toggle and locale
+are still session preferences. [Theme tokens](../frontend/src/theme.css)
+feed the shared controls, shell, operations, inspection and system stylesheets
+through [style.css](../frontend/src/style.css). No route or data layer depends
+on the choice of theme.
+
+| Tokens in use | Midnight Emerald | Pearl |
+| --- | --- | --- |
+| Canvas / surface / elevated / input | `#060E0C` / `#132720` / `#1B352B` / `#0B1915` | `#EDF2F8` / `#FFFFFF` / `#F4F9FF` / `#F8FBFF` |
+| Text / secondary / primary button text | `#F1F5F3` / `#B8CDC3` / `#051C15` | `#19334C` / `#38546E` / `#FFFFFF` |
+| Accent / teal / result tint | `#34D399` / `#14B8A6` / `#14B8A6` | `#005E92` / `#006E78` / `#6848BC` |
+| Ambient gradients | `#125D4361` / `#0D454078` | `#A5D8F5` / `#D5C6F2CF` |
+| Edge / divider / field outline | `#B8E4D030` / `#C1E6D51F` / `#8EA99C` | `#39678D35` / `#39678D24` / `#526F89` |
+| ALLOW / REVIEW / BLOCK chart marks | `#8ED781` / `#FFC364` / `#FF778F` | `#008260` / `#AC6000` / `#CA3052` |
+| Corresponding text | `#A4E89C` / `#FFD188` / `#FF99AA` | `#006449` / `#874200` / `#AE173C` |
+| Medium risk | `#ABCBF8` | `#005E92` |
+
+The owner selected the dark canvas, glass surface, emerald and teal.
+Emerald identifies actions, selection and focus. Leaf green identifies
+ready and ALLOW. Amber carries REVIEW and readiness cautions. Red marks
+BLOCK and errors. Medium risk uses pale blue to distinguish it from low
+risk. Text, decision icons and recovery guidance retain their meanings.
+The darker muted color is reserved for outlines and arrows. Secondary
+text uses the lighter neutral for contrast. Pearl retains its original
+colors, including the Settings thumbnails when viewed in light mode.
+
+The canvas carries three static radial gradients. Panels mix 60% surface
+with transparency. The sidebar and secondary controls use 76%. A fine
+inner highlight and two shadow depths distinguish panels from floating
+surfaces. The rail, header, outer cards and desktop login form can sample
+the backdrop at 21 px. Scanner and Playground share one layer per workspace.
+Inputs, dialogs and tooltips use opaque bases. Browsers without blur or
+the required media features keep opaque bases, as do forced colors and
+reduced transparency. Cards use 16 px corners, 12 px on phones, with 10 px
+controls. Interaction feedback generally uses 180 ms. Reduced motion
+disables CSS transitions and animations. Verdict text appears immediately.
+
+| Page | Visual treatment and preserved meaning |
+| --- | --- |
+| Command Center | Inset engine latency, separate status label, detector facts and coverage. Retained analytics may fail independently. |
+| Threat Scanner | Bordered editor with focus ring, tinted results pane and prominent recovery action. Readiness refresh never submits. |
+| Threat Monitor | Stronger filter controls, table headers and metadata rows. Narrow screens stack rows, with details in a scrollable dialog. Filters still apply to the current page. |
+| Security Playground | Grouped mode buttons, explicit consent area and paired panes. The scripted comparison stays labelled. |
+| ML Laboratory | Population tags, matrix cells and accuracy bars keep M03, both M04 populations, the separate probe and M05 distinct. No live performance or research eligibility claim. |
+| Policy Center | Separate policy facts, failure guidance and labelled decision guide. All policy values remain read-only. |
+| Developer Hub | Inset local code sample with wrapping and local overflow handling. Accented endpoint names retain the same documentation and requests. |
+| Settings | Matching theme previews and separated session, API and model panels. Scope and logout controls are unchanged. |
+
+### Local glass evidence
+
+Use `$env:GLASS_SHOTS='midnight-emerald'; npm.cmd --prefix frontend run e2e` with
+CHECK_LAYOUT and READINESS_SHOTS unset. The [optional sweep](../frontend/e2e/glass.mjs)
+reuses the console's disposable synthetic events and pinned historical
+reports. It checks all eight pages in both themes at 1440 × 1000,
+1280 × 800, 768 × 1024, 640 × 450, 390 × 844 and 320 × 800. The 640 px
+case approximates the layout viewport of 200% zoom at 1280 × 900.
+Leave the flag unset for routine workflows. Keep the original Graphite
+`before/` and `after/` directories and their inventory unchanged.
+
+The final palette review writes 17 files under
+`frontend/.cache/glass-ui/midnight-emerald/`. Expand the brace groups below.
+
+| Viewport | Filenames |
+| --- | --- |
+| 1440 × 1000 | `{command-center,threat-scanner,threat-monitor,security-playground,ml-laboratory,policy-center,developer-hub,settings,focus,analytics-unavailable}-emerald-1440.png` |
+| 390 × 844 | `{command-center,threat-scanner,detector-unavailable}-emerald-390.png` |
+| 1440 × 1000 | `{threat-scanner,policy-center,settings}-pearl-1440.png` |
+| 390 × 844 | `threat-scanner-pearl-390.png` |
+
+#### Original M22-C comparison
+
+Screenshot paths are relative to `frontend/.cache/glass-ui/`. Expand each
+brace group independently. Both `before/` and `after/` contain the following
+46 files each. Dimensions are CSS viewports. Full-page images can be taller.
+The final open-dialog captures use the viewport to show the actual visible area.
+
+| Viewport | Filenames within each directory |
+| --- | --- |
+| 1440 × 1000 | `{command-center,threat-scanner,threat-monitor,security-playground,ml-laboratory,policy-center,developer-hub,settings}-{graphite,pearl}-1440.png` |
+| 1440 × 1000 | `focus-{graphite,pearl}-1440.png`, `analytics-unavailable-pearl-1440.png` |
+| 768 × 1024 | `command-center-{graphite,pearl}-768.png` |
+| 390 × 844 | `{command-center,threat-scanner,threat-monitor,security-playground,ml-laboratory,policy-center,developer-hub,settings}-{graphite,pearl}-390.png`, `detector-unavailable-pearl-390.png` |
+| 320 × 800 | `{hi,bn,drawer,details}-{graphite,pearl}-320.png` |
+
+One additional `after/opaque-pearl-1440.png` at 1440 × 1000 shows the
+reduced-transparency fallback. All captures use reduced motion. Keyboard
+focus captures show the editor after Tab from Check readiness. See the
+[verification log](PROGRESS.md#m22-c--aegis-cyber-glass-2026-12-27)
+for sampled contrast, timings and limitations.
+
 ## Verify
 
 ```powershell
