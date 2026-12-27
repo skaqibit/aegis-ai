@@ -1,10 +1,28 @@
 import type { Language, Message } from './messages'
-import { contracts, type Result, type Route } from './contracts'
+import { contracts, eventPageSize, type EventRow, type Result, type Route } from './contracts'
 import { ApiError, launchId, send, validateOrigin } from './transport'
 import { scopeSchema, session } from './auth'
 export { ApiError, baseUrl, launchId, initialApiPort, validPort } from './transport'
 
 export type Hint = '' | Language
+export type EventQuery = {
+  decision?: EventRow['decision'] | ''
+  risk?: EventRow['risk'] | ''
+  start?: string
+  end?: string
+  q?: string
+  cursor?: string
+}
+
+function historyQuery(params: EventQuery = {}) {
+  const search = new URLSearchParams({ limit: String(eventPageSize), include_counts: 'true' })
+  for (const key of ['decision', 'risk', 'q', 'cursor', 'start', 'end'] as const) {
+    const value = params[key]
+    if (value) search.set(key, value)
+  }
+  return '?' + search
+}
+
 export function prepare(text: string, hint: Hint) {
   const body = JSON.stringify(hint ? { text, language_hint: hint } : { text })
   const length = Array.from(text).length
@@ -44,8 +62,8 @@ export function client(port: number, credential = '', rejected?: (status: number
     }
   }
 
-  async function request<K extends Route>(route: K, body?: string, cursor?: string): Promise<Result<K>> {
-    const query = route === 'events' ? '?limit=10' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '') : ''
+  async function request<K extends Route>(route: K, body?: string, params?: EventQuery): Promise<Result<K>> {
+    const query = route === 'events' ? historyQuery(params) : ''
     const { json } = await fetchData(route + query, body)
     const parsed = contracts[route].safeParse(json)
     if (!parsed.success) throw new ApiError(200)
@@ -72,7 +90,7 @@ export function client(port: number, credential = '', rejected?: (status: number
       try { await managed?.logout(keepalive) }
       finally { close() }
     },
-    read: <K extends Exclude<Route, 'scan' | 'generate' | 'comparison'>>(route: K, cursor?: string) => request(route, undefined, cursor),
+    read: <K extends Exclude<Route, 'scan' | 'generate' | 'comparison'>>(route: K, params?: EventQuery) => request(route, undefined, params),
     compare: async (id: Result<'comparison'>['case']) => {
       const result = await request('comparison', JSON.stringify({ case: id }))
       if (result.case !== id) throw new ApiError(200)

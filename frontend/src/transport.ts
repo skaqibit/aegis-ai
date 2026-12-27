@@ -35,7 +35,9 @@ export class ApiError extends Error {
     super(Object.hasOwn(specific, code) ? specific[code] : messages[status] ??
       (status === 0 ? 'Local API unreachable. Check the backend, port and allowed origin.'
         : status === 200 ? 'Unexpected API response. Data unavailable.' : 'API request failed.'))
+    this.invalidCursor = code === 'INVALID_CURSOR'
   }
+  readonly invalidCursor: boolean
 }
 
 

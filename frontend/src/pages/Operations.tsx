@@ -1,5 +1,6 @@
 import { useLocale } from '../i18n'
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import type { EventQuery } from '../api'
 import { ArrowRight, Activity, Cpu, Info, ChevronDown, ChartNoAxesColumn, ChartPie, ChevronLeft, ChevronRight, Clock3, Database, ListFilter, ScanLine, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { decision, risk, type EventRow, type Result } from '../contracts'
@@ -16,7 +17,7 @@ function Events({ items, filtered = false }: { items: EventRow[], filtered?: boo
   const [row, setRow] = useState<EventRow>()
   const dialog = useRef<HTMLDialogElement>(null)
   if (!items.length) return <div className="empty"><Database/>
-    {filtered ? t('No matching events on this page.') : <>{t('No retained events yet.')}<Link to="/scanner">{t('Run a scan')}<ArrowRight/></Link></>}</div>
+    {filtered ? t('No retained events match these filters.') : <>{t('No retained events yet.')}<Link to="/scanner">{t('Run a scan')}<ArrowRight/></Link></>}</div>
   return <>
     <table>
       <thead><tr><th>{t('Time (UTC)')}</th><th>{t('Decision')}</th><th>{t('Risk')}</th><th>{t('Detector')}</th><th>{t('Latency')}</th><th><span className="sr-only">{t('Inspect')}</span></th></tr></thead>
@@ -180,39 +181,102 @@ export function Dashboard() {
   </>
 }
 
+const emptyFilters = { decision: '', risk: '', start: '', end: '', q: '' } as const
+type Filters = Required<Omit<EventQuery, 'cursor'>>
+
+// Interpret the wall clock fields as UTC regardless of the browser's timezone.
+const utc = (value: string) => value ? value + (value.length === 16 ? ':00Z' : 'Z') : undefined
+
 export function Monitor() {
-  const { t } = useLocale()
+  const { t, language } = useLocale()
   const { api, refresh } = useSession()
   const [cursors, setCursors] = useState<string[]>([])
-  const [choice, setChoice] = useState('')
-  const [level, setLevel] = useState('')
-  const query = useRead(api, 'events', 0, cursors.at(-1))
+  const [draft, setDraft] = useState<Filters>(emptyFilters)
+  const [applied, setApplied] = useState<Filters>(emptyFilters)
+  const cursor = cursors.at(-1)
+  const params = useMemo(() => ({
+    ...applied, start: utc(applied.start), end: utc(applied.end), cursor,
+  }), [applied, cursor])
+  const query = useRead(api, 'events', 0, params)
+  const dirty = Object.entries(draft).some(([field, value]) => value !== applied[field as keyof Filters])
+  const badRange = !!draft.start && !!draft.end && draft.start >= draft.end
+  const badSearch = /[^!-~]/.test(draft.q)
+  const apply = (filters: Filters) => {
+    setDraft(filters)
+    setApplied(filters)
+    setCursors([])
+    query.retry()
+  }
+  const restart = () => {
+    setCursors([])
+    query.retry()
+  }
+  const format = (n: number) => n.toLocaleString(language)
+  const page = query.data
+  const next = page?.next_cursor
   return <>
     <Heading title={t('Threat Monitor')} description={t('Retained event metadata, newest first. No prompt content is stored.')}>
-      <Refresh action={() => { setCursors([]); query.retry(); refresh() }}/>
+      <Refresh action={() => { restart(); refresh() }}/>
     </Heading>
     <section className="events">
-      <div className="filters"><strong className="panel-title"><ListFilter/>{t('Filter this page')}</strong>
-        <select aria-label={t('Decision')} value={choice} onChange={e => setChoice(e.target.value)}>
-          <option value="">{t('All decisions')}</option>{decision.options.map(d => <option key={d}>{d}</option>)}
-        </select>
-        <select aria-label={t('Risk')} value={level} onChange={e => setLevel(e.target.value)}>
-          <option value="">{t('All risks')}</option>{risk.options.map(d => <option key={d} value={d}>{t(d)}</option>)}
-        </select>
+      <form className="filters" autoComplete="off" onSubmit={e => {
+        e.preventDefault()
+        if (!badRange && !badSearch) apply(draft)
+      }}>
+        <div className="line">
+          <strong className="panel-title"><ListFilter/>{t('Filter retained events')}</strong>
+          <button type="button" className="plain" onClick={() => apply(emptyFilters)}>{t('Clear filters')}</button>
+        </div>
+        <div className="filter-fields">
+          <label>{t('Decision')}
+            <select aria-label={t('Decision')} value={draft.decision} onChange={e => setDraft({ ...draft, decision: e.target.value as Filters['decision'] })}>
+              <option value="">{t('All decisions')}</option>{decision.options.map(d => <option key={d}>{d}</option>)}
+            </select>
+          </label>
+          <label>{t('Risk')}
+            <select aria-label={t('Risk')} value={draft.risk} onChange={e => setDraft({ ...draft, risk: e.target.value as Filters['risk'] })}>
+              <option value="">{t('All risks')}</option>{risk.options.map(d => <option key={d} value={d}>{t(d)}</option>)}
+            </select>
+          </label>
+          <label>{t('Event ID, model or engine version')}
+            <input type="search" maxLength={64} spellCheck={false} value={draft.q} aria-invalid={badSearch}
+              onChange={e => setDraft({ ...draft, q: e.target.value })}/>
+          </label>
+          <label>{t('From (UTC)')}
+            <input type="datetime-local" max="9999-12-31T23:59" value={draft.start} aria-invalid={badRange}
+              onChange={e => setDraft({ ...draft, start: e.target.value })}/>
+          </label>
+          <label>{t('Before (UTC)')}
+            <input type="datetime-local" max="9999-12-31T23:59" value={draft.end} aria-invalid={badRange}
+              onChange={e => setDraft({ ...draft, end: e.target.value })}/>
+          </label>
+          <button className="primary" type="submit">{t('Apply filters')}</button>
+        </div>
+        {badRange || badSearch ? <p role="alert">{badRange
+          ? t('The end time must be later than the start time.')
+          : t('Use printable ASCII characters without spaces.')}</p>
+          : dirty && <small role="status">{t('Apply filters to update results.')}</small>}
+      </form>
+      <Load query={query.error?.invalidCursor ? { ...query, retry: restart } : query}>{data => <>
+        <div className="history-summary" role="status" aria-atomic="true">
+          <span>{t('Total retained')} <b>{format(data.total_retained)}</b></span>
+          <span>{t('Matching events')} <b>{format(data.total_matching)}</b></span>
+          {data.items.length > 0 && <span>{t('Showing {first}–{last}')
+            .replace('{first}', format(data.preceding + 1)).replace('{last}', format(data.preceding + data.items.length))}</span>}
+        </div>
+        {!data.items.length && data.total_matching > 0
+          ? <div className="empty">{t('No older matches remain. Refresh to start again.')}</div>
+          : <Events items={data.items} filtered={data.total_retained > 0}/>}
+      </>}</Load>
+      <div className="line pagination">
+        <small>{t('Page {page}').replace('{page}', format(cursors.length + 1))}</small>
+        <div className="actions">
+          <button aria-label={t('Previous page')} disabled={!cursor || !page || dirty}
+            onClick={() => setCursors(cursors.slice(0,-1))}><ChevronLeft/></button>
+          <button aria-label={t('Next page')} disabled={!next || dirty}
+            onClick={() => next && setCursors([...cursors,next])}><ChevronRight/></button>
+        </div>
       </div>
-      <Load query={query}>{page => {
-        const next = page.next_cursor
-        const items = page.items.filter(row => (!choice || row.decision === choice) && (!level || row.risk === level))
-        return <>
-          <Events items={items} filtered={!!page.items.length}/>
-          <div className="line pagination"><small>{t('Page {page} · {shown} of {total} shown').replace('{page}', String(cursors.length + 1)).replace('{shown}', String(items.length)).replace('{total}', String(page.items.length))}</small>
-            <div className="actions">
-              <button aria-label={t('Previous page')} disabled={!cursors.length} onClick={() => setCursors(cursors.slice(0,-1))}><ChevronLeft/></button>
-              <button aria-label={t('Next page')} disabled={!next} onClick={() => next && setCursors([...cursors,next])}><ChevronRight/></button>
-            </div>
-          </div>
-        </>
-      }}</Load>
     </section>
   </>
 }

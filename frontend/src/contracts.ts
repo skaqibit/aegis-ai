@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 const count = z.int().nonnegative()
+export const eventPageSize = 10
 const rate = z.number().min(0).max(1)
 const ms = z.number().nonnegative()
 const id = z.string().regex(/^[a-f0-9]{32}$/)
@@ -64,7 +65,14 @@ export const contracts = {
     latency: z.strictObject({ min_ms: ms.nullable(), mean_ms: ms.nullable(), max_ms: ms.nullable() }),
     recent_activity: z.array(event).max(10),
   }),
-  events: z.strictObject({ items: z.array(event).max(100), next_cursor: id.nullable() }),
+  events: z.strictObject({
+    items: z.array(event).max(eventPageSize), next_cursor: id.nullable(),
+    total_retained: count, total_matching: count, preceding: count,
+  }).refine(page => {
+    const remaining = page.total_matching - page.preceding
+    return page.total_matching <= page.total_retained && page.items.length === Math.min(eventPageSize, remaining) &&
+      (remaining > eventPageSize ? page.next_cursor === page.items.at(-1)?.event_id : page.next_cursor === null)
+  }),
   'models/metrics': z.strictObject({
     model_version: version, cutoff: rate, validation: classification,
     publisher_held_out: classification, synthetic: classification,

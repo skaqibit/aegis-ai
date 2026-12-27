@@ -1,24 +1,24 @@
 import { useLocale } from './i18n'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { RefreshCw, TriangleAlert } from 'lucide-react'
-import { type Api, ApiError } from './api'
+import { type Api, ApiError, type EventQuery } from './api'
 import type { Result, Route } from './contracts'
 
 export type Query<T> = { data?: T, error?: ApiError, retry: () => void }
 
-export function useRead<K extends Exclude<Route, 'scan' | 'generate' | 'comparison'>>(api: Api, path: K, revision = 0, cursor?: string, enabled = true): Query<Result<K>> {
+export function useRead<K extends Exclude<Route, 'scan' | 'generate' | 'comparison'>>(api: Api, path: K, revision = 0, params?: EventQuery, enabled = true): Query<Result<K>> {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<{ key: string, data?: Result<K>, error?: ApiError }>()
-  const key = JSON.stringify([api.port, path, revision, cursor, attempt])
+  const key = JSON.stringify([api.port, path, revision, params, attempt])
   useEffect(() => {
     if (!enabled) return
     let current = true
-    api.read(path, cursor).then(
+    api.read(path, params).then(
       data => { if (current) setResult({ key, data }) },
       error => { if (current) setResult({ key, error }) },
     )
     return () => { current = false }
-  }, [api, path, cursor, key, enabled])
+  }, [api, path, params, key, enabled])
   return { ...(enabled && result?.key === key ? result : {}), retry: () => setAttempt(n => n + 1) }
 }
 

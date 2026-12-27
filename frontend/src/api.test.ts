@@ -27,6 +27,19 @@ describe('local input', () => {
 })
 
 describe('transport', () => {
+  it('encodes only the bounded history parameters, with opt-in counts', async () => {
+    const page = { items: [], next_cursor: null, total_retained: 12, total_matching: 0, preceding: 0 }
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(page)))
+    const params = { decision: 'ALLOW', risk: 'LOW', start: '2026-12-25T10:00:00+05:30',
+      end: '2026-12-26T10:00:00Z', q: '%_&+?=', cursor: 'a'.repeat(32) } as const
+    expect(await client(8000).read('events', params)).toEqual(page)
+    const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]))
+    expect(Object.fromEntries(url.searchParams)).toEqual({ ...params, limit: '10', include_counts: 'true' })
+    for (const invalid of [{ total_matching: 13 }, { preceding: 1 }, { total_retained: -1 },
+      { total_matching: 1 }, { next_cursor: params.cursor }, { extra: true }]) {
+      expect(contracts.events.safeParse({ ...page, ...invalid }).success).toBe(false)
+    }
+  })
   it('sends one bearer per protected call and no cookies or health credentials', async () => {
     const fetcher = vi.fn(async () => Response.json({status:'alive'}))
     vi.stubGlobal('fetch', fetcher)
