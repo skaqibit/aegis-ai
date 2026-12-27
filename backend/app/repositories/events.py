@@ -6,13 +6,13 @@ from pathlib import Path
 from typing import Iterator
 
 from sqlalchemy import (
-    JSON, Column, Connection, Float, Integer, MetaData, String, Table, URL,
-    create_engine, delete, func, insert, select, tuple_,
+    JSON, Column, ColumnElement, Connection, Float, Integer, MetaData, String, Table, URL,
+    create_engine, delete, func, insert, or_, select, tuple_,
 )
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.core.firewall import Decision, FirewallVerdict, Risk, SecurityEvent, Status
-from backend.app.schemas import Analytics, Event, EventsPage, Latency, PageQuery
+from backend.app.schemas import Analytics, CountedEventsPage, Event, EventsPage, Latency, PageQuery
 
 events = Table(
     "events", MetaData(),
@@ -32,6 +32,20 @@ events = Table(
     Column("latency_ms", Float, nullable=False),
 )
 newest = select(events).order_by(events.c.timestamp.desc(), events.c.event_id.desc())
+
+
+def _filters(query: PageQuery) -> Iterator[ColumnElement[bool]]:
+    if query.decision:
+        yield events.c.decision == query.decision
+    if query.risk:
+        yield events.c.risk == query.risk
+    if query.start:
+        yield events.c.timestamp >= query.start
+    if query.end:
+        yield events.c.timestamp < query.end
+    if query.q:
+        columns = (events.c.event_id, events.c.model_version, events.c.engine_version)
+        yield or_(*(func.instr(func.lower(column), query.q.lower()) > 0 for column in columns))
 
 
 class StorageUnavailable(Exception):
@@ -80,20 +94,30 @@ class EventStore:
             db.execute(insert(events), event.model_dump(mode="json"))
         return event
 
-    def page(self, query: PageQuery) -> EventsPage:
+    def page(self, query: PageQuery) -> CountedEventsPage | EventsPage:
         with self.transaction() as db:
-            statement = newest
+            filters = list(_filters(query))
+            statement = newest.where(*filters)
+            count = select(func.count()).select_from(events)
+            preceding = 0
             if query.cursor:
-                stamp = db.scalar(select(events.c.timestamp).where(events.c.event_id == query.cursor))
+                stamp = db.scalar(select(events.c.timestamp).where(*filters, events.c.event_id == query.cursor))
                 if stamp is None:
                     raise InvalidCursor
-                statement = statement.where(
-                    tuple_(events.c.timestamp, events.c.event_id) < (stamp, query.cursor)
-                )
+                key = tuple_(events.c.timestamp, events.c.event_id)
+                anchor = (stamp, query.cursor)
+                statement = statement.where(key < anchor)
+                if query.include_counts == "true":
+                    preceding = db.execute(count.where(*filters, key >= anchor)).scalar_one()
             items = [Event.model_validate(row) for row in
                      db.execute(statement.limit(query.limit + 1)).mappings()]
             page = items[:query.limit]
             cursor = page[-1].event_id if len(items) > query.limit else None
+            if query.include_counts == "true":
+                total = db.execute(count).scalar_one()
+                matching = db.execute(count.where(*filters)).scalar_one() if filters else total
+                return CountedEventsPage(items=page, next_cursor=cursor, total_retained=total,
+                                         total_matching=matching, preceding=preceding)
             return EventsPage(items=page, next_cursor=cursor)
 
     def analytics(self) -> Analytics:

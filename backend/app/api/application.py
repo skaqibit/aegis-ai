@@ -15,7 +15,8 @@ from backend.app.core.config import Settings
 from backend.app.core.firewall import Policy
 from backend.app.repositories.events import EventStore, InvalidCursor, StorageUnavailable
 from backend.app.schemas import (
-    Analytics, ComparisonBody, ComparisonResult, EventsPage, Failure, Health, Metrics, PageQuery, PolicySummary, Readiness,
+    Analytics, ComparisonBody, ComparisonResult, CountedEventsPage, EventsPage, Failure, Health,
+    Metrics, PageQuery, PolicySummary, Readiness,
     ScanBody, ScanResult, GenerationBody, GenerationResult, ProviderStatus,
 )
 from backend.app.services.metrics import ReportsUnavailable, metrics
@@ -132,7 +133,7 @@ def create_app(settings: Settings | None = None, *, policy: Policy = Policy(),
     dashboard_only = [Depends(auth.dashboard_access)]
 
     @router.get("/events", dependencies=dashboard_only)
-    def events(request: Request, page: Annotated[PageQuery, Query()]) -> EventsPage:
+    def events(request: Request, page: Annotated[PageQuery, Query()]) -> CountedEventsPage | EventsPage:
         return request.app.state.scanner.store.page(page)
 
     @router.get("/analytics", dependencies=dashboard_only)

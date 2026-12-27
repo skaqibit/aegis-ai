@@ -210,10 +210,49 @@ TestClient request and corresponding response
 
 ## Events and analytics
 
-GET /events accepts `limit` (integer 1–100, default 25) and `cursor` (the
-previous opaque `next_cursor`). No other query fields. Sort is descending
-UTC timestamp then descending event ID. An expired or unknown cursor
-requires restarting at page one. A first page from the same check follows.
+GET /events requires dashboard scope for the entire response, including
+counts and all fields used in the details dialog. A missing or invalid
+credential receives 401 and scan scope receives 403. Existing bearer and
+session rules apply. All fields below are optional. Combine filters with AND
+across the full retained population before advancing the cursor or limiting.
+
+| Parameter | Accepted values and meaning |
+| --- | --- |
+| `limit` | Integer 1–100, default 25. The Monitor requests 10. |
+| `cursor` | Previous opaque `next_cursor` (32 lowercase hex digits). Omit to start. |
+| `decision` | Exact ALLOW, REVIEW or BLOCK. |
+| `risk` | Exact LOW, MEDIUM, HIGH or CRITICAL. |
+| `start`, `end` | Inclusive start, exclusive end. Omit either for an open boundary. Start must precede end. |
+| `q` | Literal substring of event ID, model version or engine version. ASCII case-insensitive, 1–64 visible ASCII characters without spaces. Percent, underscore and punctuation have no wildcard meaning. |
+| `include_counts` | Literal `true` adds three integers below. Default `false` retains the two-field envelope. |
+
+Use `YYYY-MM-DDTHH:MM:SS`, optional 1–6 fractional digits after a dot,
+then uppercase `Z` or a signed HH:MM offset. The server compares instants
+in UTC. URL-encode query values, including `+` as `%2B`. Submit only
+permitted metadata. URLs can be visible to local tools. Keep credentials,
+prompts and responses out of them. The server stores no query history.
+
+The only order is descending UTC timestamp then descending event ID.
+Continue with unchanged filters and the returned cursor to read strictly
+older keys. Null ends the list. Duplicate keys return 400 INVALID_REQUEST.
+Unknown fields (including sort or offset), invalid bounds, bad enum values
+and malformed cursors return 422 INVALID_REQUEST. An unknown, expired or
+nonmatching cursor returns 422 INVALID_CURSOR. Restart without a cursor.
+
+For example, `GET /api/v1/events?include_counts=true&decision=REVIEW&start=2026-12-26T00:00:00Z&limit=10`
+also returns these top-level fields.
+
+- `total_retained` counts all events after normal retention cleanup.
+- `total_matching` counts all matches before pagination, including earlier pages.
+- `preceding` counts matches through the cursor, zero on the first page.
+  For a nonempty page the displayed range runs from preceding + 1 through
+  preceding + items.length. Empty pages have no displayed range.
+
+Counts, cursor validation and rows share a transaction. Each subsequent
+request sees a fresh retained population. Inserts may change ranks and
+totals, including when revisiting a previous page. Expiry can empty a
+later page or invalidate its cursor. Refresh from the beginning for new
+events. There is no cross-request snapshot. The legacy first page follows.
 
 ```json
 {

@@ -1,7 +1,8 @@
 """Public v1 contracts. Never serialize request objects or exception details."""
-from typing import Annotated, Literal
+from datetime import UTC, datetime
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from backend.app.core.auth_models import Scope
 from backend.app.core.firewall import Decision, Reason, Risk, Status
@@ -99,14 +100,50 @@ class Event(Evidence):
     timestamp: str
 
 
+EventTime = Annotated[str, Field(
+    pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+            r"(\.[0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+)]
+
+
 class PageQuery(Schema):
     limit: int = Field(default=25, ge=1, le=100)
     cursor: str | None = Field(default=None, pattern="^[0-9a-f]{32}$")
+    include_counts: Literal["true", "false"] = "false"
+    decision: Decision | None = None
+    risk: Risk | None = None
+    start: EventTime | None = Field(default=None, description="Inclusive, with explicit UTC offset")
+    end: EventTime | None = Field(default=None, description="Exclusive, with explicit UTC offset")
+    q: str | None = Field(default=None, min_length=1, max_length=64, pattern=r"^[!-~]+$",
+                          description="Literal event ID, model or engine version fragment", repr=False)
+
+    @field_validator("start", "end")
+    @classmethod
+    def utc_time(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        try:
+            # Match SecurityEvent's UTC text, including omitted zero fractions.
+            return datetime.fromisoformat(value).astimezone(UTC).isoformat()
+        except OverflowError:
+            raise ValueError("Time outside supported range") from None
+
+    @model_validator(mode="after")
+    def ordered(self) -> Self:
+        if self.start and self.end and self.start >= self.end:
+            raise ValueError("Expected start before end")
+        return self
 
 
 class EventsPage(Schema):
     items: list[Event]
     next_cursor: str | None
+
+
+class CountedEventsPage(EventsPage):
+    total_retained: int
+    total_matching: int
+    preceding: int
 
 
 class Latency(Schema):

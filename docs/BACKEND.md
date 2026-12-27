@@ -113,6 +113,17 @@ Keep the database private. This policy provides no secure erasure, per-user
 segregation or encryption. No prompt, response, score, credential, grant,
 protected literal, input digest or body encoding is stored.
 
+The [history query](API_SPECIFICATION.md#events-and-analytics) uses this
+same table and cleanup transaction. Only the server-generated UTC ISO text
+format is written. Normalize time bounds to that representation before
+comparison. Reuse bound SQLAlchemy predicates for the cursor lookup,
+matching count, rank and page. A row-value comparison advances through
+timestamp ties. Fetch one extra row to decide whether to return a cursor.
+The metadata search uses SQLite instr on three fixed lowercase fields.
+It can scan retained rows, as can exact filtered counts. Count requests
+can therefore extend SQLite lock time. Keep the timestamp and primary-key
+indexes unchanged. See [local measurements](PROGRESS.md#history-query-and-sqlite-measurements).
+
 ## Checks
 
 ```powershell
