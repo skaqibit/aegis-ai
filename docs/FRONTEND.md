@@ -56,6 +56,41 @@ the language of the next example, defaulting to English with no hint. It
 does not translate the editor, filter typed text or change inspection.
 Changing the interface language preserves the hint and current result.
 
+### M23-B input counters
+
+Threat Scanner and the protected Playground editor describe the same
+[input contract](API_SPECIFICATION.md#post-scan) in English, Hindi and
+Bengali. The first count uses Unicode code points in the editor value.
+A letter with a combining mark or a multi-part emoji can look like one
+character and consume several of the 4,096 available code points.
+The second count measures UTF-8 bytes of the complete compact JSON body.
+The body has a size even before any text is entered. Blank input cannot
+be submitted. Changing a hint or consent can change bytes without
+changing the text count.
+
+The [client](../frontend/src/api.ts) serializes the final fields before
+checking size and passes that string to transport. Scanner omits an
+unselected hint. Playground includes the effective one-use consent value,
+which resets on edit or submission. The counter describes the current
+form. The server can enforce a different byte cap and return 413. Never
+automatically replay a failed request.
+
+Accepted text is preserved from the editor through JSON and schema
+validation to classifier input. Browser textarea line endings follow
+the browser's editor representation. The separate lexical analysis view
+can collapse whitespace. No translation, transliteration, Unicode
+normalization, mark removal or truncation was added. No content or
+language metadata was added to storage. See the [assessment and remaining
+limits](MULTILINGUAL_PLAN.md#m23-a-accepted-assessment).
+
+The [Playwright input workflow](../frontend/e2e/input.test.mjs) uses
+intercepted API replies, synthetic text, Chromium composition events and
+a simulated composing shortcut. With `INPUT_SHOTS=1` it captures the
+composer alone in `frontend/.cache/m23-input/`. This exercises browser
+behavior without a physical IME, phone or screen reader.
+
+### API client and access
+
 The [client](../frontend/src/api.ts) sends one authorization header per
 protected request, omits cookies, refuses redirects and checks response
 [schemas](../frontend/src/contracts.ts). Public liveness and authenticated

@@ -160,7 +160,24 @@ Optional `language_hint` accepts `"en"`, `"hi"`, `"bn"` or null. The old v1
 `"hinglish"` value is discarded as null for compatibility only. Hints
 never change the text, detectors, policy or storage. Mixed scripts are
 accepted without a hint. No other fields or query parameters.
-The default byte cap is 65,536 for the entire request body.
+The server enforces its configured `AEGIS_MAX_BODY_BYTES` on the complete
+request body, including streamed bytes. The console checks the default
+65,536 bytes locally. A smaller server limit can still return 413. Text
+validation failures return 422. Neither limit permits silent shortening.
+
+Count the original string before JSON escaping. A visible character can
+contain multiple code points. For example, a Latin e plus a combining acute
+accent occupies two code points and three UTF-8 bytes. The console's
+compact scan JSON for this text takes 14 bytes without a hint and 35 with
+any current nonempty hint. JSON syntax, escaping and field names count
+toward the body limit. HTTP headers are separate.
+
+Blankness checks preserve existing v1 behavior. JavaScript `trim()` treats
+U+FEFF as whitespace and Python `strip()` does not. A string consisting
+only of that character is rejected in the console but passes the server
+blankness check. Python additionally treats U+001C–U+001F and U+0085 as
+whitespace. Both layers already reject those controls. Neither check
+rewrites accepted text. Changing the accepted set requires owner review.
 
 TestClient request and corresponding response
 
@@ -361,6 +378,11 @@ quota and reachability remain unverified until a permitted request.
 processing for that submission alone. Duplicate JSON fields are rejected.
 Neither model selection nor a prior verdict can be supplied by the client.
 Scan-only credentials receive 403 on both routes.
+
+The console sends `text` and an explicit boolean `consent` without a hint.
+Its compact encoding adds 16 bytes for false or 15 for true to the
+hint-free scan envelope. Other v1 clients may still omit consent or
+include a supported hint. Measure the exact body sent in every case.
 
 A successful inspection returns HTTP 200 with these fields.
 

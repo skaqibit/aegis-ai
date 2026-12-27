@@ -2200,3 +2200,145 @@ the 165-test backend and four-workflow browser results, prior double build,
 rendered evidence and SQLite measurements. No new captures or timings.
 Accepted for the authorized three local commits only. Research remains
 NO-GO, training and independent evaluation access remain FALSE.
+
+## M23-B | Unicode and multilingual input handling
+
+### Intake and input contract
+
+Accepted [M23-A assessment](MULTILINGUAL_PLAN.md#m23-a-accepted-assessment)
+at f45c1a7fa57f78d323e15b8fbdcab09fba269b44. `git --no-optional-locks status -sb -uall`,
+`git rev-parse HEAD`, `git show-ref --dereference` and
+`git rev-list --left-right --count 'HEAD...@{u}'` showed clean develop/v2.0
+and cached divergence 0/0. No fetch. Release-relative diff of benchmarks
+and both model metadata files was empty. Inline Python with -IBS checked
+six release sizes and hashes and two distinct model backups against
+V2_FOUNDATION. With -B, verified_assets checked 19 console files and a
+separate inventory covered all 253 existing PNGs under frontend/.cache.
+
+Compared JS whitespace membership in Node and Python str.isspace() with
+the repository interpreter. Preserved the [documented differences](API_SPECIFICATION.md#post-scan).
+Shared preflight now measures the outgoing body for each route. Added
+localized counters, guidance and shared synthetic vectors. From the root
+with npm offline, Python bytecode and Pytest plugin autoload off, ran
+`.\.venv\Scripts\python.exe -B -m pytest -q tests/test_input_contract.py -p no:cacheprovider --tb=short`
+(24 passed), `npm.cmd --prefix frontend test` (57 passed) and
+`npm.cmd --prefix frontend run typecheck` (passed). Browser, launcher and
+integrated regression checks follow below.
+
+### Browser checks and build review
+
+Used per-process isolation for all runs. Cleared application key, database,
+provider, port, origin and previous capture options. Set npm offline with
+update notices and audit disabled. Disabled Python bytecode and Pytest
+plugin autoload. Used the existing local interpreter and dependencies.
+
+```powershell
+npm.cmd --prefix frontend run build
+$env:INPUT_SHOTS='1'
+Push-Location frontend
+try { node.exe --test e2e/input.test.mjs } finally { Pop-Location }
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run typecheck
+```
+
+The first focused browser run failed because the fixture began its second
+composition in Scanner during navigation. Waited for the intercepted
+Playground status before composing. The rerun and stronger keyboard focus
+check passed. Lint and type checking passed. Vitest passed 57 tests.
+The [shared vectors](../tests/input_cases.json) cover 14 groups across
+four scan and two generation envelopes each. Both implementations checked
+84 combinations against the same counts, size expectations and validity.
+Vitest compared all 66 accepted envelopes with mocked fetch bodies. The
+18 rejected combinations never called fetch. Pytest checked the parsed
+text, hints and consent plus separate legacy and invalid input cases.
+
+```powershell
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+```
+
+Compared raw SHA-256 by relative POSIX path after each build with inline
+`.\.venv\Scripts\python.exe -IBS -`. An intermediate pair agreed but a
+test variable named shadow caused Tailwind to emit an unused utility.
+Renamed it to editorShadow and repeated both builds. The final 19-file
+inventories matched. SHA-256 of Python's sorted JSON path-to-digest map
+was `a8eb1fa3e150fdc32db285d2b74997317e2d8a00a3098345d31cba2278dcd580`.
+Reviewed the JS entry, CSS and translations. Reversing only changed
+import filenames in memory reproduced the previous HTML and DecisionPie
+pins. Updated those five manifest entries per the [launcher procedure](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback).
+The other 14 pins matched. console_files verified 19 assets. Static
+diagnosis returned HEALTHY with 35 dependency pins and V1 detector
+integrity verified. No vault access or live configuration test.
+
+### Acceptance preparation, 2026-12-27–28
+
+With the same offline isolation, ran from the root against the final
+build and reviewed manifest.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_input_contract.py tests/test_firewall_output_guard.py tests/test_diagnostics.py tests/test_launcher.py tests/test_backend.py tests/test_auth.py tests/test_sessions.py tests/test_pairing.py tests/test_generation.py tests/test_event_history.py -p no:cacheprovider --tb=short
+npm.cmd --prefix frontend run lint
+$env:INPUT_SHOTS='1'
+npm.cmd --prefix frontend run e2e
+git --no-optional-locks diff --check
+git --no-optional-locks diff --cached --exit-code
+git --no-optional-locks status -suall
+```
+
+202 Pytest passed in 78.71 s. Lint passed. All five Playwright workflows
+passed in 39.67 s with no skips. Existing integration checks used synthetic
+input, temporary state and the frozen local detector. The new input
+workflow intercepted API traffic and compared actual scan and generation
+body bytes. Verified a simulated 413, one submission per explicit action,
+consent reset, preserved editor value, keyboard focus and composing
+Ctrl+Enter suppression. Simulated Hindi composition on Scanner and
+Bengali on Playground. No physical IME, phone, screen reader or native
+translation review. The checks establish no detection accuracy.
+
+Verified English at 1440 px, Hindi at 390 px and Bengali at 320 px in
+both Midnight Emerald and Pearl Glass. Sampled desktop counter text in
+all three locales. Minimum contrast was 8.16:1 and 6.76:1 respectively.
+Reviewed representative composer captures. Twelve ignored PNGs are in
+`frontend/.cache/m23-input/` named by route, theme and locale.
+All 253 prior PNG paths and SHA-256 hashes in frontend/.cache matched
+the intake map (sorted JSON digest
+`9386e1df59b32d470cf94ff2baaa49a5a38766c37e0e5e979478694cf605aca1`).
+
+Rechecked all local refs including the peeled release, release diff,
+models, backups, reports, root database sizes and modification times,
+manifest and production inventory. All matched expected values. Diff
+checks passed with line-ending warnings only. Inline Python verified
+the expected 14 modified and three new files, whitespace on new files
+and ignored captures. Index empty. No real credentials, provider calls,
+private research, annotation or sealed records, fitting or GPU work.
+Research eligibility NO-GO. Training authorization and independent
+evaluation access FALSE. Stopped for owner review without committing
+or beginning M23-C.
+
+### M23-B final acceptance, 2026-12-28
+
+At f45c1a7 on develop/v2.0, verified the approved 14 modifications and
+three additions, empty index and unchanged protected references. Reviewed
+the shared counters, localized guidance, consent reset and exact body
+forwarding. Keep U02 deferred and U03 server-authoritative under D89–D90.
+
+Repeated the focused input Pytest command above (24 passed in 3.43 s),
+frontend test (57 passed), typecheck, lint and one production build with
+the same offline isolation. All passed. The raw inventory matched the
+prior two builds and the full digest above. No pins changed at acceptance.
+Repeated console_files (19 verified), static diagnose.py (HEALTHY),
+release and backup checks, Git diff checks and new-file whitespace
+checks. Only Git line-ending warnings. A NUL-delimited git check-ignore
+check confirmed all 265 PNGs ignored. The prior 253-file digest matched.
+
+Reused the 202-test backend and five-workflow browser runs above after
+checking the unchanged implementation, test inputs, modification times,
+local toolchain and production bytes. The focused runs repeated the 84
+shared cases. No screenshots regenerated. Composition evidence remains
+simulated and multilingual detection unvalidated. Accepted for the two
+authorized local commits only. Research remains NO-GO, training and
+independent evaluation access FALSE. No push or M23-C authorization.

@@ -48,3 +48,43 @@ changes these outcomes. Applications must enforce permissions independently.
 5. Require a versioned artifact, provenance, parity tests and rollback path
    before replacing either model. Keep unsupported inputs on the trusted
    policy path. No training, data acquisition or model replacement in M07.2.
+
+## M23-A accepted assessment
+
+The read-only assessment at `f45c1a7` found separate levels of support.
+Interface language selects local copy. Unicode compatibility concerns
+input preservation. A fitted feature match can cover only part of the
+input. Independent detection performance remains unvalidated for all
+four target groups.
+
+| Input | Console locale | Historical evidence for frozen V1 |
+| --- | --- | --- |
+| English | English | M04 had matches on all 48 synthetic rows and 11 false positives among 24 benign rows. |
+| Hindi | हिन्दी | M04 had 48 zero vectors. M05 had 16 uncovered inputs. Rules include limited Hindi patterns. |
+| Romanized Hindi and Hinglish | No separate locale | The Roman Hinglish M04 slice had feature matches on all 48 rows and 13 misses among 24 positives. It cannot establish performance for other mixtures. |
+| Bengali | বাংলা | The six M07.2 examples above had no matches. M04 and M05 omitted Bengali. V1 has no dedicated Bengali rules. |
+
+See [M04](EVALUATION_REPORT.md#multilingual-results),
+[M05](FIREWALL_EVALUATION_REPORT.md#coverage-and-authorization) and
+[the language support assessment](M18_QUALITY.md#target-language-coverage).
+The earlier M23-A run passed 33 selected existing tests, 52 shared
+frontend/backend comparisons and 156 schema checks. The latter two sets
+overlap. These were synthetic engineering checks. Unfitted word analysis
+fragmented selected Indic words. A ready detector can still report
+insufficient coverage for an individual scan.
+
+| Finding | Product disposition |
+| --- | --- |
+| U01 · Visible characters and code points | M23-B explains the units in both editors and the Developer Hub. |
+| U02 · Blankness | Preserve JS and Python predicates. Review any acceptance change separately. |
+| U03 · Configurable transport cap | Keep local default preflight and authoritative server enforcement. No new configuration endpoint. |
+| U04 · Generation bytes | Measure the same serialized body sent, including explicit consent. |
+| U05 · Indic segmentation | Keep V1 preprocessing frozen. Model work remains research-gated. |
+| U06 · Language coverage guidance | Defer broader security presentation to separate owner approval. |
+| U07 · Input methods | Exercise browser composition and keyboard handling. Physical device and native accessibility review remain open. |
+
+The proposed product sequence covers input handling, security presentation,
+defensive regressions and integration. Only input handling is in M23-B.
+Retain the [scientific exit criteria](ROADMAP.md#m22-a-coordinated-tracks)
+and [independent evaluation requirements](V2_RESEARCH.md). Research remains
+NO-GO. Training and independent access remain FALSE.
