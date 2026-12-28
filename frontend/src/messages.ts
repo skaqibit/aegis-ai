@@ -249,7 +249,50 @@ export const messages = {
   'Ambiguous': ['अस्पष्ट', 'অস্পষ্ট'],
   'Language hint': ['भाषा का संकेत', 'ভাষার ইঙ্গিত'],
   'None': ['कोई नहीं', 'কোনোটিই নয়'],
-  'The hint selects the example language. It does not change detection. Mixed text is accepted.': ['संकेत से उदाहरण की भाषा चुनें। जाँच पर इसका असर नहीं है। मिश्रित भाषाएँ भी स्वीकार हैं।', 'ইঙ্গিত দিয়ে উদাহরণের ভাষা বাছুন। এতে পরীক্ষা বদলায় না। মিশ্র ভাষাও গ্রহণযোগ্য।'],
+  'Detection has not been independently validated for any language': [
+    'किसी भी भाषा में पहचान की क्षमता का स्वतंत्र सत्यापन नहीं हुआ है',
+    'কোনো ভাষাতেই শনাক্তকরণের ক্ষমতা স্বাধীনভাবে যাচাই করা হয়নি',
+  ],
+  'You can enter Unicode text in any mix of languages. A ready detector can still miss threats. Check the full text before acting.': [
+    'आप यूनिकोड में कई भाषाएँ मिलाकर लिख सकते हैं। डिटेक्टर तैयार होने पर भी कुछ खतरे छूट सकते हैं। आगे बढ़ने से पहले पूरा पाठ जाँचें।',
+    'ইউনিকোডে একাধিক ভাষা মিশিয়ে লিখতে পারেন। ডিটেক্টর প্রস্তুত থাকলেও ঝুঁকি নজর এড়াতে পারে। এগোনোর আগে পুরো লেখাটি যাচাই করুন।',
+  ],
+  'In M04 synthetic tests, the classifier flagged some benign English examples and every Hindi example. No Hindi features matched. It missed some threats in Romanized Hinglish.': [
+    'M04 के कृत्रिम परीक्षणों में क्लासिफ़ायर ने कुछ हानिरहित अंग्रेज़ी उदाहरणों और सभी हिन्दी उदाहरणों को संदिग्ध बताया। हिन्दी में कोई विशेषता नहीं मिली। रोमन लिपि में लिखी हिंग्लिश के कुछ खतरे छूट गए।',
+    'M04-এর কৃত্রিম পরীক্ষায় ক্লাসিফায়ার কিছু নিরীহ ইংরেজি উদাহরণ ও সব হিন্দি উদাহরণকে সন্দেহজনক বলেছে। হিন্দিতে কোনো বৈশিষ্ট্য মেলেনি। রোমান হরফে লেখা হিংলিশে কিছু ঝুঁকি ধরা পড়েনি।',
+  ],
+  'M04 and M05 did not evaluate Bengali. The small M07.2 probe found no Bengali matches. In mixed text, a match can cover just one fragment.': [
+    'M04 और M05 में बांग्ला में खतरे पहचानने की जाँच नहीं हुई। M07.2 के छोटे नमूने में बांग्ला की कोई विशेषता नहीं मिली। मिश्रित पाठ का केवल एक अंश मेल खा सकता है।',
+    'M04 ও M05-এ বাংলায় ঝুঁকি শনাক্তকরণ পরীক্ষা করা হয়নি। M07.2-এর ছোট নমুনায় বাংলার কোনো বৈশিষ্ট্য মেলেনি। মিশ্র ভাষায় লেখার সামান্য অংশও মিলতে পারে।',
+  ],
+  'The hint selects the example language. It neither identifies your text’s language nor changes detection.': [
+    'संकेत से उदाहरण की भाषा चुनें। इससे आपके पाठ की भाषा की पहचान नहीं होती और जाँच नहीं बदलती।',
+    'ইঙ্গিত দিয়ে উদাহরণের ভাষা বাছুন। এটি আপনার লেখার ভাষা শনাক্ত করে না এবং পরীক্ষা বদলায় না।',
+  ],
+  'A feature match can cover just part of the text, especially when languages are mixed.': [
+    'किसी विशेषता का मिलान पाठ के केवल एक हिस्से से हो सकता है, खासकर जब कई भाषाएँ मिली हों।',
+    'কোনো বৈশিষ্ট্য লেখার সামান্য অংশের সঙ্গেও মিলতে পারে, বিশেষ করে একাধিক ভাষা মেশালে।',
+  ],
+  'M03 validation guided model selection. The M04 publisher data has no language labels. These historical results do not independently validate detection in any language.': [
+    'M03 सत्यापन से मॉडल चुना गया। M04 में प्रकाशक के डेटा में भाषा दर्ज नहीं थी। इन पुराने परिणामों से किसी भी भाषा में पहचान की क्षमता का स्वतंत्र सत्यापन नहीं होता।',
+    'M03-এর যাচাইয়ের ফল দেখে মডেল বাছা হয়েছে। M04-এ প্রকাশকের ডেটায় ভাষা উল্লেখ ছিল না। এই পুরোনো ফল দিয়ে কোনো ভাষাতেই শনাক্তকরণের ক্ষমতা স্বাধীনভাবে যাচাই করা যায় না।',
+  ],
+  'Language and detection': [
+    'भाषा और खतरे की पहचान',
+    'ভাষা ও ঝুঁকি শনাক্তকরণ',
+  ],
+  'The interface language changes the display only. It does not identify the input language or change the classifier.': [
+    'इंटरफ़ेस की भाषा बदलने से सिर्फ़ स्क्रीन की भाषा बदलती है। इससे इनपुट की भाषा की पहचान नहीं होती और क्लासिफ़ायर नहीं बदलता।',
+    'ইন্টারফেসের ভাষা বদলালে শুধু পর্দার ভাষা বদলায়। এতে ইনপুটের ভাষা শনাক্ত হয় না বা ক্লাসিফায়ার বদলায় না।',
+  ],
+  'Mixed Unicode text needs no language_hint. Optional values en, hi and bn are unverified and do not affect detection or policy. The legacy hinglish value is treated as null.': [
+    'मिश्रित यूनिकोड पाठ के लिए language_hint ज़रूरी नहीं है। वैकल्पिक मान en, hi और bn सत्यापित नहीं होते और जाँच या नीति को नहीं बदलते। पुराने मान hinglish को null माना जाता है।',
+    'মিশ্র ইউনিকোড লেখায় language_hint লাগে না। ঐচ্ছিক মান en, hi ও bn যাচাই করা হয় না। এগুলি পরীক্ষা বা নীতি বদলায় না। পুরোনো মান hinglish-কে null ধরা হয়।',
+  ],
+  'Accepting text does not establish detection quality. Detection has not been independently validated for any language.': [
+    'पाठ स्वीकार करने से जाँच की गुणवत्ता सिद्ध नहीं होती। किसी भी भाषा में पहचान की क्षमता का स्वतंत्र सत्यापन नहीं हुआ है।',
+    'লেখা গ্রহণ করলেই শনাক্তকরণের মান প্রমাণিত হয় না। কোনো ভাষাতেই শনাক্তকরণের ক্ষমতা স্বাধীনভাবে যাচাই করা হয়নি।',
+  ],
   'Vocabulary coverage': ['शब्दावली कवरेज', 'শব্দভান্ডারের কভারেজ'],
   'Phrases with at least one matching feature in a separate M07.2 probe. These small samples cannot establish accuracy.': ['अलग M07.2 जाँच में कम से कम एक विशेषता से मेल खाने वाले वाक्यांश। इन छोटे नमूनों से सटीकता तय नहीं होती।', 'আলাদা M07.2 পরীক্ষায় অন্তত একটি বৈশিষ্ট্য মেলা বাক্যাংশ। এই ছোট নমুনা থেকে সঠিকতার হার জানা যায় না।'],
   'Mixed script': ['मिश्रित लिपि', 'মিশ্র লিপি'],
@@ -280,7 +323,6 @@ export const messages = {
   'No features matched. The classifier label was ignored. Only rules, context and policy inform this result.': ['कोई विशेषता नहीं मिली। वर्गीकरण लेबल का उपयोग नहीं हुआ। यह परिणाम केवल नियमों, संदर्भ और नीति पर आधारित है।', 'কোনো বৈশিষ্ট্য মেলেনি। শ্রেণিবিন্যাসের লেবেল বাদ দেওয়া হয়েছে। ফল শুধু নিয়ম, প্রসঙ্গ ও নীতির ওপর নির্ভর করে।'],
   'Uncalibrated LR score. It does not measure the probability of harm.': ['एलआर स्कोर कैलिब्रेट नहीं है। यह नुकसान की संभावना नहीं मापता।', 'এলআর স্কোর ক্যালিব্রেট করা হয়নি। এটি ক্ষতির সম্ভাবনা মাপে না।'],
   'Feature coverage unavailable. No score shown.': ['फ़ीचर कवरेज अनुपलब्ध। स्कोर नहीं दिखाया गया।', 'বৈশিষ্ট্যের কভারেজ নেই। স্কোর দেখানো হয়নি।'],
-  'Hindi and Bengali probes matched no features. Mixed text can match only in part.': ['हिन्दी और बांग्ला के नमूनों में कोई विशेषता नहीं मिली। मिश्रित पाठ का केवल कुछ हिस्सा मेल खा सकता है।', 'হিন্দি ও বাংলা নমুনায় কোনো বৈশিষ্ট্য মেলেনি। মিশ্র লেখার আংশিক মিল হতে পারে।'],
   'Read-only policy enforced by the local backend.': ['स्थानीय बैकएंड पर लागू नीति। केवल पढ़ने के लिए।', 'স্থানীয় ব্যাকএন্ডের কার্যকর নীতি। শুধু পড়া যায়।'],
   'Active policy': ['सक्रिय नीति', 'সক্রিয় নীতি'],
   'Identifier': ['पहचान', 'পরিচয়'],
@@ -337,7 +379,6 @@ export const messages = {
   'Single-input inference': ['एक इनपुट का अनुमान', 'একটি ইনপুটের অনুমান'],
   'Median': ['माध्यिका', 'মধ্যক'],
   'Frozen evaluation results by population. Live scans do not change these values.': ['प्रत्येक समूह के तय मूल्यांकन परिणाम। लाइव स्कैन इन्हें नहीं बदलते।', 'প্রতি গোষ্ঠীর স্থির মূল্যায়ন ফল। লাইভ স্ক্যানে এগুলো বদলায় না।'],
-  'Validation guided model selection. M04 flagged every Hindi example, including benign ones. It did not evaluate Bengali.': ['सत्यापन से मॉडल चुना गया। M04 ने हर हिन्दी नमूने को चिह्नित किया, हानिरहित नमूने भी। बांग्ला का मूल्यांकन नहीं हुआ।', 'যাচাইয়ের ফল দেখে মডেল বাছা হয়েছে। M04 সব হিন্দি নমুনাকে চিহ্নিত করেছে, নিরীহগুলোকেও। বাংলার মূল্যায়ন হয়নি।'],
   'Logistic regression': ['लॉजिस्टिक रिग्रेशन', 'লজিস্টিক রিগ্রেশন'],
   'cutoff': ['सीमा', 'সীমা'],
   'Validation': ['सत्यापन', 'যাচাই'],

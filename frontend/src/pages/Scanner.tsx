@@ -5,6 +5,7 @@ import { type ApiError, type Hint, prepare } from '../api'
 import type { Result } from '../contracts'
 import { useSession } from '../data'
 import { ModelStatus } from '../ModelStatus'
+import { LanguageCoverage } from '../LanguageCoverage'
 import { readiness } from '../readiness'
 import { Badge, Evidence, Monogram, Heading, InputCount, latency } from '../ui'
 
@@ -56,6 +57,7 @@ export function Scanner() {
   return <>
     <Heading title={t('Threat Scanner')} description={t('Inspect a single input with the local hybrid firewall.')}/>
     <ModelStatus view="scanner"/>
+    <LanguageCoverage modelVersion={model.data?.model_version}/>
     <div className="scanner">
       <section className="composer"><form onSubmit={analyze}>
         <div className="line"><h2 className="panel-title"><TextCursorInput/>{t('Prompt input')}</h2>
@@ -85,7 +87,7 @@ export function Scanner() {
             editor.current?.focus()
           }}><Icon/>{t(name)}</button>
         })}</div>
-        <p className="hint">{t('The hint selects the example language. It does not change detection. Mixed text is accepted.')}</p>
+        <p className="hint">{t('The hint selects the example language. It neither identifies your text’s language nor changes detection.')}</p>
         <div className="submit-row">
         <kbd title={t('Scanner shortcut')}>Ctrl / ⌘ + Enter</kbd>
         <button className="primary" aria-keyshortcuts="Control+Enter Meta+Enter" disabled={busy || !!issue || !canScan}>{busy ? <><LoaderCircle className="spin"/>{t('Analyzing…')}</> : <><ScanLine/>{state === 'error' ? t('Try a new scan') : t('Analyze input')}<ArrowRight/></>}</button>
@@ -103,7 +105,7 @@ export function Scanner() {
           : !result ? <div className="empty stage">{busy ? <LoaderCircle aria-hidden="true" className="spin"/> : <Monogram/>}
             <strong>{busy ? t('Inspecting input') : t('Awaiting analysis')}</strong>
             {!busy && canScan && t('Run a scan to see the decision and supporting evidence.')}
-            {!busy && <p className="hint">{t('Hindi and Bengali probes matched no features. Mixed text can match only in part.')}</p>}</div>
+            {!busy && <p className="hint">{t('A feature match can cover just part of the text, especially when languages are mixed.')}</p>}</div>
           : <>
             <div className={'verdict ' + result.decision}><Badge value={result.decision}/>
               <div className="verdict-metrics"><span>{t('Risk')} · {t(result.risk)}</span><span><Clock3/>{latency(result.latency_ms)}</span></div>

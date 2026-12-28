@@ -1,3 +1,6 @@
+.language-coverage { margin-bottom: var(--gap); max-width: 80ch }
+.language-coverage > summary { color: var(--fg) }
+.language-coverage > summary svg:first-child { color: var(--accent) }
 .scanner { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); padding: 0; align-items: start }
 .scanner section { background: none; border: none; box-shadow: none; backdrop-filter: none; border-radius: 0; padding-top: 0 }
 .scanner .result {

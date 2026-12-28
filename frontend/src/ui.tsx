@@ -83,7 +83,7 @@ export function Evidence({ item }: { item: EventRow | Result<'scan'> }) {
       </div>
       <p>{uncovered ? t('No features matched. The classifier label was ignored. Only rules, context and policy inform this result.')
         : scan.feature_coverage === null ? t('Feature coverage unavailable. No score shown.')
-        : t('Uncalibrated LR score. It does not measure the probability of harm.')}</p>
+        : <>{t('A feature match can cover just part of the text, especially when languages are mixed.')} {t('Uncalibrated LR score. It does not measure the probability of harm.')}</>}</p>
     </div>}
     <h3>{t('Decision evidence')}</h3>
     <ol aria-label={t('Reason codes')} className="reasons">{item.reason_codes.map(code =>

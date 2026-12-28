@@ -1,5 +1,6 @@
 import { useLocale } from '../i18n'
 import { languages } from '../messages'
+import { historicalModel, LanguageEvidence } from '../LanguageCoverage'
 import { Info } from 'lucide-react'
 import type { Classification } from '../contracts'
 import { Load, useRead, useSession } from '../data'
@@ -37,7 +38,7 @@ export function Laboratory() {
   return <>
     <Heading title={t('ML Laboratory')} description={t('Frozen evaluation results by population. Live scans do not change these values.')}><Refresh action={query.retry}/></Heading>
     <Load query={query}>{({ model_version, cutoff, validation, publisher_held_out, synthetic, hybrid }) => <>
-      <div className="notice"><Info/>{t('Validation guided model selection. M04 flagged every Hindi example, including benign ones. It did not evaluate Bengali.')}</div>
+      <div className="notice"><Info/>{t('M03 validation guided model selection. The M04 publisher data has no language labels. These historical results do not independently validate detection in any language.')}</div>
       <div className="line lab"><h2>{t('Logistic regression')}</h2><code>{model_version} · {t('cutoff')} {cutoff.toFixed(2)}</code></div>
       <div className="three populations">
         <Population id="M03" title={t('Validation')} data={validation}/>
@@ -46,8 +47,9 @@ export function Laboratory() {
       </div>
       <p className="hint">{__TIMINGS__ ? t('Historical M04 timings from the pinned evaluation_report.json at build time. These measure classifier inference only.') : t('Pinned historical inference timings unavailable.')}</p>
       {/* Static language diagnostic from scripts/probe_coverage.py, scoped to the measured model. */}
-      {model_version === 'aegis-m03-v1' && <section className="probe">
+      {model_version === historicalModel && <section className="probe">
         <h2>{t('Vocabulary coverage')}</h2>
+        <LanguageEvidence/>
         <p>{t('Phrases with at least one matching feature in a separate M07.2 probe. These small samples cannot establish accuracy.')}</p>
         <Facts items={[[languages.en, '6 / 6'], [languages.hi, '0 / 6'], [languages.bn, '0 / 6'], [t('Mixed script'), '6 / 6']]}/>
       </section>}

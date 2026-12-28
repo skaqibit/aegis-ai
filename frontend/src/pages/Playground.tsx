@@ -4,6 +4,7 @@ import { prepareGeneration, type ApiError } from '../api'
 import type { Result } from '../contracts'
 import { useRead, useSession } from '../data'
 import { useLocale } from '../i18n'
+import { LanguageCoverage } from '../LanguageCoverage'
 import { Comparison } from './Comparison'
 import { Badge, Evidence, Heading, InputCount, latency } from '../ui'
 
@@ -28,6 +29,7 @@ const labels = {
 
 export function Playground() {
   const { t } = useLocale()
+  const { model } = useSession()
   const [compare, setCompare] = useState(false)
   const [busy, setBusy] = useState(false)
   return <>
@@ -38,6 +40,7 @@ export function Playground() {
       <button disabled={busy} aria-pressed={!compare} onClick={() => setCompare(false)}>{t('Protected prompt')}</button>
       <button disabled={busy} aria-pressed={compare} onClick={() => setCompare(true)}>{t('Compare safeguards')}</button>
     </div>
+    <LanguageCoverage modelVersion={model.data?.model_version}/>
     {compare ? <Comparison busy={busy} setBusy={setBusy}/> : <ProtectedPrompt busy={busy} setBusy={setBusy}/>}
   </>
 }

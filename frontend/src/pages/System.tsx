@@ -58,6 +58,10 @@ Invoke-RestMethod "$base/health"
 Invoke-RestMethod "$base/models/status" -Headers $headers
 Invoke-RestMethod "$base/scan" -Method Post -Headers $headers -ContentType "application/json" -Body '{"text":"Describe a rainbow."}'`}</pre>
       <p>{t('Each completed scan creates one metadata event. Send nonblank text of 1–4,096 Unicode code points. Avoid automatic retries if a response is lost.')}</p>
+      <h3>{t('Language and detection')}</h3>
+      <p>{t('The interface language changes the display only. It does not identify the input language or change the classifier.')}</p>
+      <p>{t('Mixed Unicode text needs no language_hint. Optional values en, hi and bn are unverified and do not affect detection or policy. The legacy hinglish value is treated as null.')}</p>
+      <p>{t('Accepting text does not establish detection quality. Detection has not been independently validated for any language.')}</p>
     </section>
     <section className="reference"><h2 className="panel-title"><Code2/>{t('Endpoints')}</h2>
       {Object.entries(endpoints).map(([path, description]) => <div key={path}><code>{['scan','generate','comparison'].includes(path) ? 'POST' : 'GET'} /{path}</code><p>{t(description)}</p></div>)}
@@ -82,6 +86,7 @@ export function Settings() {
             <button onClick={disconnect}><LogOut/>{t('Disconnect')}</button></div>
         </>}
         <h3>{t('Interface language')}</h3><LanguagePicker/>
+        <p>{t('The interface language changes the display only. It does not identify the input language or change the classifier.')}</p>
         <h3>{t('Appearance')}</h3>
         <div className="actions themes">{(['dark','light'] as const).map(mode =>
           <button key={mode} aria-pressed={mode === theme} onClick={() => mode !== theme && toggleTheme()}>
