@@ -2517,3 +2517,125 @@ and all 292
 (`9564a3ef95c6117ee61c47d48d66b5ddda02562b844b78d60cc8b2c113c2353f`).
 No captures regenerated. Accepted for two local commits only. Research
 remains NO-GO, training and independent evaluation access FALSE.
+
+## M23-D | Multilingual product compatibility
+
+### Intake and coverage review, 2026-12-28
+
+`git status -sb -uall`, `git rev-parse HEAD`, `git diff --cached --exit-code`,
+`git show-ref --dereference` and `git rev-list --left-right --count 'HEAD...@{u}'`
+confirmed clean develop/v2.0 at 784cd199180bcd45472c2079abdf6e483146fa60
+and cached divergence 0/0. No fetch. The v1.0.0 diff for benchmarks and
+both metadata files was empty. Repeated the M23-C inventory checks with
+inline Python. Six frozen release files, two distinct recovery copies,
+19 verified assets, the raw dist inventory and the 265, 27 and 292 PNG
+digests matched. All PNGs passed `git check-ignore -z --stdin`.
+
+Reviewed the shared vectors, input and coverage tests, readiness, locale
+catalog and result code. Keep the existing 14 input groups. Target the
+inclusive HTTP byte boundary, deliberate recovery after 413 and rendered
+localization across changes of locale. Preserve existing contrast,
+readiness and privacy checks. No production edits planned.
+
+### HTTP boundary and local checks
+
+From the root with the existing interpreter, cleared application and
+provider overrides, disabled bytecode and Pytest plugin autoload, set
+npm offline with audit and update notices off and cleared screenshot
+flags including CHECK_LAYOUT. Ran
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_input_contract.py tests/test_firewall_output_guard.py tests/test_diagnostics.py tests/test_launcher.py tests/test_backend.py tests/test_auth.py tests/test_sessions.py tests/test_pairing.py tests/test_generation.py tests/test_event_history.py -p no:cacheprovider --tb=short
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run typecheck
+npm.cmd --prefix frontend run lint
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+```
+
+203 Pytest passed in 28.89 s, including one new test in test_backend.py.
+A valid 4,096-code-point body padded with JSON whitespace outside the
+string reached a mocked inspection exactly once at 65,536 bytes. The
+intentional detector-unavailable response (503) marked arrival there.
+The same body with one more byte received 413 without inspection. No
+events were saved. This isolates HTTP size from the editor's compact
+serialization. The existing lower configured limit test remains in place.
+60 Vitest passed. Type checking and lint passed. Static diagnosis was
+HEALTHY with 35 dependency pins and 19 production assets verified.
+
+### Browser compatibility
+
+`npm.cmd --prefix frontend run e2e` passed six workflows in 40.96 s
+with no skips. This includes the four extended workflows, existing
+readiness checks and Windows launcher. Count each once. See the
+[compatibility matrix](MULTILINGUAL_PLAN.md#m23-d-product-compatibility-matrix).
+The input and coverage workflows intercepted API requests. The integrated
+console and launcher used isolated state and the frozen V1 detector.
+No external provider, real credential or research data was used.
+
+Checked both themes, three locales, keyboard focus and submission,
+reduced motion and disclosure reflow at 320, 390, 768, 1280 and 1440 px.
+The additional result checks use 390 px Hindi and 320 px Bengali. Sampled
+desktop contrast minima in Midnight Emerald and Pearl Glass were
+10.47:1 and 6.03:1 for the disclosure, 8.16:1 and 6.76:1 for counters.
+Other visual measurements remain the M23-C samples on identical assets.
+No new screenshot files were needed for the request or text assertions.
+No physical IME, assistive technology or native language certification.
+
+Reused the accepted production build. No production code, visual tokens,
+dependencies or manifest entries changed. Verified with
+
+```powershell
+.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"
+```
+
+No rebuild or repinning. The raw 19-file digest remains
+`4591e0ec44e432d6d849164c1cd0950e6fbe66046a6e22645dc31586aae59164`.
+
+### M23-D acceptance preparation
+
+After regression, repeated the intake checks. All local refs, frozen
+files, recovery copies, historical reports, root SQLite sizes and mtimes,
+production assets and screenshot inventories matched. All 292 PNGs remain
+ignored with the M23-C acceptance digest. `git diff --check` passed with
+line-ending warnings only. `git status -sb -uall` showed five test files
+and two documentation files. Index empty. No production defect observed.
+
+No changes to requests, storage, retention, auth, sessions, event queries,
+consent, model processing, policy or enforcement. U02 and U03 remain
+deferred. No training or effectiveness evaluation. Research eligibility
+NO-GO. Training authorization and independent evaluation access FALSE.
+Stopped for owner review without committing or beginning M23-E.
+
+### M23-D final acceptance, 2026-12-28
+
+Confirmed develop/v2.0 at 784cd199180bcd45472c2079abdf6e483146fa60,
+empty index and exactly seven approved modifications. Reviewed the
+matrix and regression diff. Per-route POST counts check for replay
+before and after deliberate keyboard resubmission. Original editor
+content and consent reset checks remain. The retry compares exact
+bytes. Localized verdicts, accessible names, score suppression and
+rendered dashboard and history substitutions have explicit assertions.
+
+Fresh with the same offline isolation
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_backend.py::test_unicode_body_at_default_byte_limit -p no:cacheprovider --tb=short
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+git diff --check
+```
+
+One passed in 4.57 s. Exactly 65,536 bytes reached mocked inspection
+once and 65,537 returned 413 before inspection. Static diagnosis HEALTHY
+with 35 runtime pins. Whitespace passed with line-ending warnings only.
+Repeated console_files and intake checks. All 19 assets, raw inventory,
+292 ignored PNG hashes, six release files, both backups, historical
+reports, SQLite file metadata and local refs matched. No rebuild,
+repinning or screenshot regeneration.
+
+Reviewed source and test timestamps, unchanged production inputs and
+manifests, installed frontend versions, Python 3.12.10, Node 24.22.3
+and npm 11.19.1. Reused the full results above including TypeScript
+and lint. The focused repeat is included in the 203 backend tests.
+With 60 frontend tests and six browser workflows the total remains 269.
+All compatibility and scientific limitations stand. Accepted for two
+local commits only. No publication or later mission authorized.

@@ -120,3 +120,34 @@ display. The scientific gates still require rights and privacy clearance,
 independent native review, fresh separated families, sufficient support,
 a frozen protocol and per-group error bounds. Research eligibility remains
 NO-GO. Training authorization and independent evaluation access remain FALSE.
+
+## M23-D product compatibility matrix
+
+The [shared cases](../tests/input_cases.json) exercise English, Hindi,
+Romanized Hindi, Roman Hinglish, Bengali and mixed text. They include
+precomposed and combining accents, Indic marks, supplementary emoji,
+punctuation, tabs and line breaks. The same 14 cases run through four
+scan envelopes and two consent values in both Vitest and Pytest. These
+are 84 shared combinations. See [commands and outcomes](PROGRESS.md#m23-d--multilingual-product-compatibility).
+
+| Area | Existing evidence | Gap and M23-D verification |
+| --- | --- | --- |
+| Interface localization | Typed keys, EN/HI/BN catalog scripts, placeholder parity and reason translations. | Check actual dashboard coverage text and rendered Monitor range and page numbers in Hindi and Bengali. Check the editor's accessible name after switching locale with a result present. |
+| Unicode input | Original text, hint and consent fields, exact compact JSON bytes, 4,096 accepted and 4,097 rejected. Legacy `hinglish` maps to null. | The existing oversized and lower-cap cases lacked a valid request exactly at the default transport limit. [HTTP test](../tests/test_backend.py) varies whitespace outside the text to check 65,536 and 65,537 bytes. |
+| Error recovery | Both editors preserved text on 413. Consent reset and automatic replay checks existed. | [Input workflow](../frontend/e2e/input.test.mjs) changes locale, edits to a shorter multiline Hinglish and Bengali sample, then submits by keyboard. It checks exact bytes including spaces, a retained hint or false consent, and one POST per explicit action. |
+| Security result presentation | Mocked ALLOW, REVIEW and BLOCK, coverage, [readiness and error recovery](../frontend/e2e/readiness.test.mjs), version-specific guidance. | [Coverage workflow](../frontend/e2e/coverage.test.mjs) keeps each verdict on screen across EN → HI → BN → EN. Checks translated explanations, reason, score and narrow layout. A mock legacy score stays hidden for zero or unknown coverage. |
+| Detection effectiveness | Only the [historical observations above](#m23-c-language-coverage-presentation) apply. | No classifier experiment or language-specific effectiveness conclusion. Independent validation remains open for every group. |
+
+Locale selects interface copy. Hinglish has no separate locale. Hints
+are unverified. Neither accepting text nor a ready detector establishes
+detection quality. ALLOW grants no rights or safety guarantee. REVIEW
+holds and BLOCK stops. Missing inspection evidence cannot establish safety.
+
+All new cases are synthetic. The recovery mock recognizes the shorter
+fixture to return a fixed result after 413. It performs no language
+analysis. The recovery check inspects browser request bytes in memory.
+No new production fields, persisted content, profiling or telemetry.
+U02 keeps the documented blankness difference. U03 leaves the configured
+limit authoritative on the server. See the [v1 contract](API_SPECIFICATION.md#post-scan).
+Simulated composition, keyboard and responsive checks leave physical IME,
+assistive technology and native linguistic review outstanding.
