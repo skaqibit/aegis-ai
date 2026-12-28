@@ -2342,3 +2342,178 @@ shared cases. No screenshots regenerated. Composition evidence remains
 simulated and multilingual detection unvalidated. Accepted for the two
 authorized local commits only. Research remains NO-GO, training and
 independent evaluation access FALSE. No push or M23-C authorization.
+
+## M23-C | Language coverage and result interpretation
+
+### Intake, 2026-12-28
+
+Reviewed the roadmap, decisions, prior work, architecture, UI and API
+contracts, all console routes and messages. Checked M04's synthetic LR
+table against M23-A and the separate M07.2 vocabulary probe. Existing
+verdict text already explains the permission, hold and stop boundaries.
+
+`git status --short --branch`, `git rev-parse HEAD`, `git show-ref --dereference`
+and `git rev-list --left-right --count 'HEAD...@{u}'` showed clean develop/v2.0
+at 9f02fafc43671df1db2bdd5eda342ca6a1bece4f and cached divergence 0/0.
+No fetch. `git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+was empty. Inline `.\.venv\Scripts\python.exe -IBS -` checked the six
+V2_FOUNDATION release sizes and digests, two matching distinct backups,
+root SQLite sizes and modification times and 265 prior PNGs. SHA-256 of
+Python sorted JSON mapping repo-relative POSIX PNG paths to SHA-256 was
+`93521bcbf8c61cd730233078aa8755c81b9d1c55a43934f1176603664719ad4c`.
+Launcher console_files verified all 19 baseline assets. Captured ten
+before views from this build under ignored `frontend/.cache/m23-c/before/`
+with inline Playwright, intercepted responses and the pinned metrics
+projection. Result images exclude the editor.
+
+### Presentation and focused checks
+
+Added translated guidance to Scanner, both Playground modes, Laboratory,
+Developer Hub and Settings. Shared the V1 historical copy and kept the
+model status read, verdicts and score suppression unchanged. No API,
+policy, model, storage or provider edits. With npm offline and application
+environment overrides cleared, `npm.cmd --prefix frontend test` passed
+60 tests including three new static rendering cases. The first
+`npm.cmd --prefix frontend run typecheck` and preview production build
+(`npm.cmd --prefix frontend run build`) passed. Final inventories below.
+
+Focused browser run from the root with
+`Push-Location frontend; try { node.exe --test e2e/coverage.test.mjs } finally { Pop-Location }`
+passed. Mocked all API routes for this workflow. Checked keyboard focus,
+Enter and Space, unchanged text and hint, three explicit scan bodies,
+verdict and risk labels, null coverage, preserved consent, no extra POST
+or browser storage and the disclosure on both Playground modes. Checked
+expanded Scanner at all five widths in each theme and locale. Desktop
+composited disclosure minima were 10.47:1 dark and 6.03:1 light.
+`npm.cmd --prefix frontend run lint` passed.
+
+### Final build and regressions
+
+Used the existing .venv, Node v24.22.3 and npm 11.19.1. Cleared inherited
+application, provider and earlier screenshot settings per process. Set
+npm offline, disabled audit, update notices, Python bytecode and Pytest
+plugin autoload. From the repository root ran
+
+```powershell
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+$env:COVERAGE_SHOTS='1'
+npm.cmd --prefix frontend run e2e
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_input_contract.py tests/test_firewall_output_guard.py tests/test_diagnostics.py tests/test_launcher.py tests/test_backend.py tests/test_auth.py tests/test_sessions.py tests/test_pairing.py tests/test_generation.py tests/test_event_history.py -p no:cacheprovider --tb=short
+```
+
+Both consecutive builds passed. After each build inline Python with
+`-IBS -` hashed raw dist bytes by relative POSIX path. Both 19-file maps
+were identical. SHA-256 of the sorted JSON map was
+`4591e0ec44e432d6d849164c1cd0950e6fbe66046a6e22645dc31586aae59164`.
+Reviewed JS and translation changes. Removing the three disclosure
+selectors in memory reproduced the old CSS digest. Reversing import
+filenames reproduced the old DecisionPie and HTML pins. Updated these
+five entries only per [launcher procedure](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback)
+before launcher checks. The other 14 matched. console_files verified
+19 assets and static diagnostics returned HEALTHY with 35 dependency
+pins and V1 detector integrity. No live configuration or vault check.
+
+Six Playwright workflows passed with no skips (46.15 s), including the
+Windows launcher, isolated console, history, readiness, input and language
+guidance. Pytest passed 202 tests (56.70 s). Existing integrations used
+temporary state and the local frozen detector. Provider paths used
+disabled configuration or test doubles. The new verdict workflow used
+only intercepted replies. No external provider or real credentials.
+These checks measure behavior and presentation only.
+
+### Browser evidence
+
+Inline `node.exe --input-type=module -` from frontend used Playwright
+Chrome, Vite preview on 127.0.0.1 and intercepted API calls. Laboratory
+used the existing pinned projection from
+`.\.venv\Scripts\python.exe -B -c "from backend.app.services.metrics import metrics; print(metrics().model_dump_json())"`
+at the root. Checked document width on each changed page at 1440, 1280,
+768, 390 and 320 CSS pixels, all three locales and both themes with
+reduced motion. No horizontal page overflow observed. Reviewed selected
+ready, unknown, unavailable, decision, language and report images.
+
+Sampled desktop foreground against rendered backgrounds using
+[contrast.mjs](../frontend/e2e/contrast.mjs). Minimum observed ratios
+rounded to two decimals
+
+| Text or control | Midnight Emerald | Pearl Glass |
+| --- | ---: | ---: |
+| Expanded disclosure | 10.47 | 6.03 |
+| Scanner summary and hints | 9.68 | 7.27 |
+| Matched-feature explanation | 6.96 | 6.61 |
+| Playground summary | 16.07 | 9.83 |
+| Laboratory notice and history | 9.90 | 7.42 |
+| Developer guidance | 10.00 | 7.26 |
+| Settings guidance | 10.22 | 7.34 |
+| Scanner focus outline | 8.77 | 5.11 |
+| Scanner globe / chevron | 8.95 / 16.59 | 5.21 / 10.64 |
+
+The last two rows use a separate English 1440 px pixel sample of the
+painted focus edge against adjacent pixels and computed icon strokes
+against their composited backgrounds with icons hidden. Samples exceed
+4.5:1 for text and 3:1 for controls. No accessibility certification,
+physical device, native translation or screen reader review.
+
+Local evidence is under ignored `frontend/.cache/m23-c/`. Ten matched
+before/after views cover ready, unknown, unavailable, ALLOW, REVIEW,
+BLOCK, Playground, Laboratory, Developer Hub and Settings. Seven more
+after views cover the matched-feature explanation and six expanded
+disclosures. Only the latter six are generated by COVERAGE_SHOTS.
+Screenshots contain synthetic or historical UI only.
+
+### Acceptance preparation
+
+Repeated the intake reference, release, backup, database metadata and
+screenshot checks. All local refs including peeled v1.0.0 matched.
+All 265 prior PNG names and hashes matched. Inline Python checked
+`git check-ignore -z --stdin` for all 292 PNGs, matched the ten paired
+filenames and checked whitespace on the three new files. The final
+inventory still matched both builds and all 19 launcher assets verified.
+`git diff --check` passed with line-ending warnings only.
+`git diff --cached --exit-code` was empty. `git status --short --branch -uall`
+listed 12 modifications and three additions for owner review.
+
+No dependencies, enforcement, authorization, schema, retention, history
+pagination or provider behavior changed. U02 and U03 remain deferred.
+No training, accuracy experiment, GPU work, private research, annotation
+or sealed evaluation access. Research eligibility NO-GO. Training and
+independent evaluation access FALSE. Stopped before commits, publication
+or later missions.
+
+### M23-C final acceptance, 2026-12-28
+
+Verified develop/v2.0 at 9f02fafc43671df1db2bdd5eda342ca6a1bece4f,
+cached divergence 0/0, empty index and the approved 12 modifications
+and three additions. Reviewed the diff against M04, M05 and M07.2.
+V1 observations require a matching version. Missing or other versions
+retain general cautions. Display locale, hints, input compatibility and
+readiness provide no evidence of independently validated detection.
+Verdicts, score suppression, theme tokens and request and storage shapes
+remain unchanged. No material defect found.
+
+Fresh with the offline isolation above, ran `git diff --check` (only
+line-ending warnings), `npm.cmd --prefix frontend test` (60 passed),
+`npm.cmd --prefix frontend run typecheck`, `npm.cmd --prefix frontend run lint`
+and `npm.cmd --prefix frontend run build` (passed). Repeated the focused
+`node.exe --test e2e/coverage.test.mjs` from frontend with capture flags
+cleared (one passed), console_files (19 verified) and diagnose.py with
+-IBS (HEALTHY). Prebuild and fresh raw inventories matched the two
+previous builds and the 4591e0ec digest above. No repinning.
+
+Reused the 202 backend tests and six browser workflows above after
+checking the diff, source and test timestamps against the prior build,
+unchanged dependency manifests and consistent Node, npm, Python and
+build versions. The focused run overlaps the six. Rechecked protected
+refs, release hashes, backups and root SQLite file metadata against intake.
+All 292 PNGs remained ignored and unchanged during acceptance. The
+historical 265-file digest matched. The other 27 had no earlier recorded
+digest. Using the same sorted JSON method, acceptance intake and post-test
+SHA-256 matched for those 27
+(`d6c99420987dcb2fe20c2084e5fea96ef9fc8bcca43dfe5a4f373b0853158d42`)
+and all 292
+(`9564a3ef95c6117ee61c47d48d66b5ddda02562b844b78d60cc8b2c113c2353f`).
+No captures regenerated. Accepted for two local commits only. Research
+remains NO-GO, training and independent evaluation access FALSE.

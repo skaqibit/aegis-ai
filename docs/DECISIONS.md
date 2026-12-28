@@ -255,3 +255,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D89 | Preserve the [original v1 input contract](API_SPECIFICATION.md#post-scan) and explain code points separately from displayed characters. | Changing blankness, normalization or segmentation can change acceptance, spelling and fitted features. Keep the existing U02 difference pending owner review. [M23-A](MULTILINGUAL_PLAN.md#m23-a-accepted-assessment) supplies compatibility evidence only. D76–D78 remain in effect. |
 | D90 | Measure and send the same serialized JSON body for each route. Keep the 65,536-byte default in the console and the configured cap on the server. | The hint and effective consent affect body size. A lower server cap may still reject a locally valid request. No configuration API, new event fields, consent changes or automatic retries. |
+
+## M23-C, 2026-12-28
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D91 | Separate UI locale, Unicode input, [historical evidence](MULTILINGUAL_PLAN.md#m23-c-language-coverage-presentation) and independent validation. Scope static V1 findings to the existing status or report version. | A readiness snapshot describes the service. A feature match can cover only a fragment. Hints are unverified. Keep language guidance local and independent of the editor, policy, consent and storage. Future model evidence needs its own review. |
+| D92 | Use a native disclosure for language limits and retain explicit verdict and score explanations alongside results. | The summary remains visible without adding a gate. Historical examples stay available on demand. Keep D80–D81 and D89–D90. No scientific eligibility or detection claims follow from browser tests. |

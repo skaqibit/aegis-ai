@@ -89,6 +89,34 @@ a simulated composing shortcut. With `INPUT_SHOTS=1` it captures the
 composer alone in `frontend/.cache/m23-input/`. This exercises browser
 behavior without a physical IME, phone or screen reader.
 
+### M23-C interpreting language coverage
+
+The [language disclosure](../frontend/src/LanguageCoverage.tsx) sits above
+Threat Scanner and both Playground modes. Press Enter or Space on its
+summary to read the limits. A ready model can still miss threats. Check
+the full text, especially when languages are mixed. The disclosure uses
+the existing model status version and local translation catalog. Missing
+versions display a dash. Only a matching `aegis-m03-v1` version shows the
+[V1 history](MULTILINGUAL_PLAN.md#m23-c-language-coverage-presentation).
+The result keeps its own submitted model version. The disclosure cannot
+submit, retry, change consent or affect readiness.
+
+A match may cover one fragment. Zero features suppress the classifier
+label and score. Unknown coverage also hides the score. Neither risk
+labels nor the uncalibrated LR score measure the probability of harm.
+ALLOW gives no additional permissions or guarantee of safety. REVIEW holds
+processing for review and BLOCK stops it. A failed inspection supplies
+no verdict. Follow [recovery guidance](#m22-b-readiness-and-recovery).
+
+ML Laboratory scopes the same historical guidance to the report version.
+It retains separate selection, publisher, synthetic, vocabulary and
+hybrid evidence with their original populations. Missing reports stay
+unavailable. Settings explains the locale control. Developer Hub describes
+the unverified [optional hint](API_SPECIFICATION.md#post-scan). Neither
+locale nor hint identifies the language of the text. This presentation
+adds no API reads, request fields, language inference, stored content,
+browser preferences or event data. See [verification](PROGRESS.md#browser-evidence).
+
 ### API client and access
 
 The [client](../frontend/src/api.ts) sends one authorization header per

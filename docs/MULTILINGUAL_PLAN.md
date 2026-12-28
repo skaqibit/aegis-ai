@@ -88,3 +88,35 @@ defensive regressions and integration. Only input handling is in M23-B.
 Retain the [scientific exit criteria](ROADMAP.md#m22-a-coordinated-tracks)
 and [independent evaluation requirements](V2_RESEARCH.md). Research remains
 NO-GO. Training and independent access remain FALSE.
+
+## M23-C language coverage presentation
+
+U06 is addressed in the [console](FRONTEND.md#m23-c-interpreting-language-coverage).
+The interface locale changes labels. The Unicode column describes input
+compatibility within [v1 limits](API_SPECIFICATION.md#post-scan). The
+evidence column describes the frozen `aegis-m03-v1` classifier. Independent
+validation would require separate scientific evidence for that population.
+
+| Input group | Matching UI locale | Unicode input | Historical evidence | Independent detection validation |
+| --- | --- | --- | --- | --- |
+| English | en | Yes | M04 synthetic LR flagged 11 of 24 benign rows. | None |
+| Hindi | hi | Yes | M04 had 48 zero vectors and a constant positive label. M05 had 16 uncovered Hindi rows. | None |
+| Hinglish | None | Yes | M04 Roman Hinglish had 13 misses among 24 positives despite feature matches. | None |
+| Bengali | bn | Yes | M04 and M05 omitted Bengali. No matches in six M07.2 phrases. Detection performance remains unknown. | None |
+| Mixed-language text | None | Yes | All six M07.2 mixed-script phrases matched at least one feature. One fragment can account for a match. | None |
+
+[M04](EVALUATION_REPORT.md#multilingual-results) used developer-written
+scenarios with 24 benign and 24 suspicious examples per language. Shared
+scenarios and the absence of independent adjudication limit interpretation.
+Publisher rows have no language labels. [M05](FIREWALL_EVALUATION_REPORT.md#coverage-and-authorization)
+examined the hybrid engine separately. Its zero-feature handling ignores
+the intercept-only label. The M07.2 probe above measured vocabulary only.
+Roman Hinglish and the small mixed-script probe cannot represent all
+language mixtures.
+
+U02 and U03 stay deferred. Preprocessing remains frozen. No language
+identification, translation, profiling or collection accompanies this
+display. The scientific gates still require rights and privacy clearance,
+independent native review, fresh separated families, sufficient support,
+a frozen protocol and per-group error bounds. Research eligibility remains
+NO-GO. Training authorization and independent evaluation access remain FALSE.
