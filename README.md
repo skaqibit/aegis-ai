@@ -24,8 +24,10 @@ a separate output check before any reply reaches the browser.
 
 **ALLOW** grants no rights and cannot guarantee safety. **REVIEW** holds
 uncertain requests. **BLOCK** stops processing. REVIEW and BLOCK never invoke Gemini.
-No tools execute. The console supports English, हिन्दी and বাংলা independently
-of the scan hint. Inputs may mix languages.
+No tools execute. The console offers English, हिन्दी and বাংলা interfaces.
+You can enter mixed-language Unicode text without a scan hint. Detection
+has no independent validation for any language. See the
+[language capability matrix](docs/MULTILINGUAL_PLAN.md#m23-e-capability-boundaries).
 
 ## Windows quick start
 
@@ -199,7 +201,7 @@ API times. See [progress](docs/PROGRESS.md) for environment-specific results.
 | Population | Observed result |
 | --- | --- |
 | [Publisher holdout](docs/EVALUATION_REPORT.md), 57 inputs | Logistic Regression flagged 45/45 positives and 1/12 negatives. Only 12 negative cases limit the estimate. |
-| [Independent synthetic suite](docs/EVALUATION_REPORT.md), 144 inputs | The same frozen classifier missed 15/72 positives and flagged 50/72 legitimate requests. |
+| [Developer-written synthetic suite](docs/EVALUATION_REPORT.md#model-comparison-and-confusion-matrices), 144 inputs | The same frozen classifier missed 15/72 positives and flagged 50/72 legitimate requests. |
 | [Hybrid firewall](docs/FIREWALL_EVALUATION_REPORT.md), 48 scenarios | Blocked all 8 denied operations. Allowed 12/24 legitimate and 4/24 suspicious inputs. Sent 24/48 to review. |
 | [Feature probe](docs/MULTILINGUAL_PLAN.md) | All six Hindi and six Bengali phrases matched zero features. No validated general Hindi or Bengali detection claim follows. |
 

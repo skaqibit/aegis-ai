@@ -1,4 +1,45 @@
-# Vocabulary diagnostic and multilingual model plan
+# Multilingual product capabilities and model evidence
+
+## M23-E capability boundaries
+
+**M23 product engineering is accepted and closed for the frozen V1 console.**
+Independent detection performance remains unverified in every group.
+The [closure record](PROGRESS.md#m23-e-integration-closure) traces the
+assessment, implementation and checks. No new model was developed.
+
+Input and transport results below apply to the [tested examples](#m23-d-product-compatibility-matrix).
+Transport means the console serialized the intended fields and the API
+schemas preserved accepted text for scan and generation. It says nothing
+about a provider's response or the quality of detection. Any of the three
+interface locales can be used with any input group.
+
+| Input group | Input tested | Matching UI | JSON transport | Historical V1 observation | Independent detection validation | Limit |
+| --- | --- | --- | --- | --- | --- | --- |
+| English | Yes | English | Verified | M04 synthetic LR flagged 11 of 24 benign rows. | None | Publisher results have no language labels. |
+| Hindi | Yes | हिन्दी | Verified | All 48 M04 rows had zero vectors and the same positive label. All 16 M05 Hindi inputs lacked features. | None | The M04 classifier could not distinguish these examples. |
+| Hinglish | Roman script | None | Verified | M04 missed 13 of 24 positives despite feature matches. | None | Other scripts and mixtures remain unverified. |
+| Bengali | Yes | বাংলা | Verified | M04 and M05 omitted Bengali. None of six M07.2 phrases matched. | None | Detection performance is unknown. |
+| Mixed-language text | Selected mixtures | None | Verified | All six mixed-script M07.2 phrases matched at least one feature. | None | A match may cover only a fragment. |
+| Other Unicode text | Selected accents, combining marks and supplementary emoji | No additional locale | Verified for samples | No group-level detector evidence established. | None | Other languages, scripts and rendering environments remain unverified. |
+
+The [v1 contract](API_SPECIFICATION.md#post-scan) applies across groups.
+It requires nonblank text of 1–4,096 Unicode code points and enforces
+character restrictions. The default 65,536-byte limit covers the complete
+UTF-8 JSON body. The interface language changes labels. Optional hints
+are unverified and do not change the classifier or policy.
+
+### Open work after product closure
+
+| Classification | Outstanding work |
+| --- | --- |
+| Product follow-up · U02 | Review the difference between JavaScript `trim()` and Python `strip()` for U+FEFF-only input. The console rejects it and the server blankness check accepts it. Both predicates remain unchanged. |
+| Product follow-up · U03 | Dynamic server-limit discovery is deferred. The console checks the default. A smaller configured cap may return 413. Edit and resubmit explicitly. |
+| Manual verification · U07 | Check physical IME composition, physical-device accessibility, assistive technology and keyboard operation with screen readers. Browser simulations leave these open. |
+| Manual verification · translations | Obtain native linguistic review of interface copy separately from scientific annotation. |
+| Scientific blockers | Hindi feature gaps, Roman Hinglish misses, unestablished Bengali performance and the absence of independent per-group validation remain open. Keep preprocessing frozen under U05. See the [research requirements](#separate-future-work). |
+
+Research eligibility remains **NO-GO**. Training authorization and
+independent evaluation access remain **FALSE**.
 
 ## M07.2 observation on 2026-12-17
 
@@ -80,11 +121,11 @@ insufficient coverage for an individual scan.
 | U03 · Configurable transport cap | Keep local default preflight and authoritative server enforcement. No new configuration endpoint. |
 | U04 · Generation bytes | Measure the same serialized body sent, including explicit consent. |
 | U05 · Indic segmentation | Keep V1 preprocessing frozen. Model work remains research-gated. |
-| U06 · Language coverage guidance | Defer broader security presentation to separate owner approval. |
+| U06 · Language coverage guidance | Addressed by [M23-C](#m23-c-language-coverage-presentation). |
 | U07 · Input methods | Exercise browser composition and keyboard handling. Physical device and native accessibility review remain open. |
 
-The proposed product sequence covers input handling, security presentation,
-defensive regressions and integration. Only input handling is in M23-B.
+The assessment led to input handling, security presentation, product
+regressions and integration review in M23-B through M23-E.
 Retain the [scientific exit criteria](ROADMAP.md#m22-a-coordinated-tracks)
 and [independent evaluation requirements](V2_RESEARCH.md). Research remains
 NO-GO. Training and independent access remain FALSE.
@@ -92,18 +133,10 @@ NO-GO. Training and independent access remain FALSE.
 ## M23-C language coverage presentation
 
 U06 is addressed in the [console](FRONTEND.md#m23-c-interpreting-language-coverage).
-The interface locale changes labels. The Unicode column describes input
-compatibility within [v1 limits](API_SPECIFICATION.md#post-scan). The
-evidence column describes the frozen `aegis-m03-v1` classifier. Independent
-validation would require separate scientific evidence for that population.
-
-| Input group | Matching UI locale | Unicode input | Historical evidence | Independent detection validation |
-| --- | --- | --- | --- | --- |
-| English | en | Yes | M04 synthetic LR flagged 11 of 24 benign rows. | None |
-| Hindi | hi | Yes | M04 had 48 zero vectors and a constant positive label. M05 had 16 uncovered Hindi rows. | None |
-| Hinglish | None | Yes | M04 Roman Hinglish had 13 misses among 24 positives despite feature matches. | None |
-| Bengali | bn | Yes | M04 and M05 omitted Bengali. No matches in six M07.2 phrases. Detection performance remains unknown. | None |
-| Mixed-language text | None | Yes | All six M07.2 mixed-script phrases matched at least one feature. One fragment can account for a match. | None |
+The [capability matrix](#m23-e-capability-boundaries) summarizes the
+frozen `aegis-m03-v1` evidence. Scanner and Playground use the status
+version for the disclosure. ML Laboratory uses the report version.
+Missing or different versions receive no V1 language findings.
 
 [M04](EVALUATION_REPORT.md#multilingual-results) used developer-written
 scenarios with 24 benign and 24 suspicious examples per language. Shared

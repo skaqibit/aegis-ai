@@ -2639,3 +2639,100 @@ and lint. The focused repeat is included in the 203 backend tests.
 With 60 frontend tests and six browser workflows the total remains 269.
 All compatibility and scientific limitations stand. Accepted for two
 local commits only. No publication or later mission authorized.
+
+## M23-E integration closure
+
+### Intake and evidence provenance
+
+On 2026-12-28, `git status -sb -uall`, `git rev-parse HEAD '@{u}'`,
+`git diff --cached --exit-code` and `git rev-list --left-right --count 'HEAD...@{u}'`
+confirmed clean develop/v2.0, empty index and cached divergence 0/0 at
+35d0f52f66707710492106c9ea0a112672a63b20. No fetch.
+
+| Phase | Product outcome | Evidence |
+| --- | --- | --- |
+| M23-A | Separated UI, input and detector support. Identified U01–U07. | [Assessment](MULTILINGUAL_PLAN.md#m23-a-accepted-assessment) at f45c1a7, recorded in 9f02faf. |
+| M23-B | Counted original code points and complete serialized request bytes in both editors. | 0be2467 and [acceptance](#m23-b-final-acceptance-2026-12-28) in 9f02faf. |
+| M23-C | Scoped historical evidence to V1 and localized capability and result explanations. | acd8f4a and [acceptance](#m23-c-final-acceptance-2026-12-28) in 784cd19. |
+| M23-D | Verified the inclusive byte limit, explicit recovery, translated verdicts and placeholders. | b6acf36 and [acceptance](#m23-d-final-acceptance-2026-12-28) in 35d0f52. |
+| M23-E | Reviewed integration and consolidated [capabilities and open work](MULTILINGUAL_PLAN.md#m23-e-capability-boundaries). | Documentation and integrity review at the baseline above. |
+
+### Integration findings
+
+Reviewed both [editors and their shared counters](FRONTEND.md#m23-b-input-counters)
+against the [scan](API_SPECIFICATION.md#post-scan) and
+[generation](API_SPECIFICATION.md#m08-protected-generation) contracts.
+The measured string is the submitted JSON body. Scanner uses the selected
+optional hint. Playground sends effective one-use consent without a hint.
+A 413 preserves the editor. Editing and switching locale do not replay the
+POST. Another submission requires explicit action and renewed consent for
+external processing. The comparison remains a fixed local demonstration.
+
+The [disclosure](FRONTEND.md#m23-c-interpreting-language-coverage) and
+Laboratory keep V1 history separate from readiness and individual results.
+Developer Hub and Settings distinguish the three interface locales from
+input language. ALLOW grants no rights or safety guarantee, REVIEW holds
+and BLOCK stops. Zero or unknown feature coverage hides the score.
+Inspection failure supplies no verdict. No integration defect found in
+the reviewed scope. No changes to authorization, readiness, retention,
+event fields or either theme. No language inference or new content storage.
+
+### Closure checks
+
+**Reused M23-D evidence.** 203 backend tests, 60 frontend unit tests and
+six Playwright workflows passed (269 total), plus TypeScript and ESLint.
+The browser evidence includes Midnight Emerald and Pearl Glass. The
+earlier phase results overlap this total. No suites or builds repeated.
+The diff from b6acf36 to HEAD contained only documentation. The working
+changes are also documentation only. Confirmed Node 24.22.3, npm 11.19.1,
+Python 3.12.10, installed direct frontend versions and unchanged manifests.
+
+**Fresh offline checks.** Ran from the root with application and provider
+overrides cleared and npm offline.
+
+```powershell
+git show-ref --dereference
+git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json
+git diff --exit-code b6acf36 HEAD -- . ':(exclude)docs'
+.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+```
+
+Both diffs were empty. The launcher verified 19 assets. Static diagnostics
+returned HEALTHY with 35 runtime pins. Inline Python repeated the
+[release inventory](V2_FOUNDATION.md#recovery-inventory) and M23-D
+sorted JSON digest checks. Six release files, two distinct recovery
+copies and root SQLite sizes and modification times matched. The only
+ref movements since M23-D intake were develop/v2.0 and its cached upstream
+to the expected baseline. All 292 PNGs passed `git check-ignore -z --stdin`.
+No rebuild, repinning or screenshot generation.
+
+| Unchanged inventory | SHA-256 |
+| --- | --- |
+| Raw production files | `4591e0ec44e432d6d849164c1cd0950e6fbe66046a6e22645dc31586aae59164` |
+| Previous screenshots | `9564a3ef95c6117ee61c47d48d66b5ddda02562b844b78d60cc8b2c113c2353f` |
+
+Checked 92 local Markdown links including 44 heading anchors in README,
+the roadmap, the multilingual plan and the M23 progress entries. All
+resolved. Verified all seven cited revisions with `git merge-base --is-ancestor`.
+`git diff --check` passed with line-ending warnings only. The index
+remained empty. Changes are confined to README and the three documents
+named above.
+
+### M23-E final acceptance
+
+**SK AQIB accepted and closed M23 product engineering for the V1 console.**
+The final review covered exactly four documentation changes at 35d0f52.
+It confirmed that Unicode input and interface localization are separate
+from historical classifier observations and independent validation.
+Repeated the local link, whitespace, protected reference, release and
+recovery checks. The 19 production assets and 292 ignored screenshots
+matched the digests above. Reused the 269 M23-D checks without rerunning
+suites, rebuilding assets or regenerating screenshots.
+
+The scientific exit remains open. U02 and U03, physical IME and device
+checks, assistive technology and native linguistic review remain pending.
+No language has independent detection validation. No accuracy improvement
+is claimed. Research eligibility NO-GO. Training authorization and
+independent evaluation access FALSE. Authorization covers one local
+documentation commit only. M24 has not started.

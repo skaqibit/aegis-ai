@@ -50,7 +50,7 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 | M20 | Model comparisons | BERT-base, multilingual DistilBERT and multilingual BERT in order, with resource and quality comparisons. |
 | M21 | Independent evaluation | Validation-only threshold selection and calibration, frozen candidate, held-out results with confidence intervals. |
 | M22 | Hybrid policy evaluation | Fresh scenarios measure review burden and suspicious allows separately. Denials and required reviews hold. |
-| M23 | Multilingual validation | Independent native review and per-language, script and mixed-language error bounds on fresh data. |
+| M23 | Multilingual validation · scientific exit open | Independent native review and per-language, script and mixed-language error bounds on fresh data. [Product engineering accepted and closed](#m23-product-closure). |
 | M24 | Indirect injection and RAG | Retrieval ACLs, trusted provenance, passage and assembled-context inspection tested on isolated synthetic cases. |
 | M25 | Agent boundaries | Simulated tool calls require exact grants, argument checks, execution-time reauthorization and bounded budgets. |
 | M26 | Output safety | Independent output evaluation covers clean releases, disclosures, incomplete replies and guard faults. |
@@ -61,6 +61,22 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 
 If a check fails, document the failure and resolve it within the mission or record
 the blocker. Keep planned metrics separate from observed results.
+
+## M23 product closure
+
+M23-A through M23-E completed the [product scope](PROGRESS.md#m23-e-integration-closure)
+for V1 input handling, localized result explanations and compatibility
+checks. The [capability matrix and follow-ups](MULTILINGUAL_PLAN.md#m23-e-capability-boundaries)
+separate this work from scientific validation. Research eligibility remains
+NO-GO. Training authorization and independent evaluation access remain FALSE.
+
+**Recommended M24 starting scope, pending separate owner authorization.**
+Begin with a read-only assessment of how document passages, source
+provenance and access permissions would reach the existing inspection
+boundary. Define acceptance cases using invented documents for excluded
+passages and incomplete inspection of assembled context. Leave live
+retrieval, corpus access, enforcement changes and effectiveness studies
+outside that assessment. M24 has not started.
 
 ## M22-A coordinated tracks
 
