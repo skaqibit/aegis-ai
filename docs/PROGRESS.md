@@ -2736,3 +2736,94 @@ No language has independent detection validation. No accuracy improvement
 is claimed. Research eligibility NO-GO. Training authorization and
 independent evaluation access FALSE. Authorization covers one local
 documentation commit only. M24 has not started.
+
+## M24-A document context assessment
+
+SK AQIB accepted the read-only [assessment](DOCUMENT_CONTEXT.md#m24-a-accepted-assessment)
+at `90da722`. It found document-aware single-source engine rules and a
+user-input-only HTTP scanner. It proposed requirements for provenance,
+permissions, complete inspection, attribution, privacy and consent.
+The working tree stayed clean. No implementation or test suite ran in A.
+This record was added during B with owner authorization.
+
+## M24-B synthetic document context contracts
+
+### Intake and implementation, 2026-12-28
+
+`git --no-optional-locks status --porcelain=v2 --branch --untracked-files=all`,
+`git rev-parse HEAD '@{upstream}'`, `git rev-list --left-right --count 'HEAD...@{upstream}'`
+and `git --no-optional-locks diff --cached --exit-code --no-ext-diff --no-textconv`
+confirmed clean develop/v2.0 at `90da722198dd11dc0c7689c74c06835d13161989`,
+empty index and cached origin/develop/v2.0 divergence 0/0. No fetch.
+
+Added [offline records](../scripts/synthetic_context.py), an
+[invented museum fixture and Pytest cases](../tests/test_synthetic_context.py)
+and the [contract and plan](DOCUMENT_CONTEXT.md). The records check
+identity, type, shape and size. No runtime integration or access decisions.
+
+### Focused checks
+
+From the repository root with Python 3.12.10 and Pytest 9.2.0
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_context.py tests/test_input_contract.py --tb=short
+```
+
+The initial run with `-q` passed 63 cases. Isolated identity and count
+boundary assertions and added empty inventory coverage. The final run
+passed **40 contract cases and 24 existing V1 input cases**, 64 total.
+The runs overlap. No model deserialization, application startup or network
+service was required. These results cover representations and existing
+input validation only.
+
+### M24-B verification for owner review
+
+`rg -n 'synthetic_context|ContextFixture|UntrustedPassage|PassagePermission|DocumentPermission' backend launcher frontend/src aegis.py diagnose.py ml -g '*.py' -g '*.ts' -g '*.tsx'`
+found no production references. Reviewed the import allowlist, module and
+seven changed paths. No runtime connection, persistence or external calls
+were added. Only the test source contains invented passage examples.
+
+`git --no-optional-locks diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+was empty. `git --no-optional-locks show-ref --dereference` matched intake.
+Inline `.\.venv\Scripts\python.exe -IBS -` compared the six V1 sizes and
+digests to the recovery inventory and verified two distinct backup files by
+hash without deserialization. The 19 dist assets and all 292 ignored PNGs
+matched intake and the M23-E digests above using sorted JSON mappings with
+dist-relative asset paths and repository-relative PNG paths. A cache-relative
+PNG mapping also matched intake. `git check-ignore -z --stdin` confirmed
+all PNG exclusions. Root SQLite sizes and modification times matched.
+
+Inline Python verified all 28 M24 links including 19 heading anchors,
+the exact file inventory and whitespace on all seven paths. `git diff --check`
+passed. `git diff --no-index --check -- /dev/null <path>` on each new file
+returned 1 for differing files without whitespace findings. Git reported
+LF to CRLF warnings only. Index empty. No new dependencies, frontend build,
+browser suites, launcher startup, full backend suite or research runs.
+Previous suite counts are historical and excluded from the 64 fresh cases.
+
+### M24-B final acceptance
+
+SK AQIB accepted the implementation for focused verification and exactly
+two local commits. Intake confirmed the same branch and HEAD, an empty
+index and only the two Python and five documentation paths. Reviewed the
+complete module, tests and documentation against D93 and D94. Exact nested
+types, immutable collections, revision checks, inclusive limits and original
+Unicode agree with the contract. Generated representations omit passage
+text and validation messages are fixed. Missing source, unknown permission
+and declared completeness supply no authority or inspection evidence.
+The production reference search again returned no matches.
+
+Reran the focused Pytest command above. **40 contract and 24 input cases
+passed in 3.26 seconds**, 64 fresh cases. Repeated the V1 diff, reference
+and inventory checks above. Six V1 files, two separate recovery copies,
+historical benchmarks, both metadata files, 19 production assets and 292
+ignored screenshots matched. The repository-relative screenshot digest
+and dist-relative production digest matched M23-E. Root database sizes
+and modification times matched without reading contents. No model loading,
+rebuild, screenshot capture, full suite or external service.
+
+Verified the 28 M24 links and 19 anchors and reviewed tracked and new-file
+whitespace. Only local commits are authorized. No push or M24-C work.
+Research eligibility NO-GO. Training authorization and independent
+evaluation access FALSE.

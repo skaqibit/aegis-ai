@@ -265,3 +265,14 @@ row. There is no additional event store or history access for scan scope.
 Global analytics and model readiness keep independent reads. Historical
 report consumers do not use query results. See [D87–D88](DECISIONS.md#m22-e-2026-12-27)
 and the [storage tradeoffs](BACKEND.md#sqlite-table-events).
+
+## M24 offline document contracts
+
+The [M24-A assessment](DOCUMENT_CONTEXT.md#m24-a-accepted-assessment)
+distinguishes the engine's single-source document support from HTTP user
+input. [M24-B](DOCUMENT_CONTEXT.md#m24-b-implemented-contracts) keeps
+fictional provenance, untrusted text and declared permission records in
+an offline module used only by synthetic tests. No runtime imports, routes,
+storage, policy, launcher or provider behavior changed. The [future
+requirements](DOCUMENT_CONTEXT.md#future-requirements-and-acceptance) are
+outside the current serving architecture.

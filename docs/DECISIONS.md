@@ -262,3 +262,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D91 | Separate UI locale, Unicode input, [historical evidence](MULTILINGUAL_PLAN.md#m23-c-language-coverage-presentation) and independent validation. Scope static V1 findings to the existing status or report version. | A readiness snapshot describes the service. A feature match can cover only a fragment. Hints are unverified. Keep language guidance local and independent of the editor, policy, consent and storage. Future model evidence needs its own review. |
 | D92 | Use a native disclosure for language limits and retain explicit verdict and score explanations alongside results. | The summary remains visible without adding a gate. Historical examples stay available on demand. Keep D80–D81 and D89–D90. No scientific eligibility or detection claims follow from browser tests. |
+
+## M24-A and M24-B, 2026-12-28
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D93 | Keep [document context](DOCUMENT_CONTEXT.md#m24-a-accepted-assessment) separate from v1 scan and generation. | A repeated user-input scan would lose source relationships and inflate retained counts. Existing dashboard scope and prompt consent supply no document rights. |
+| D94 | Use [bounded offline records](DOCUMENT_CONTEXT.md#m24-b-implemented-contracts) with exact references, explicit missing source and independent labels. | Frozen standard-library records allow deterministic representation tests without importing the production stack. Their constructors check structure only. A label cannot establish provenance authenticity, access or inspection. |

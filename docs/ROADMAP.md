@@ -70,13 +70,13 @@ checks. The [capability matrix and follow-ups](MULTILINGUAL_PLAN.md#m23-e-capabi
 separate this work from scientific validation. Research eligibility remains
 NO-GO. Training authorization and independent evaluation access remain FALSE.
 
-**Recommended M24 starting scope, pending separate owner authorization.**
-Begin with a read-only assessment of how document passages, source
-provenance and access permissions would reach the existing inspection
-boundary. Define acceptance cases using invented documents for excluded
-passages and incomplete inspection of assembled context. Leave live
-retrieval, corpus access, enforcement changes and effectiveness studies
-outside that assessment. M24 has not started.
+## M24 document context
+
+The owner accepted the [M24-A assessment](DOCUMENT_CONTEXT.md#m24-a-accepted-assessment)
+and authorized only [M24-B synthetic contracts](DOCUMENT_CONTEXT.md#m24-b-implemented-contracts).
+The records represent fictional context without making access decisions
+or inspecting passages. [M24-C through H](DOCUMENT_CONTEXT.md#proposed-m24-sequence)
+remain proposals. The M24 exit above remains open.
 
 ## M22-A coordinated tracks
 
