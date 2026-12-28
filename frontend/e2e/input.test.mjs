@@ -13,8 +13,13 @@ test('Unicode composition, localized limits and exact request sizes', { timeout:
   const desktop = { width: 1440, height: 1000 }
   const page = await browser.newPage({ viewport: desktop, reducedMotion: 'reduce' })
   page.setDefaultTimeout(6000)
-  let posts = 0
+  const posts = { scan: 0, generate: 0 }
   const unexpected = []
+  const shorter = '  Aaj sky blue hai!\nনীল 🌈  '
+  const model = {
+    detector_status: 'AVAILABLE', heuristic_status: 'AVAILABLE',
+    model_version: 'aegis-m03-v1', engine_version: 'aegis-m05-v1',
+  }
   await page.route('**/*', route => {
     const request = route.request()
     const url = new URL(request.url())
@@ -24,14 +29,24 @@ test('Unicode composition, localized limits and exact request sizes', { timeout:
     } })
     if (url.origin === 'http://127.0.0.1:8000') {
       if (request.method() === 'POST' && ['/api/v1/scan', '/api/v1/generate'].includes(url.pathname)) {
-        posts++
+        posts[url.pathname.split('/').at(-1)]++
+        if (request.postDataJSON().text === shorter) {
+          // Older responses can include a score even when there are no matching features.
+          const scan = {
+            ...model, direction: 'input', decision: 'ALLOW', risk: 'MEDIUM',
+            detector_status: 'INSUFFICIENT_COVERAGE', feature_coverage: 0, score: 0.2,
+            reason_codes: ['ML_INSUFFICIENT_COVERAGE'], signal_categories: [],
+            request_id: '0'.repeat(32), policy_version: 1, latency_ms: 0,
+            input_length: Array.from(shorter).length, summary: 'Synthetic',
+          }
+          return reply(url.pathname === '/api/v1/scan' ? scan : {
+            scan, provider: 'NO_CONSENT', provider_ms: null, output: 'NOT_RUN', output_ms: null, response: null,
+          })
+        }
         return reply({ error: { code: 'BODY_TOO_LARGE' } }, 413)
       }
       if (url.pathname === '/api/v1/health') return reply({ status: 'alive' })
-      if (url.pathname === '/api/v1/models/status') return reply({
-        ready: true, detector_status: 'AVAILABLE', heuristic_status: 'AVAILABLE',
-        model_version: 'aegis-m03-v1', engine_version: 'aegis-m05-v1',
-      })
+      if (url.pathname === '/api/v1/models/status') return reply({ ready: true, ...model })
       if (url.pathname === '/api/v1/analytics') return reply({}, 503)
       if (url.pathname === '/api/v1/gemini/status') return reply({ state: 'CONFIGURED' })
     }
@@ -116,8 +131,31 @@ test('Unicode composition, localized limits and exact request sizes', { timeout:
     await page.locator('.result [role=alert]').filter({ hasText: 'server byte limit' }).waitFor()
     assert.equal(await editor.inputValue(), text)
     if (route === 'generate') assert.equal(await page.getByRole('checkbox').isChecked(), false)
+
+    // Changing locale and editing after 413 must not replay the request or renew consent.
+    const scanning = route === 'scan'
+    await language(scanning ? 'bn' : 'hi')
+    const alert = page.locator('.result [role=alert]')
+    assert.match(await alert.innerText(), scanning ? /বাইট সীমা/ : /बाइट सीमा/)
+    await editor.fill(shorter)
+    assert.equal(await alert.count(), 0)
+    const retry = scanning ? { text: shorter, language_hint: 'hi' } : { text: shorter, consent: false }
+    const wire = JSON.stringify(retry)
+    assert.ok((await counter.locator('small').last().innerText()).startsWith(Buffer.byteLength(wire) + ' '))
+    const action = page.getByRole('button', { name: scanning ? 'ইনপুট পরীক্ষা করুন' : 'स्थानीय जाँच करें', exact: true })
+    await action.focus()
+    assert.equal(posts[route], 1)
+    const resubmitted = page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/' + route))
+    await action.press('Enter')
+    assert.deepEqual((await resubmitted).postDataBuffer(), Buffer.from(wire))
+    await page.locator('.verdict.ALLOW').waitFor()
+    assert.equal(await editor.inputValue(), shorter)
+    assert.equal(await page.getByTestId('score').innerText(), '—')
+    assert.match(await page.locator('.coverage p').innerText(), scanning ? /কোনো বৈশিষ্ট্য মেলেনি/ : /कोई विशेषता नहीं मिली/)
+    await language('en')
+    if (!scanning) await page.getByText(/Local only · no consent/).waitFor()
   }
-  assert.equal(posts, 2)
+  assert.deepEqual(posts, { scan: 2, generate: 2 })
   assert.deepEqual(unexpected, [])
   t.diagnostic('Minimum sampled counter contrast ' + JSON.stringify(contrast))
 })

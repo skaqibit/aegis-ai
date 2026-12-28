@@ -159,6 +159,8 @@ test('retained history, delayed reads, recovery and responsive controls', { time
   }
   for (const [locale, theme] of [['hi', 'pearl'], ['bn', 'emerald']]) {
     await language(locale)
+    await visible(locale === 'hi' ? '1–10 दिखाए जा रहे हैं' : '১–১০ দেখানো হচ্ছে')
+    await visible(locale === 'hi' ? 'पृष्ठ 1' : 'পৃষ্ঠা ১')
     for (const width of [768, 640, 390, 320]) {
       await page.setViewportSize({ width, height: width === 640 ? 450 : 844 })
       await capture(theme + '-' + locale + '-' + width)

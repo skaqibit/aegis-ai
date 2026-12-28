@@ -14,6 +14,17 @@ const outcomes = [
   ['BLOCK', 'HIGH', 'POLICY_RESTRICTION', 'Processing stopped.'],
 ]
 
+const localized = {
+  hi: {
+    input: 'प्रॉम्प्ट इनपुट', ALLOW: 'सुरक्षा की गारंटी नहीं है', REVIEW: 'समीक्षा के लिए रोका गया', BLOCK: 'प्रक्रिया रोक दी गई',
+    matched: 'कैलिब्रेट नहीं', unknown: 'स्कोर नहीं दिखाया गया',
+  },
+  bn: {
+    input: 'প্রম্পট ইনপুট', ALLOW: 'নিরাপত্তার নিশ্চয়তা নেই', REVIEW: 'পর্যালোচনার জন্য স্থগিত', BLOCK: 'প্রক্রিয়া বন্ধ হয়েছে',
+    matched: 'ক্যালিব্রেট করা হয়নি', unknown: 'স্কোর দেখানো হয়নি',
+  },
+}
+
 test('language guidance stays independent of hints, readiness, verdicts and consent', { timeout: 60000 }, async t => {
   const web = await preview({ preview: { host: '127.0.0.1', port: 0 } })
   t.after(() => web.close())
@@ -116,6 +127,23 @@ test('language guidance stays independent of hints, readiness, verdicts and cons
     } else {
       assert.match(await page.locator('.coverage p').innerText(), /part of the text.*does not measure the probability of harm/)
     }
+    // Re-localize the same result, including an older response with a score but unknown coverage.
+    for (const [locale, copy] of Object.entries(localized)) {
+      await page.setViewportSize({ width: locale === 'bn' ? 320 : 390, height: 900 })
+      await page.locator('header select').selectOption(locale)
+      await page.locator('html[lang="' + locale + '"]').waitFor()
+      assert.equal(await page.getByRole('textbox', { name: copy.input }).inputValue(), text)
+      assert.equal(await hint.inputValue(), 'hi')
+      assert.ok((await verdict.locator('strong').innerText()).includes(copy[decision]))
+      assert.equal(await page.locator('.reasons code').innerText(), reason)
+      const unknown = decision === 'BLOCK'
+      assert.equal(await page.getByTestId('score').innerText(), unknown ? '—' : '0.2000')
+      assert.ok((await page.locator('.coverage p').innerText()).includes(unknown ? copy.unknown : copy.matched))
+      assert.ok(await page.locator('.result').evaluate(el => el.scrollWidth <= el.clientWidth))
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.locator('header select').selectOption('en')
+    assert.equal(await verdict.locator('strong').innerText(), message)
   }
   await page.getByRole('link', { name: 'Security Playground' }).click()
   await page.getByText(/Configured locally/).waitFor()

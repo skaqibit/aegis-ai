@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 import json
 from threading import Event
+from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
 import pytest
@@ -13,6 +14,7 @@ from backend.app.core.config import Settings
 from backend.app.core.firewall import Decision, Policy, rules
 from backend.app.repositories.events import events
 from backend.app.services import metrics
+from backend.app.services.scanner import DetectorUnavailable
 from ml.inference import predictor
 from ml.training.config import ARTIFACT, ROOT
 
@@ -139,6 +141,25 @@ def test_malformed_and_streamed_body(client, monkeypatch):
     error(client.post("scan", headers={**headers, "Content-Length": "65537"}, content="{}"),
           413, "BODY_TOO_LARGE")
     error(client.post("scan?role=owner", json={"text": MARKER}), 400, "INVALID_REQUEST")
+
+
+def test_unicode_body_at_default_byte_limit(client, monkeypatch):
+    # Stop at the inspection boundary without inference or event writes.
+    inspect_input = Mock(side_effect=DetectorUnavailable)
+    monkeypatch.setattr(client.app.state.scanner, "inspect", inspect_input)
+    text = " नीला · নীল\nAaj sky blue hai! cafe\u0301 🌈 "
+    text += "🌈" * (4096 - len(text))
+    # Legal JSON whitespace outside the string varies bytes independently of text.
+    body = json.dumps({"text": text, "language_hint": "bn"}, ensure_ascii=False).encode("utf-8")
+    body = body.ljust(65536, b" ")
+    headers = {"Content-Type": "application/json"}
+    error(client.post("scan", content=body + b" ", headers=headers), 413, "BODY_TOO_LARGE")
+    inspect_input.assert_not_called()
+
+    response = client.post("scan", content=body, headers=headers)
+    error(response, 503, "DETECTOR_UNAVAILABLE")
+    inspect_input.assert_called_once_with(text, response.headers["x-request-id"])
+    assert not client.get("events").json()["items"]
 
 
 def test_cors(client):

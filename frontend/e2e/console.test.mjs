@@ -284,6 +284,9 @@ test('production console with isolated M06 backend and real model', {timeout: 90
   if (process.env.CHECK_LAYOUT) t.diagnostic('Light sampled minimum contrast ' + (await checkDashboardContrast(page)).toFixed(2))
   for (const lang of ['hi','bn']) {
     await language(lang)
+    const caption = await page.locator('.coverage-meter small').innerText()
+    assert.doesNotMatch(caption, /\{\w+\}/)
+    assert.match(caption, lang === 'hi' ? /सटीकता/ : /নির্ভুলতার/)
     await capture('overview-' + lang)
     for (const width of [320,390,768,1024]) {
       await page.setViewportSize({width,height:800})
