@@ -296,3 +296,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D100 | Keep [action authority](AGENT_SECURITY.md#m25-a-accepted-assessment) separate from V1 and M24 evidence. | Sign-in, prompt consent, inspection and declared attribution cannot establish a user's authority for a consequential action. Keep the serving interfaces unchanged. |
 | D101 | Use [one bounded proposal per fixture](AGENT_SECURITY.md#m25-b-implemented-contracts) with closed parameters and independent declarations. | Containment makes the scope explicit without a second identity lookup. Keep UNKNOWN distinct and preserve conflicting labels for future tests. No construction step authenticates an approval, checks freshness or consumes a budget. |
+
+## M25-C, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D102 | [Compare the full proposal](AGENT_SECURITY.md#m25-c-declaration-consistency) and an explicit expected policy revision outside M25-B. | Reused IDs cannot hide a changed target when one reference remains fixed. Absence, disagreement and an unresolved expectation remain distinct. Matching declarations cannot establish their origin or freshness. |
+| D103 | Return one fixed outcome in documented order. Keep mock edit review mandatory and preserve restrictions, zero budgets and negative or pending states. | An explicit read exemption says nothing about who approved a proposal. Report APPROVAL_DECLARED only for a required review with an explicit label. No outcome grants permission, spends a unit or certifies completion. |

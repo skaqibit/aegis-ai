@@ -3170,3 +3170,119 @@ untracked. The index stayed empty.
 No dependency changes, browser or full backend suites, provider access,
 training or scientific evaluation. Research eligibility NO-GO. Training
 and independent evaluation authorization FALSE. No commit, push or M25-C work.
+
+## M25-B final acceptance
+
+SK AQIB accepted the bounded synthetic contracts. Implementation and tests
+are in `5fe8170e77ba9534c9dded297e4f968e6be11e96` and the documentation is
+in `2eef30b6760a58227bdb7b392eb3580c974516ba`. The separate acceptance
+review passed 213 cases and a HEALTHY static check. Its counts are excluded
+from the M25-C results.
+
+## M25-C synthetic approval consistency
+
+### Intake and design, 2026-12-29
+
+`git --no-optional-locks status --porcelain=v2 --branch --untracked-files=all`,
+`git rev-parse HEAD '@{upstream}'`, `git rev-list --left-right --count 'HEAD...@{upstream}'`
+and `git --no-optional-locks diff --cached --exit-code --no-ext-diff --no-textconv`
+confirmed a clean develop/v2.0 and empty index at the full documentation
+commit above. Cached divergence was 0/0. No fetch. Reviewed the two
+accepted commits with `git log -2 --format='%H %P %s' --name-status`.
+
+Added a [pure comparison](../scripts/synthetic_approval.py) and
+[fictional tests](../tests/test_synthetic_approval.py). The [outcome table](AGENT_SECURITY.md#m25-c-declaration-consistency)
+and [D102–D103](DECISIONS.md#m25-c-2026-12-29) define precedence. M25-B
+rejects individual omissions. Only an entire fixture or an expected policy
+revision can be absent at this boundary. A match cannot establish who made
+a declaration or whether it remains applicable. No execution or approval
+processing. M25-C is eligible for owner review. [M25-D and E](AGENT_SECURITY.md#proposed-follow-up)
+remain proposed.
+
+### Fresh M25-C checks
+
+PowerShell from the repository root, Windows Python 3.12.10 and Pytest
+9.2.0. Ran the focused suite in one process, then the regressions and
+diagnostic in a separate PowerShell invocation.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+$timer = [System.Diagnostics.Stopwatch]::StartNew()
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_approval.py --tb=short
+$code = $LASTEXITCODE
+$timer.Stop()
+Write-Output "synthetic_approval exit=$code wall_ms=$($timer.ElapsedMilliseconds)"
+exit $code
+```
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+foreach ($suite in 'synthetic_actions','synthetic_context','synthetic_permissions','synthetic_inspection','synthetic_context_compatibility','input_contract') {
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider "tests/test_$suite.py" --tb=short
+    $code = $LASTEXITCODE
+    $timer.Stop()
+    Write-Output "$suite exit=$code wall_ms=$($timer.ElapsedMilliseconds)"
+    if ($code -ne 0) { exit $code }
+}
+$timer = [System.Diagnostics.Stopwatch]::StartNew()
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+$code = $LASTEXITCODE
+$timer.Stop()
+Write-Output "diagnose exit=$code wall_ms=$($timer.ElapsedMilliseconds)"
+exit $code
+```
+
+| Suite | Passed | Failed | Skipped | Pytest time | Process time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M25-C approval | 52 | 0 | 0 | 0.18 s | 898 ms |
+| M25-B actions | 72 | 0 | 0 | 0.21 s | 917 ms |
+| M24-B context | 40 | 0 | 0 | 0.15 s | 835 ms |
+| M24-C permissions | 24 | 0 | 0 | 0.13 s | 818 ms |
+| M24-D inspection | 37 | 0 | 0 | 0.17 s | 845 ms |
+| M24-E compatibility | 16 | 0 | 0 | 0.16 s | 853 ms |
+| V1 input | 24 | 0 | 0 | 2.98 s | 3,914 ms |
+| **Unique cases** | **265** | **0** | **0** | **3.98 s summed** | **9,080 ms summed** |
+
+All seven suites exited 0 with no warnings. Existing regressions accounted
+for 213 cases in 3.80 s of Pytest time. Static diagnosis returned HEALTHY
+in 440 ms, exit 0. Nine runtime checks passed including 35 pins, 19 assets
+and the frozen detector bytes. Gemini and build tools were NOT_REQUIRED.
+No model loading, credential inspection or runtime readiness claim.
+
+### M25-C isolation and preservation
+
+```powershell
+rg -n 'synthetic_approval|ApprovalOutcome|synthetic_actions|ActionFixture|ActionProposal|READ_APPROVAL_NOT_REQUIRED|APPROVAL_DECLARED' backend launcher frontend/src aegis.py diagnose.py ml
+.\.venv\Scripts\python.exe -IBS -c "import sys; sys.path.insert(0, '.'); from scripts import synthetic_approval; assert all(m.split('.')[0] in sys.stdlib_module_names or m in ('__main__', 'scripts', 'scripts.synthetic_actions', 'scripts.synthetic_approval') for m in sys.modules)"
+git --no-optional-locks diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json
+```
+
+Search returned no production matches (exit 1). The site-disabled import
+and release comparison exited 0 without output. The focused suite observed
+no captured output, log records or guarded file, SQLite or socket calls in
+the checked assessments. Inputs retain fictional fields in memory. These
+checks cannot certify all callers or establish human approval.
+
+Inline `.\.venv\Scripts\python.exe -IBS -` repeated the [protected inventory checks](#m25-b-integrity-and-limits)
+using SHA-256 of sorted JSON maps from relative POSIX paths to byte
+digests. Six V1 pins, two distinct backups, 19 assets, 292 screenshots,
+119 protected tracked paths and four research configuration files matched.
+The seven M24 files matched accepted blobs and aggregate
+`9641556636e80f6d22525ba8bca4d4db8e19cc41e4334d4460126930e8e1b6c9`.
+The M25-B module and test matched both accepted commits byte for byte.
+The two-file digest from baseline Git blobs was
+`4e2840e100e6d5328260bf8f694a2509944256edb401221cc09ca72b08243fdd`.
+
+Sizes and nanosecond modification times alone matched for three root
+SQLite files, ten dataset entries and 12,594 virtual environment files.
+No private database contents read. `git show-ref --dereference` matched
+intake. Inline Python resolved all 17 links added for M25-C, including
+13 heading references. `git --no-optional-locks diff --check` exited 0.
+For each new file `git diff --no-index --check -- /dev/null <path>`
+returned 1 for a difference without whitespace defects. Git warned about
+LF to CRLF conversion. The index remained empty.
+
+No installs, browser or full backend suites, providers, training
+or scientific evaluation. Research eligibility NO-GO. Training and
+independent evaluation authorization FALSE. No commit, push or M25-D work.

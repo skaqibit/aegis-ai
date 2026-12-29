@@ -1,6 +1,7 @@
 # Agent permissions and human approval boundaries
 
-SK AQIB accepted the M25-A assessment. M25-B is eligible for owner review.
+SK AQIB accepted M25-A and [M25-B](PROGRESS.md#m25-b-final-acceptance).
+The [M25-C assessment](#m25-c-declaration-consistency) is eligible for owner review.
 The [offline records](../scripts/synthetic_actions.py) describe fictional
 proposals. Constructing a record never reads a note, changes a record,
 establishes authority or confirms that anything happened.
@@ -84,14 +85,66 @@ entry points during construction. See [fresh results](PROGRESS.md#m25-b-offline-
 for the scope and limitations of this evidence. No production safety or
 scientific validation claim follows.
 
+## M25-C declaration consistency
+
+The [offline assessor](../scripts/synthetic_approval.py) compares one
+constructed `ActionProposal` with the proposal inside one `ActionFixture`.
+The caller also supplies `expected_policy_revision` as a keyword. These
+are fictional expectations. Neither argument supplies an independent
+source of authority. A proposal carries no permission or approval of its
+own. The function accepts no suggestion text or model response.
+
+The first matching row determines the single `ApprovalOutcome`. Each row
+assumes all earlier checks passed. Every outcome describes evidence only.
+
+| Outcome | Condition |
+| --- | --- |
+| INVALID | Wrong input type or expected revision outside the exact integer range 1–999. Only the fixture and expected revision can be `None`. |
+| MISSING_DECLARATIONS | The fixture is absent. A proposal alone supplies no declarations. |
+| PROPOSAL_MISMATCH | The proposal ID, action, resource ID, resource revision, parameters or purpose differ. No labels from another proposal apply. |
+| RESTRICTED | Explicit restriction on the matched proposal, even with an APPROVED label or unresolved revision. |
+| REVISION_UNRESOLVED | The caller supplied `None` for the expected policy revision. |
+| REVISION_MISMATCH | The two policy revisions differ. No ordering or recency is inferred. |
+| PERMISSION_UNKNOWN | The remaining permission is not explicitly ALLOWED. |
+| ZERO_BUDGET | The declared budget is zero. Assessment never consumes a unit. |
+| REQUIREMENT_UNKNOWN | The fixture does not establish whether approval is required. |
+| REQUIREMENT_CONFLICT | A proposed mock edit claims NOT_REQUIRED. This synthetic policy requires explicit review for edits. |
+| APPROVAL_WITHHELD | REJECTED, CANCELLED or EXPIRED, including for a read marked NOT_REQUIRED. |
+| APPROVAL_PENDING | A pending declaration remains pending, including for a read marked NOT_REQUIRED. |
+| READ_APPROVAL_NOT_REQUIRED | A sample read explicitly declares NOT_REQUIRED with UNKNOWN or APPROVED state. This describes the requirement alone. UNKNOWN never counts as approval. |
+| APPROVAL_DECLARED | A required review has an explicit APPROVED label. This cannot establish a real human decision. |
+| APPROVAL_UNKNOWN | A required review has UNKNOWN state. The proposal cannot fill this gap. |
+
+For example, proposing GREEN when the fixture names BLUE yields
+PROPOSAL_MISMATCH. If both inputs change to GREEN together, the comparison
+can still report APPROVAL_DECLARED. The [focused cases](../tests/test_synthetic_approval.py)
+demonstrate both results. There is no historical record of what anyone saw.
+
+### Limits of the evidence
+
+* M25-B rejects individual missing fields at construction. An absent fixture
+  and an unknown label are different cases. No individual permission or
+  approval field can be omitted from a valid fixture. The expected revision
+  may be unresolved in this comparison, while the fixture always has a
+  concrete revision.
+* Containment and equality cannot authenticate permission, bind a human
+  decision to a revision or verify the origin of a label. A model suggestion
+  cannot satisfy a required approval through this interface. The assessor
+  cannot tell who supplied an APPROVED label.
+* No clock, permission history, grant registry or counter exists. Expiry and
+  cancellation are declarations. There is no live freshness check, state
+  transition, withdrawal processing or budget accounting.
+* The enum carries no input values. Compare specific members when reading
+  test results. There is no authorization flag or completion evidence.
+  Inputs remain in memory as described [above](#privacy-and-verification).
+  [Test evidence](PROGRESS.md#m25-c-synthetic-approval-consistency) covers
+  selected diagnostics and I/O paths only. No operational authorization,
+  production agent enforcement or independent validation follows.
+
 ## Proposed follow-up
 
 Each phase requires separate owner authorization.
 
-* **M25-C** would specify synthetic policy precedence, exact grants and
-  action-specific human approval. Resolve withdrawal, expiry, cancellation,
-  changed parameters, policy revisions and budget semantics before evaluating
-  any proposal. Unknown rights must never qualify. Keep denials effective.
 * **M25-D** would check independent expected decisions, including changed
   declarations at a simulated reauthorization point and exhausted budgets.
   Keep any M24 composition in tests. No action should execute.

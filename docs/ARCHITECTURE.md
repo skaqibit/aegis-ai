@@ -294,3 +294,10 @@ fictional proposal with independent permission, approval, policy revision
 and budget declarations. Their constructors validate shape only. They
 have no production caller, M24 dependency, policy evaluator, storage or
 execution path. V1 execution remains disabled.
+
+The [M25-C comparison](AGENT_SECURITY.md#m25-c-declaration-consistency)
+uses the accepted records and a separately supplied expected policy
+revision. It reports one enum describing fictional declarations. A match
+cannot authenticate a human decision or identify a label copied to a
+changed proposal. No application path calls the assessor. It has no
+clock, retained state, audit writer or access to real resources.

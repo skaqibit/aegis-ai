@@ -87,10 +87,12 @@ validation. Both broader gates remain open. Later work needs separate approval.
 
 SK AQIB accepted the [M25-A assessment](AGENT_SECURITY.md#m25-a-accepted-assessment).
 The [M25-B fictional contracts](AGENT_SECURITY.md#m25-b-implemented-contracts)
-are [ready for owner review](PROGRESS.md#m25-b-offline-action-contracts).
+were [accepted](PROGRESS.md#m25-b-final-acceptance) at `5fe8170` and `2eef30b`.
+The [M25-C declaration assessment](AGENT_SECURITY.md#m25-c-declaration-consistency)
+is [eligible for owner review](PROGRESS.md#m25-c-synthetic-approval-consistency).
 The [proposed sequence](AGENT_SECURITY.md#proposed-follow-up) reserves
-synthetic approval and policy decisions for M25-C, offline consistency
-checks for M25-D and privacy and compatibility closure for M25-E.
+independent offline consistency cases for M25-D and privacy and
+compatibility closure for M25-E.
 Each requires separate authorization. Real execution stays outside M25.
 
 ## M22-A coordinated tracks
