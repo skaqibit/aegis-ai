@@ -273,10 +273,6 @@ export const messages = {
     'किसी विशेषता का मिलान पाठ के केवल एक हिस्से से हो सकता है, खासकर जब कई भाषाएँ मिली हों।',
     'কোনো বৈশিষ্ট্য লেখার সামান্য অংশের সঙ্গেও মিলতে পারে, বিশেষ করে একাধিক ভাষা মেশালে।',
   ],
-  'M03 validation guided model selection. The M04 publisher data has no language labels. These historical results do not independently validate detection in any language.': [
-    'M03 सत्यापन से मॉडल चुना गया। M04 में प्रकाशक के डेटा में भाषा दर्ज नहीं थी। इन पुराने परिणामों से किसी भी भाषा में पहचान की क्षमता का स्वतंत्र सत्यापन नहीं होता।',
-    'M03-এর যাচাইয়ের ফল দেখে মডেল বাছা হয়েছে। M04-এ প্রকাশকের ডেটায় ভাষা উল্লেখ ছিল না। এই পুরোনো ফল দিয়ে কোনো ভাষাতেই শনাক্তকরণের ক্ষমতা স্বাধীনভাবে যাচাই করা যায় না।',
-  ],
   'Language and detection': [
     'भाषा और खतरे की पहचान',
     'ভাষা ও ঝুঁকি শনাক্তকরণ',
@@ -365,6 +361,50 @@ export const messages = {
   'Local API': ['स्थानीय API', 'স্থানীয় API'],
   'Process': ['प्रक्रिया', 'প্রক্রিয়া'],
   'Model status': ['मॉडल की स्थिति', 'মডেলের অবস্থা'],
+  'Current service': ['वर्तमान सेवा', 'বর্তমান পরিষেবা'],
+  'Retained scan counts measure activity only.': ['सहेजे गए स्कैन की संख्या केवल गतिविधि दिखाती है।', 'সংরক্ষিত স্ক্যানের সংখ্যা শুধু ব্যবহারের পরিমাণ দেখায়।'],
+  'Research eligibility': ['शोध की पात्रता', 'গবেষণার যোগ্যতা'],
+  'Training authorized': ['प्रशिक्षण की अनुमति', 'প্রশিক্ষণের অনুমতি'],
+  'Independent evaluation authorized': ['स्वतंत्र मूल्यांकन की अनुमति', 'স্বাধীন মূল্যায়নের অনুমতি'],
+  'M19-P · Independent review is pending. Synthetic pipeline checks and regression tests verify engineering behavior only.': [
+    'M19-P · स्वतंत्र समीक्षा बाकी है। कृत्रिम डेटा से पाइपलाइन की जाँच और रिग्रेशन परीक्षण केवल सॉफ़्टवेयर के व्यवहार की पुष्टि करते हैं।',
+    'M19-P · স্বাধীন পর্যালোচনা বাকি। কৃত্রিম ডেটা দিয়ে পাইপলাইন পরীক্ষা ও রিগ্রেশন পরীক্ষা শুধু সফটওয়্যারের আচরণ যাচাই করে।',
+  ],
+  'Frozen report': ['तय रिपोर्ट', 'স্থির প্রতিবেদন'],
+  'No verified report for this model version.': ['मॉडल के इस संस्करण की कोई सत्यापित रिपोर्ट उपलब्ध नहीं है।', 'মডেলের এই সংস্করণের কোনো যাচাই করা প্রতিবেদন নেই।'],
+  'The service reports a different model. These results apply only to the historical version.': [
+    'सेवा में दूसरा मॉडल है। ये परिणाम केवल पुराने संस्करण पर लागू होते हैं।',
+    'পরিষেবায় অন্য মডেল দেখা যাচ্ছে। এই ফল শুধু আগের সংস্করণের জন্য প্রযোজ্য।',
+  ],
+  'Read each population separately. These results cannot establish output safety or independently validate detection in any language.': [
+    'हर समूह को अलग देखें। इन परिणामों से आउटपुट की सुरक्षा साबित नहीं होती और किसी भी भाषा में पहचान का स्वतंत्र सत्यापन नहीं होता।',
+    'প্রতিটি গোষ্ঠীর ফল আলাদা করে দেখুন। এই ফল দিয়ে আউটপুটের নিরাপত্তা প্রমাণ বা কোনো ভাষায় শনাক্তকরণের ক্ষমতা স্বাধীনভাবে যাচাই করা যায় না।',
+  ],
+  'How to read the metrics': ['मापों को कैसे समझें', 'পরিমাপগুলো কীভাবে বুঝবেন'],
+  'A positive prediction flags a suspicious input. Accuracy counts all correct predictions. Precision measures how many flagged inputs were labeled suspicious. Recall measures how many suspicious inputs were flagged.': [
+    'सकारात्मक अनुमान इनपुट को संदिग्ध बताता है। सटीकता सभी सही अनुमानों का अनुपात है। प्रिसिज़न बताता है कि चिह्नित इनपुट में कितनों का लेबल संदिग्ध था। रिकॉल बताता है कि कितने संदिग्ध इनपुट चिह्नित हुए।',
+    'ধনাত্মক অনুমানে ইনপুটকে সন্দেহজনক হিসেবে চিহ্নিত করা হয়। সঠিকতার হার সব সঠিক অনুমানের অনুপাত। প্রিসিশন দেখায় চিহ্নিত ইনপুটের কত অংশে সন্দেহজনক লেবেল ছিল। রিকল দেখায় সন্দেহজনক ইনপুটের কত অংশ চিহ্নিত হয়েছে।',
+  ],
+  'F1 is the harmonic mean of precision and recall. The false-positive rate is the share of legitimate inputs flagged. The cutoff applies to an uncalibrated score.': [
+    'F1 प्रिसिज़न और रिकॉल का हरात्मक माध्य है। गलत सकारात्मक दर वैध इनपुट में से चिह्नित इनपुट का अनुपात है। सीमा ऐसे स्कोर पर लागू होती है जिसका कैलिब्रेशन नहीं हुआ है।',
+    'F1 হলো প্রিসিশন ও রিকলের হারমোনিক গড়। ভুল ধনাত্মকের হার হলো বৈধ ইনপুটের যে অংশকে সন্দেহজনক হিসেবে চিহ্নিত করা হয়েছে। সীমাটি এমন স্কোরে প্রযোজ্য যার ক্যালিব্রেশন হয়নি।',
+  ],
+  'LinearSVC was an offline comparison only. These cards show the selected logistic regression model.': [
+    'LinearSVC का उपयोग केवल ऑफ़लाइन तुलना के लिए हुआ। इन कार्ड में चुने गए लॉजिस्टिक रिग्रेशन मॉडल के परिणाम हैं।',
+    'LinearSVC শুধু অফলাইন তুলনার জন্য ব্যবহৃত হয়েছে। এই কার্ডগুলোতে নির্বাচিত লজিস্টিক রিগ্রেশন মডেলের ফল দেখানো হয়েছে।',
+  ],
+  'Validation rows from publisher training data guided model and cutoff selection.': [
+    'प्रकाशक के प्रशिक्षण डेटा के इस हिस्से से मॉडल और सीमा चुने गए।',
+    'প্রকাশকের প্রশিক্ষণ ডেটার এই অংশ দিয়ে মডেল ও সীমা বাছা হয়েছে।',
+  ],
+  'Publisher test split with no language labels and few legitimate inputs.': [
+    'प्रकाशक के परीक्षण डेटा में भाषा के लेबल नहीं हैं और वैध इनपुट कम हैं।',
+    'প্রকাশকের পরীক্ষার ডেটায় ভাষার লেবেল নেই এবং বৈধ ইনপুট কম।',
+  ],
+  'Developer-written scenarios in English, Hindi and Romanized Hinglish.': [
+    'डेवलपर ने अंग्रेज़ी, हिन्दी और रोमन लिपि में हिंग्लिश के उदाहरण लिखे।',
+    'ডেভেলপারের লেখা ইংরেজি, হিন্দি ও রোমান হরফে হিংলিশের উদাহরণ।',
+  ],
   'rows': ['पंक्तियाँ', 'সারি'],
   'Accuracy': ['सटीकता', 'সঠিকতার হার'],
   'Precision': ['प्रिसिज़न', 'প্রিসিশন'],

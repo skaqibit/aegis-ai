@@ -1,8 +1,15 @@
-.lab { padding: 10px 0 18px }
+.lab-status { margin-bottom: var(--gap); overflow-wrap: anywhere }
+.lab-status p, .metric-guide p, .population p { font-size: 13px }
+.lab-status p[role=status], .lab-status b { color: var(--fg) }
+.lab-status strong { margin-left: 6px; font: 600 14px var(--mono); white-space: nowrap }
+.lab { padding-top: 10px }
 .lab h2 { font-size: 19px }
+.metric-guide { margin: 4px 0 var(--gap); max-width: 80ch }
+.metric-guide summary { color: var(--accent); width: fit-content }
+.population p { text-wrap: pretty }
 .population .accent { font: 600 12px var(--mono); color: var(--accent); background: var(--tint); padding: 4px 8px; border-radius: 7px }
 .population h2 { margin-top: 14px; font-size: 18px }
-.accuracy { margin: 20px 0 0; display: grid; grid-template-columns: 1fr auto; align-items: baseline }
+.accuracy { margin: 16px 0 0; display: grid; grid-template-columns: 1fr auto; column-gap: 8px; align-items: baseline }
 .accuracy small { color: var(--fg); font-size: 14px }
 .accuracy strong { font-size: 29px; font-weight: 540; letter-spacing: -.045em }
 .accuracy .track { grid-column: 1/-1; color: var(--accent); height: 5px; margin-bottom: 4px }
