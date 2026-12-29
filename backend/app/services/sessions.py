@@ -34,6 +34,11 @@ class _Record:
     absolute_until: float
 
 
+def _remaining(deadline: float, now: float, limit: int) -> int:
+    # Float subtraction can put a full interval just above its limit. Bound only the report.
+    return min(limit, ceil(deadline - now))
+
+
 class SessionManager:
     def __init__(self, settings: Settings, clock: Callable[[], float] = monotonic):
         self._clock = clock
@@ -89,8 +94,9 @@ class SessionManager:
 
     def _grant(self, principal: Principal, now: float, idle: float, absolute: float) -> SessionGrant:
         token = SESSION_PREFIX + secrets.token_hex(32)
-        grant = SessionGrant(scope=principal.scope, token=token, idle_remaining_seconds=ceil(idle - now),
-                             absolute_remaining_seconds=ceil(absolute - now))
+        grant = SessionGrant(scope=principal.scope, token=token,
+                             idle_remaining_seconds=_remaining(idle, now, self._idle),
+                             absolute_remaining_seconds=_remaining(absolute, now, self._absolute))
         digest = sha256(token.encode("ascii")).digest()
         self._records[principal.family] = _Record(principal, digest, idle, absolute)
         return grant
@@ -116,8 +122,8 @@ class SessionManager:
             now = self._prune()
             record = self._current(principal)
             return AuthStatus(scope=principal.scope, authentication_type="session",
-                              idle_remaining_seconds=ceil(record.idle_until - now),
-                              absolute_remaining_seconds=ceil(record.absolute_until - now))
+                              idle_remaining_seconds=_remaining(record.idle_until, now, self._idle),
+                              absolute_remaining_seconds=_remaining(record.absolute_until, now, self._absolute))
 
     def check(self, principal: Principal, *, activity: bool = False) -> None:
         with self._lock:
