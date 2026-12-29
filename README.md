@@ -67,6 +67,10 @@ serve diagnostics but cannot scan. The local dataset and `models/comparison.jobl
 are needed for full offline evaluation and test coverage. Never load unknown
 joblib files. They can execute code. Follow [verified recovery](docs/V2_FOUNDATION.md#recovery-inventory).
 
+For contributor checks, see [local engineering verification](docs/LOCAL_VERIFICATION.md).
+The default selection uses fixtures and public reports. Full local acceptance
+also needs private recovery files and installed Chrome.
+
 ### Check a prepared installation offline
 
 ```powershell

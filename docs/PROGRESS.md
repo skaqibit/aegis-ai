@@ -3870,3 +3870,132 @@ M27 closes the [roadmap product scope](ROADMAP.md#m27-laboratory).
 No API, session, policy, research configuration or protocol changes.
 Research eligibility NO-GO. Training and independent evaluation
 authorization FALSE. No push or M28 work.
+
+## M28 local verification engineering
+
+### M28 assessment, 2026-12-29
+
+SK AQIB confirmed M27 acceptance and push. The [M27 preflight](#intake-and-evidence-review-2026-12-29)
+commands found clean develop/v2.0 with an empty index and HEAD and cached
+upstream at `27e5a2e51115940a2c2851dc2a1a5ab0c3f38fed`, divergence 0/0.
+No fetch. The release diff was empty. Tracked file inspection found no
+hosted CI definition. The [static diagnostic](../diagnose.py), [launcher
+checks](../launcher/hosting.py), [release procedure](V2_FOUNDATION.md#recovery-inventory),
+Pytest, npm scripts and Playwright workflows already existed. Full
+discovery includes private checks. The accepted fixed-detector selection
+and separate mocked browser commands previously lived in progress notes.
+
+[D112–D114](DECISIONS.md#m28-2026-12-29) introduce one
+[local entry point](LOCAL_VERIFICATION.md) with explicit optional scopes.
+It reuses the launcher checks, compares exact release blobs, verifies
+the closed plan, checks prepared dependencies and selects bounded tests.
+The [17 new cases](../tests/test_verify_local.py) cover public evidence,
+benign recovery pairs, missing files, digest and dependency drift, gate
+types, incomplete results, output privacy and option handling.
+
+### M28 development checks
+
+PowerShell from the repository root. Timings use the [M26 stopwatch](#focused-verification).
+
+```powershell
+.\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --help
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_verify_local.py --tb=short
+```
+
+17 passed in 7.87 s, 9,014 ms wall, exit 0. No skips, failures or
+warnings. The restricted child Git process returned 128 on the ownership
+check. The read-only prerequisite probe passed in the trusted owner
+context. Used that context for consolidated verification. No Git trust,
+permission or ownership changes.
+
+The first run of the acceptance command below exited 1 in 50,025 ms.
+Pytest exited 1 after 10.89 s. TypeScript and ESLint passed in 8.66 s
+and 5.30 s. Vitest exited successfully but its JSON reporter wrote a
+file instead of the expected stdout. The verifier rejected the missing
+summary after 3.31 s. Five Playwright workflows passed in 20.08 s.
+No counts carried forward.
+
+An isolated `python_tests(True)` reproduction showed 319 passes and
+62 setup errors in 6.55 s, 11,075 ms wrapper time. The focused recovery
+fixture reproduced one setup error in 4.02 s, 5,487 ms wrapper time.
+Pytest could not access a shared temporary directory. Each run now uses
+a new temporary parent and a dedicated Pytest child. A Vitest reporter
+probe with `-t "keeps UI languages"` passed one and left 74 unselected
+in 3,135 ms wrapper time. Removed only the generated report and its
+new empty directories. Switched to flat TAP in memory. The final command
+rechecked the integrated runner after both corrections.
+
+### M28 acceptance
+
+```powershell
+.\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --private --browser
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+```
+
+Final verification exited 0 in **62,434 ms**. Windows Python 3.12.10,
+Node 24.22.3 and npm 11.19.1. No reported warnings, stderr notices,
+failures or skips. Count each selected test once.
+
+| Check | Result | Wall time |
+| --- | --- | ---: |
+| Pytest | 381 passed in 16.64 s. The original [364-case selection](#m26-final-verification) matched in order, plus 17 M28 cases. | 21.11 s |
+| TypeScript | Passed | 8.67 s |
+| ESLint | Passed with zero warnings allowed | 5.16 s |
+| Vitest | 75 passed | 3.11 s |
+| Playwright | Five mocked workflows passed | 22.53 s |
+| Separate static diagnostic | HEALTHY, exit 0. Nine runtime checks passed. Gemini and build tools NOT_REQUIRED. | 1,513 ms |
+
+The [runner](../scripts/verify_local.py) executes the following frontend
+commands. The last runs from frontend. The Python child runs
+`from scripts.verify_local import regressions; raise SystemExit(regressions(True))`
+via the checkout interpreter with `-B -c`, disabled plugin autoload,
+no cache provider and a patched constructor before collection.
+
+```powershell
+npm.cmd --offline --ignore-scripts --silent --prefix frontend run typecheck
+npm.cmd --offline --ignore-scripts --silent --prefix frontend run lint -- --max-warnings=0
+npm.cmd --offline --ignore-scripts --silent --prefix frontend test -- --no-cache --no-fsModuleCache --reporter=tap-flat
+node.exe --test --test-reporter=tap e2e/laboratory.test.mjs e2e/coverage.test.mjs e2e/history.test.mjs e2e/input.test.mjs e2e/readiness.test.mjs
+```
+
+The [M27 build](#m27-verification) was retained. Frontend source, lock,
+manifest and production bytes matched intake. Verified 35 launcher pins,
+M08 versions, 24 frontend direct pins and all 19 served assets. No new
+build, installation, model loading, provider traffic or live browser
+workflows. This was a prepared checkout. The default selection was
+covered by option tests and the shared suites within the full run.
+No separate clean runner or hosted execution was demonstrated.
+
+### M28 protected inventories
+
+Inline `.\.venv\Scripts\python.exe -IBS -` repeated the [M27 checks](#m27-protected-inventories)
+at intake and after testing. The original 119 paths retain their
+`72c857d` membership and digest
+`e1751873d88fd1197d9f8b4ca44416b1b0c0c899df6b384715794b2e8d3958c3`.
+The two M27 tests were checked separately, sorted JSON SHA-256
+`39452f03d053b0903d382aea6ac9db00e13f35d970196a3d47b1341b416ca2dd`.
+There are no protected path exceptions. Both new Python files are
+outside the historical inventories.
+
+- Exact bytes matched for all six V1 files, both distinct backups,
+  19 dist files, 292 ignored PNGs, 47 earlier test and implementation
+  paths, four research configuration files and seven dependency manifests.
+  Tracked public source metadata is part of the configuration check.
+- Size and nanosecond mtime matched for three SQLite files, ten dataset
+  files, 12,594 virtual environment files and 19,671 node_modules files
+  including the 67 Vitest cache entries. No private records read.
+- Main, release tag, peeled identity and cached references matched
+  `git show-ref --dereference`. The working branch alone advances locally.
+
+Inline Python resolved all 37 added links, including 22 heading anchors.
+`git diff --check` passed. The three new files returned 1 for differences
+with `git diff --no-index --check -- /dev/null <path>` and no whitespace
+defects. Git issued LF to CRLF notices. Local staging checks compare
+explicit path lists and SHA-256 of reviewed LF-normalized content against
+the staged blobs and run `git diff --cached --check`.
+
+M28 closes [local engineering](ROADMAP.md#m28-local-verification).
+The [hosted design](LOCAL_VERIFICATION.md#hosted-design) remains inactive.
+No promotion, real rollback, push or M29 work. Research eligibility
+NO-GO. Training and independent evaluation authorization FALSE.

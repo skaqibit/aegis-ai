@@ -55,7 +55,7 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 | M25 | Agent boundaries | [Offline engineering closed](#m25-agent-boundaries) for fictional proposals, declarations and simulated rechecks. Live grants, reauthorization and budget enforcement remain open. |
 | M26 | Output safety | [Offline engineering closed](#m26-buffered-output). Independent evaluation of clean releases, disclosures, incomplete replies and guard faults remains open. |
 | M27 | Research console | [Laboratory product engineering closed](#m27-laboratory). Version-aware detector evidence, population-specific metrics and clear separation from live events. |
-| M28 | MLOps and continuous integration | Reproducible checks without production secrets, provenance verification, controlled promotion and tested rollback. |
+| M28 | MLOps and continuous integration | [Local engineering closed](#m28-local-verification). Hosted execution, promotion and an actual rollback rehearsal remain open. |
 | M29 | Windows packaging | Clean-install, upgrade, removal and recovery checks on a supported Windows target. |
 | M30 | Independent release review | Security review, licensing and compatibility evidence, reproducible release candidate and explicit release decision. |
 
@@ -119,11 +119,20 @@ decision remain separate. New models, evidence, activation and scientific
 claims remain gated. Research eligibility NO-GO. Training and independent
 evaluation authorization FALSE.
 
-For separate M28 authorization, start with local reproducible checks
-using synthetic fixtures, pinned aggregate provenance and reviewed build
-integrity. Identify private prerequisites and verify rollback separately.
-Hosted automation, release promotion and scientific evaluation each
-require their own decision.
+SK AQIB accepted M27 and confirmed the push through `27e5a2e`.
+
+## M28 local verification
+
+The [local verifier](LOCAL_VERIFICATION.md) checks fixture regressions,
+release provenance and the prepared frontend. Private recovery and
+mocked browser checks are explicit selections. [Acceptance](PROGRESS.md#m28-acceptance)
+covers the existing Windows checkout. Hosted workflows, publication,
+promotion and recovery execution remain separate decisions.
+
+For separately authorized M29 planning, establish distribution rights,
+identify the supported Windows target and define handling of private
+detector files and user data. Require clean-install, upgrade, uninstall
+and isolated recovery evidence before a packaging decision.
 
 ## M22-A coordinated tracks
 

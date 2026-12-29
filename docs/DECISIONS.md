@@ -326,3 +326,11 @@ and reference any entry it supersedes.
 | D109 | Keep [Laboratory evidence](ARCHITECTURE.md#m27-laboratory-evidence-boundaries) separate from runtime status. Require the reviewed V1 report identity before attaching timings or probe observations. | A service version change leaves historical data useful. An unknown report cannot inherit V1 labels. Preserve D80 and D91 and the existing dashboard contract. |
 | D110 | Show original counts beside accuracy and review burden, check rates against their denominators and keep model selection, publisher, synthetic and policy populations separate. | Small and correlated samples answer different questions. The projection excludes LinearSVC metrics. Avoid a second benchmark source or a pooled ranking. |
 | D111 | Display the [M19-P assessment](M19_READINESS.md#m19-p-assessment) as read-only copy independent of report availability. | Status and engineering tests confer no scientific eligibility. Review the copy with any future gate decision. No runtime research integration. |
+
+## M28, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D112 | Preserve the [M26 detector double](PROGRESS.md#consolidated-verification) and select named suites in one [local entry point](LOCAL_VERIFICATION.md). Require explicit private and browser modes. | Some accepted fixtures check for a real file or import the SDK even with mocks. Avoid misleading skips, implicit private access and broad test discovery. Keep static installation diagnostics separate. |
+| D113 | Bind exact public V1 files to the reviewed local annotated tag and commit. Check both recovery pairs against the pinned training record. Reuse the launcher's frontend verification and check for extra files. | Version labels alone cannot prove provenance. Launcher text normalization differs from release byte identity. Vite previews can expose unlisted assets. No repair, rebuild or promotion follows. |
+| D114 | Keep [hosted verification](LOCAL_VERIFICATION.md#hosted-design) inactive. Require a separate manual release and recovery decision. | Local fixture success does not establish a clean runner, private archive availability, deployment fitness or scientific eligibility. |
