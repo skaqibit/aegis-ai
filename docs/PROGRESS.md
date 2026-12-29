@@ -2975,5 +2975,92 @@ No installations, frontend build, browser or full application suites,
 model loading, scientific runs, providers, live sources or private
 research workspace access. Research eligibility NO-GO. The training
 plan's `authorized` flag and independent evaluation authorization remain
-false. M24-D awaits owner review. M24-E compatibility and privacy work
-requires separate approval. No commits or push.
+false.
+
+### M24-D final acceptance
+
+SK AQIB accepted M24-D and reported the push. The implementation and
+tests are in `9a91d27931884512f252d15ac99024b0cfcb7c56` and the documentation
+in `b36f078a6e8458a422eec301d24f85a4f61e098d`. The M24-D acceptance review
+passed 125 cases. Its results are separate from the M24-E runs below.
+
+## M24-E privacy and compatibility
+
+### Intake and scope, 2026-12-29
+
+`git --no-optional-locks status --porcelain=v2 --branch --untracked-files=all`,
+`git rev-parse HEAD '@{upstream}'`, `git rev-list --left-right --count 'HEAD...@{upstream}'`
+and `git --no-optional-locks diff --cached --exit-code --no-ext-diff --no-textconv`
+confirmed clean develop/v2.0, empty index and cached divergence 0/0
+at the full M24-D documentation hash above. `git log -2 --format='%H %P %s' --name-status`
+confirmed both commits and their paths. No fetch or remote verification.
+
+Reviewed D93–D98 and the accepted modules and tests. Added only
+[compatibility tests](../tests/test_synthetic_context_compatibility.py)
+and documentation. [D99](DECISIONS.md#m24-e-2026-12-29) records the
+test boundary. The [capability matrix](DOCUMENT_CONTEXT.md#m24-e-capability-matrix)
+describes limitations. Fictional text remains in the fixture, including
+excluded passages. Results expose only eligible metadata and counts or a
+structural outcome. The tests observed no stdout, stderr, log records or
+calls to guarded file, SQLite and socket entry points during composition.
+
+### Executed checks
+
+PowerShell from the repository root with Python 3.12.10 and Pytest 9.2.0.
+The combined command ran before edits. The remaining suites ran separately.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_context.py tests/test_synthetic_permissions.py tests/test_synthetic_inspection.py tests/test_input_contract.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_context_compatibility.py --tb=short
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_context.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_permissions.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_inspection.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_input_contract.py --tb=short
+```
+
+| Suite | Passed | Failed | Skipped | Pytest time |
+| --- | ---: | ---: | ---: | ---: |
+| Preflight B–D and V1, overlapping | 125 | 0 | 0 | 1.51 s |
+| M24-E compatibility | 16 | 0 | 0 | 0.14 s |
+| M24-B contracts | 40 | 0 | 0 | 0.05 s |
+| M24-C permissions | 24 | 0 | 0 | 0.05 s |
+| M24-D declarations | 37 | 0 | 0 | 0.06 s |
+| V1 input contract | 24 | 0 | 0 | 1.06 s |
+| **Unique final cases** | **141** | **0** | **0** | **1.36 s summed** |
+
+No Pytest warnings. Static diagnosis returned HEALTHY (exit 0), nine
+runtime passes including 35 pins, 19 assets and frozen detector bytes.
+Gemini and build tools were NOT_REQUIRED. No credential inspection,
+database startup or writes, model loading, application launch or provider
+access. Static checks cannot establish runtime readiness.
+
+### Integrity and limits
+
+`rg -n 'synthetic_inspection|PassageInspection|ContextInspection|synthetic_permissions|synthetic_context|ContextFixture|matches_attribution|UntrustedPassage|PassagePermission|DocumentPermission' backend launcher frontend/src aegis.py diagnose.py ml -g '*.py' -g '*.ts' -g '*.tsx'`
+found no production matches. The existing import tests passed.
+`git --no-optional-locks diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+was empty. Inline `.\.venv\Scripts\python.exe -IBS -` repeated the M24-C and
+D fingerprint checks. All six release pins, two independent backups,
+19 compiled assets, 292 screenshots, 119 tracked paths and four research
+configuration files matched. Only sizes and modification times were used
+for the three SQLite files and ten dataset inventory entries. No private
+database contents were read. `git show-ref --dereference` matched intake.
+
+The six accepted modules and tests matched `git cat-file blob` bytes from
+`a3f3fca`, `e3bdfd4` and `9a91d27`. SHA-256 of the sorted JSON map of
+repository-relative POSIX paths to file digests was unchanged at
+`b4b7655a4b73da5e9d05bde407e0f6820f4ea6fcaac9a7c9e1c184023e3bfb06`.
+
+Inline Python resolved 56 local M24 links including 37 heading anchors.
+`git diff --check` and `git diff --no-index --check -- /dev/null tests/test_synthetic_context_compatibility.py`
+found no whitespace defects. The new file comparison returned 1 for a
+difference. Git emitted only LF to CRLF warnings. The index stayed empty.
+
+No dependency changes, browser or full backend suites, live retrieval,
+detector runs or scientific evaluations. Research eligibility NO-GO.
+Training authorization and independent evaluation authorization FALSE.
+SK AQIB accepted M24-E and closed M24 offline synthetic engineering after
+141 fresh test passes and a HEALTHY static check. Production readiness
+and scientific validation remain open. No push or M25 work.

@@ -283,3 +283,9 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D97 | Derive [inspection targets](DOCUMENT_CONTEXT.md#m24-d-synthetic-inspection-evidence) from fresh M24-C attribution pairs. Require one row per eligible passage and one final declaration in inventory order. | Independent rows can arrive in any order. The final tuple binds the declared context to the current sequence of references without accessing text. It cannot establish content identity or inspection effectiveness. |
 | D98 | Return one structural outcome. Reject inconsistent evidence before checking coverage. Distinguish an empty eligible set, known gaps and unresolved checks. | M24-B completeness is independent of inspection. Neither an empty set nor a complete inventory alone satisfies the evidence requirement. The outcome reveals no passage, source or excluded identity. |
+
+## M24-E, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D99 | Keep [compatibility and privacy checks](DOCUMENT_CONTEXT.md#m24-e-capability-matrix) in tests. Verify eligible metadata before using it in simulated inspection declarations. | Independent expected pairs expose a shared selection error. Reusing the actual pairs exercises order and revision changes without a runtime coordinator. Input text stays in memory. Output checks and selected I/O guards support only scoped offline claims. |

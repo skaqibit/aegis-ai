@@ -75,10 +75,13 @@ NO-GO. Training authorization and independent evaluation access remain FALSE.
 The owner accepted the [M24-A assessment](DOCUMENT_CONTEXT.md#m24-a-accepted-assessment)
 along with the [M24-B contracts](DOCUMENT_CONTEXT.md#m24-b-implemented-contracts)
 and [M24-C evaluator](DOCUMENT_CONTEXT.md#m24-c-reference-evaluator)
-(`e3bdfd4`, `de87623`). The [M24-D validator](DOCUMENT_CONTEXT.md#m24-d-synthetic-inspection-evidence)
-checks simulated declarations only and awaits owner review. M24-E privacy
-and compatibility checks and [later stages](DOCUMENT_CONTEXT.md#proposed-m24-sequence)
-require separate authorization. The M24 exit above remains open.
+(`e3bdfd4`, `de87623`). The owner also accepted the
+[M24-D validator](DOCUMENT_CONTEXT.md#m24-d-synthetic-inspection-evidence)
+and its documentation (`9a91d27`, `b36f078`). Acceptance of
+[M24-E](PROGRESS.md#m24-e-privacy-and-compatibility) closes M24 offline synthetic engineering. The
+[capability matrix](DOCUMENT_CONTEXT.md#m24-e-capability-matrix) separates
+verified synthetic behavior from production readiness and independent
+validation. Both broader gates remain open. Later work needs separate approval.
 
 ## M22-A coordinated tracks
 

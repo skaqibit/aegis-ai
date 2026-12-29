@@ -1,10 +1,10 @@
 # Document context and retrieval boundaries
 
-SK AQIB accepted M24-A through C. The [M24-C evaluator](#m24-c-reference-evaluator)
-and its documentation landed in `e3bdfd4` and `de87623`.
-The [M24-D validator](#m24-d-synthetic-inspection-evidence) awaits owner
-review. See the [test evidence](PROGRESS.md#m24-d-synthetic-inspection-evidence).
-M24 remains open. Later work requires separate authorization.
+SK AQIB accepted M24-A through D. The [M24-D validator](#m24-d-synthetic-inspection-evidence)
+and its documentation landed in `9a91d27` and `b36f078`.
+SK AQIB accepted [M24-E](#m24-e-capability-matrix) and closed M24 offline
+synthetic engineering. Production readiness and independent
+validation remain open. See the [verification record](PROGRESS.md#m24-e-privacy-and-compatibility).
 
 ## M24-A accepted assessment
 
@@ -168,10 +168,48 @@ prove which text was assembled, detect edits under unchanged references
 or establish that all expected material was supplied. This check provides
 no authenticated evidence, security verdict or permission to execute.
 
+## M24-E capability matrix
+
+The [compatibility tests](../tests/test_synthetic_context_compatibility.py)
+construct fictional fixtures, check the exact M24-C result and use its
+attribution pairs for simulated M24-D declarations. Only test code joins
+these steps. All evidence below comes from local checks.
+
+| Capability | Implemented | Verified within synthetic scope | Not implemented | Not independently validated |
+| --- | --- | --- | --- | --- |
+| Context contracts | Frozen, bounded inventories | Exact references and size limits, including excluded text | Live ingestion | Coverage of real document formats |
+| Declared permissions | Two-level label intersection | Exclusions, empty results and changed rights | Real authorization or live revocation | Enforcement against a real access policy |
+| Declared provenance | Revision and source pairs | Old or mismatched pairs rejected | Authenticated provenance | Origin or content integrity |
+| Simulated inspection evidence | Passage rows and ordered final references | Missing, conflicting and reordered claims | Actual inspection or authentication of checks | Detector effectiveness |
+| Structural completeness | Five reference outcomes | Known gaps, unknowns and empty targets stay distinct | Independent inventory verification | Whether all required material was supplied |
+| Privacy boundaries | Metadata-only evaluation and fixed outcomes | Diagnostics, captured output and selected I/O guards | Production handling of retrieved data | End-to-end privacy or security assurance |
+| Cross-module compatibility | Test-only composition | Fresh evaluation, immutable snapshots and repeated calls | Runtime orchestration | Production interoperability |
+| Production integration | None for M24 | Source search and import checks found no production connection | Live retrieval, enforcement and dispatch | Operational readiness |
+| Scientific validation | None for M24 | Only structural assertions and existing input regressions | M24 effectiveness study | Detection, prevention and generalization |
+
+### What stays in memory
+
+`UntrustedPassage.text` intentionally retains the original fictional text,
+including excluded passages. Input records also retain their references
+and labels. Hiding text from `repr` does not remove it from the object or
+make arbitrary serialization private. Keep fixtures out of logs and storage.
+
+The M24-C result contains eligible metadata and exclusion counts only.
+Its representation shows counts. M24-D evidence representations hide all
+fields and validation returns a single enum member. Tests checked fixed
+error messages for invalid values, captured stdout, stderr and log records,
+and guarded common file, SQLite and socket entry points during composition.
+No calls to the guarded functions occurred. These checks cover the exercised
+paths. They cannot certify other callers, tracebacks or third-party logging.
+
+Changing text while retaining the same references leaves the structural
+outcome unchanged. Neither a matching pair nor a reported check proves
+what content was present, inspected or safe. The V1 checks cover input
+contracts and static installation prerequisites only.
+
 ## Future requirements and acceptance
 
-These broader requirements remain open. M24-E would check privacy and V1
-compatibility separately, including persistence and provider boundaries.
+These broader requirements remain open and require separate authorization.
 
 | Responsibility | Expected evidence from isolated cases |
 | --- | --- |
@@ -185,8 +223,9 @@ compatibility separately, including persistence and provider boundaries.
 
 ## Proposed M24 sequence
 
-Estimates are focused solo engineering days. B and C are accepted and D
-awaits review. E–H remain proposals. B–E total 5–9 days on synthetic inputs. The optional stages
+Estimates are focused solo engineering days. B through E are accepted.
+F–H remain proposals. B–E total 5–9 days on
+synthetic inputs. The optional stages
 require separate decisions and exclude reviewer and infrastructure lead time.
 
 | Mission | Dependencies and deliverables | Exit evidence and limits | Days |
@@ -194,7 +233,7 @@ require separate decisions and exclude reviewer and infrastructure lead time.
 | B · Contracts | Accepted A. Typed records and invented fixtures. | Structural checks and isolation only. No access decision. | 1–2 |
 | C · Permissions and attribution | Accepted B. Offline checks over fictional rights and revisions. | Exact eligible sets and references, narrower restrictions, unknowns and revocation. No identity service. | 1–2 |
 | D · Context inspection | B and C. Bounded declarations for eligible passages and the ordered context. | Check coverage, references, gaps and uncertainty. No actual inspection or effectiveness claim. | 2–3 |
-| E · Compatibility closure | D. Focused privacy and product regressions. | Zero content persistence and provider calls. Preserve v1 behavior. No production retrieval. | 1–2 |
+| E · Compatibility closure | D. Offline composition, privacy checks and V1 input regressions. | Check result boundaries, bounded examples, isolation and installation prerequisites. No production retrieval. | 1–2 |
 | F · Optional local interface | E and separate API approval. Versioned synthetic interface and localized disclosures. | Strict client, launcher and accessibility checks. Fictional sources only. | 3–5 |
 | G · Conditional real source | Approved rights, source infrastructure, identity, lifecycle and privacy review. One bounded connector. | Source-specific access, attribution, revision and deletion evidence. Blocked pending prerequisites and owner approval. | 5–10 provisional |
 | H · Independent study | Scientific eligibility, fresh approved material, independent review and frozen protocol. | Population-specific error estimates and uncertainty. Blocked. No general protection claim. | Unknown |

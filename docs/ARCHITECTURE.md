@@ -277,7 +277,10 @@ returns eligible references and exclusion counts. The
 [M24-D validator](DOCUMENT_CONTEXT.md#m24-d-synthetic-inspection-evidence)
 calls that evaluator and checks simulated evidence for each eligible
 passage and the ordered context. It returns a single structural outcome
-without assembling text or running a detector. These offline modules have
-no production caller, storage, provider or authorization role. The
+without assembling text or running a detector. [M24-E tests](DOCUMENT_CONTEXT.md#m24-e-capability-matrix)
+pass eligible metadata between the modules. Fictional text remains in the
+input fixture, including excluded passages. No orchestration layer was
+added. These offline modules have no production caller, storage, provider
+or authorization role. The
 [future requirements](DOCUMENT_CONTEXT.md#future-requirements-and-acceptance)
 remain outside the serving architecture.
