@@ -52,7 +52,7 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 | M22 | Hybrid policy evaluation | Fresh scenarios measure review burden and suspicious allows separately. Denials and required reviews hold. |
 | M23 | Multilingual validation · scientific exit open | Independent native review and per-language, script and mixed-language error bounds on fresh data. [Product engineering accepted and closed](#m23-product-closure). |
 | M24 | Indirect injection and RAG | Retrieval ACLs, trusted provenance, passage and assembled-context inspection tested on isolated synthetic cases. |
-| M25 | Agent boundaries | Simulated tool calls require exact grants, argument checks, execution-time reauthorization and bounded budgets. |
+| M25 | Agent boundaries | [Offline engineering closed](#m25-agent-boundaries) for fictional proposals, declarations and simulated rechecks. Live grants, reauthorization and budget enforcement remain open. |
 | M26 | Output safety | Independent output evaluation covers clean releases, disclosures, incomplete replies and guard faults. |
 | M27 | Research console | Version-aware detector evidence, population-specific metrics and clear separation from live events. |
 | M28 | MLOps and continuous integration | Reproducible checks without production secrets, provenance verification, controlled promotion and tested rollback. |
@@ -89,11 +89,17 @@ SK AQIB accepted the [M25-A assessment](AGENT_SECURITY.md#m25-a-accepted-assessm
 The [M25-B fictional contracts](AGENT_SECURITY.md#m25-b-implemented-contracts)
 were [accepted](PROGRESS.md#m25-b-final-acceptance) at `5fe8170` and `2eef30b`.
 The [M25-C declaration assessment](AGENT_SECURITY.md#m25-c-declaration-consistency)
-is [eligible for owner review](PROGRESS.md#m25-c-synthetic-approval-consistency).
-The [proposed sequence](AGENT_SECURITY.md#proposed-follow-up) reserves
-independent offline consistency cases for M25-D and privacy and
-compatibility closure for M25-E.
-Each requires separate authorization. Real execution stays outside M25.
+was [accepted](PROGRESS.md#m25-c-final-acceptance) at `eaab66d` and `96965ba`.
+[M25-D and M25-E](PROGRESS.md#m25-d-and-m25-e-offline-closure) close
+offline synthetic engineering for consistency, privacy and compatibility.
+The [verified boundaries](AGENT_SECURITY.md#offline-verification) leave
+production integration, human approval, execution and scientific validation open.
+
+For separately authorized M26 work, start with the existing
+[buffered generation path](ARCHITECTURE.md#m08-single-turn-protected-request-path)
+and mocked replies. Check clean release, withholding, interruption, guard
+faults, session expiry and absence of retained content. M25 results supply
+no output safety evidence. Independent evaluation needs separate authorization.
 
 ## M22-A coordinated tracks
 

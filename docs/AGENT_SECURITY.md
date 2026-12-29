@@ -1,7 +1,8 @@
 # Agent permissions and human approval boundaries
 
-SK AQIB accepted M25-A and [M25-B](PROGRESS.md#m25-b-final-acceptance).
-The [M25-C assessment](#m25-c-declaration-consistency) is eligible for owner review.
+SK AQIB accepted M25-A, [M25-B](PROGRESS.md#m25-b-final-acceptance)
+and [M25-C](PROGRESS.md#m25-c-final-acceptance). The
+[M25-D and M25-E checks](#offline-verification) close offline synthetic engineering.
 The [offline records](../scripts/synthetic_actions.py) describe fictional
 proposals. Constructing a record never reads a note, changes a record,
 establishes authority or confirms that anything happened.
@@ -141,15 +142,35 @@ demonstrate both results. There is no historical record of what anyone saw.
   selected diagnostics and I/O paths only. No operational authorization,
   production agent enforcement or independent validation follows.
 
+## Offline verification
+
+The [M25-D cases](../tests/test_synthetic_policy_consistency.py) give each
+comparison an explicit expected outcome. For example, an unknown permission
+with zero budget reports PERMISSION_UNKNOWN. Changing only the permission
+to ALLOWED exposes ZERO_BUDGET. A conflicting exemption on a mock edit
+takes precedence over pending or expired review.
+
+At a simulated recheck, an exempt read and a mock edit with declared
+approval each lose their earlier outcome when the supplied permission
+becomes restricted, review is cancelled or the budget becomes zero.
+Replaying the original fixture gives the original result. The test supplies
+every change. The assessor cannot discover a withdrawal or prevent replay.
+
+The [M25-E cases](../tests/test_synthetic_action_compatibility.py) check
+where the fictional declarations stop.
+
+| Evidence supplied | Observed boundary |
+| --- | --- |
+| V1 scan or generation body, including generation consent | Neither body substitutes for a fixture. Both schemas reject extra proposal, permission and approval state fields. |
+| M24 eligible passage and structurally complete inspection | Context records and results cannot replace a fixture. Identically named permission labels belong to separate types. Review stays pending. |
+| M25 APPROVAL_DECLARED | The result cannot serve as a fixture or a new approval state. Its public enum name and value are read-only. It supplies no receipt or execution status. |
+| Invalid declarations and changed snapshots | Fixed validation messages and field-free record representations. Selected file, database and network entry points, captured streams and logs stayed quiet on the guarded paths. |
+
+These [offline results](PROGRESS.md#m25-d-and-m25-e-offline-closure)
+cover the tested interfaces. They cannot establish privacy across callers,
+operational enforcement or scientific effectiveness.
+
 ## Proposed follow-up
-
-Each phase requires separate owner authorization.
-
-* **M25-D** would check independent expected decisions, including changed
-  declarations at a simulated reauthorization point and exhausted budgets.
-  Keep any M24 composition in tests. No action should execute.
-* **M25-E** would review diagnostic privacy, compatibility, isolation and
-  protected inventories. Keep simulated eligibility distinct from completion.
 
 Before any separately approved integration, independently verify the source
 of grants, the exact proposal shown to a human, informed consent, cancellation

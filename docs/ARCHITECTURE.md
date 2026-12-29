@@ -301,3 +301,10 @@ revision. It reports one enum describing fictional declarations. A match
 cannot authenticate a human decision or identify a label copied to a
 changed proposal. No application path calls the assessor. It has no
 clock, retained state, audit writer or access to real resources.
+
+[M25-D and M25-E](AGENT_SECURITY.md#offline-verification) compose
+snapshots, V1 request schemas and M24 evidence only in tests. Each
+comparison uses the supplied declarations afresh. A previous result
+cannot act as a new declaration. No serving interface changed. The
+[buffered output path](#m08-single-turn-protected-request-path) remains
+independent of this comparison.

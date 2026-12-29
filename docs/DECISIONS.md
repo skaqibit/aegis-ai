@@ -303,3 +303,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D102 | [Compare the full proposal](AGENT_SECURITY.md#m25-c-declaration-consistency) and an explicit expected policy revision outside M25-B. | Reused IDs cannot hide a changed target when one reference remains fixed. Absence, disagreement and an unresolved expectation remain distinct. Matching declarations cannot establish their origin or freshness. |
 | D103 | Return one fixed outcome in documented order. Keep mock edit review mandatory and preserve restrictions, zero budgets and negative or pending states. | An explicit read exemption says nothing about who approved a proposal. Report APPROVAL_DECLARED only for a required review with an explicit label. No outcome grants permission, spends a unit or certifies completion. |
+
+## M25-D and M25-E, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D104 | Use [explicit expected outcomes](AGENT_SECURITY.md#offline-verification) and replay fictional snapshots in both orders. | Competing gaps test precedence without duplicating the assessor in another policy function. Reproducibility also exposes the absence of a live freshness check. |
+| D105 | Keep V1 and M24 compatibility checks in tests. Reject evidence from other interfaces as a substitute for a declaration. | Consent, attribution, inspection and action review answer different questions. A shared adapter would suggest authority that none of these comparisons establishes. Diagnostic checks cover selected paths only. |
