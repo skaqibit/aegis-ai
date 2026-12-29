@@ -3064,3 +3064,109 @@ Training authorization and independent evaluation authorization FALSE.
 SK AQIB accepted M24-E and closed M24 offline synthetic engineering after
 141 fresh test passes and a HEALTHY static check. Production readiness
 and scientific validation remain open. No push or M25 work.
+
+## M25-A accepted assessment
+
+SK AQIB accepted the read-only [trust boundary assessment](AGENT_SECURITY.md#m25-a-accepted-assessment)
+at `47873c3294ea901e915b0bd3d1db4d451a3a7bec`. V1 policy, M16 sign-in
+and M24 structural evidence establish no agent execution capability.
+The assessment ran 141 passing regressions and a HEALTHY static diagnostic.
+Those earlier cases are excluded from the fresh M25-B counts below.
+
+## M25-B offline action contracts
+
+### Intake and scope, 2026-12-29
+
+`git --no-optional-locks status --porcelain=v2 --branch --untracked-files=all`,
+`git rev-parse HEAD '@{upstream}'`, `git rev-list --left-right --count 'HEAD...@{upstream}'`
+and `git --no-optional-locks diff --cached --exit-code --no-ext-diff --no-textconv`
+confirmed clean develop/v2.0 at the M25-A baseline above, empty index
+and cached origin/develop/v2.0 divergence 0/0. No fetch. The existing
+virtual environment reported Windows Python 3.12.10.
+
+Added [three offline records](../scripts/synthetic_actions.py) and
+[structural tests](../tests/test_synthetic_actions.py). The [contract](AGENT_SECURITY.md#m25-b-implemented-contracts)
+and [D100–D101](DECISIONS.md#m25-a-and-m25-b-2026-12-29) explain the limits.
+No permission decisions, approval transitions, budget consumption or
+production integration. M25-B is eligible for owner review. Acceptance
+and [later work](AGENT_SECURITY.md#proposed-follow-up) remain pending.
+
+### Fresh M25-B checks
+
+PowerShell from the repository root with Pytest 9.2.0. Ran the focused
+suite separately, then the five existing suites and static diagnostic.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_actions.py --tb=short
+foreach ($suite in 'synthetic_context','synthetic_permissions','synthetic_inspection','synthetic_context_compatibility','input_contract') {
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider "tests/test_$suite.py" --tb=short
+    $code = $LASTEXITCODE
+    $timer.Stop()
+    Write-Output "$suite exit=$code wall_ms=$($timer.ElapsedMilliseconds)"
+    if ($code -ne 0) { exit $code }
+}
+$timer = [System.Diagnostics.Stopwatch]::StartNew()
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+$code = $LASTEXITCODE
+$timer.Stop()
+Write-Output "diagnose exit=$code wall_ms=$($timer.ElapsedMilliseconds)"
+exit $code
+```
+
+| Suite | Passed | Failed | Skipped | Pytest time | Process time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M25-B actions | 72 | 0 | 0 | 0.20 s | 956 ms |
+| M24-B context | 40 | 0 | 0 | 0.17 s | 950 ms |
+| M24-C permissions | 24 | 0 | 0 | 0.15 s | 900 ms |
+| M24-D inspection | 37 | 0 | 0 | 0.19 s | 951 ms |
+| M24-E compatibility | 16 | 0 | 0 | 0.17 s | 984 ms |
+| V1 input | 24 | 0 | 0 | 3.21 s | 4,446 ms |
+| **Unique cases** | **213** | **0** | **0** | **4.09 s summed** | **9,187 ms summed** |
+
+All six exits were 0 with no Pytest warnings. The 141 existing cases
+account for 3.89 s of Pytest time. Process times include startup and
+were measured with the same stopwatch approach for the focused suite.
+The diagnostic returned HEALTHY in 443 ms, exit 0. Nine runtime checks
+passed, including 35 pins, 19 assets and frozen detector bytes. Gemini
+and build tools were NOT_REQUIRED. No model loading, credential inspection,
+storage writes or runtime readiness verification.
+
+### M25-B integrity and limits
+
+`rg -n 'synthetic_actions|ActionFixture|ActionProposal|READ_SAMPLE_NOTE|PROPOSE_MOCK_RECORD_EDIT|ApprovalRequirement|MockLabel|NoteSection' backend launcher frontend/src aegis.py diagnose.py ml`
+returned no matches (exit 1). Import checks, captured output, log records
+and selected I/O guards cover only the exercised paths.
+
+The site-disabled import below exited 0 with no output.
+
+```powershell
+.\.venv\Scripts\python.exe -IBS -c "import sys; sys.path.insert(0, '.'); from scripts import synthetic_actions; assert all(m.split('.')[0] in sys.stdlib_module_names or m in ('__main__', 'scripts', 'scripts.synthetic_actions') for m in sys.modules)"
+```
+
+`git --no-optional-locks diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+was empty. Inline `.\.venv\Scripts\python.exe -IBS -` repeated the
+[M24 inventory checks](#boundary-verification) and compared sorted JSON
+maps of POSIX paths to SHA-256 digests. The six V1 files, two separate
+backups, 19 compiled assets, 292 screenshots, 119 protected tracked paths
+and four research configuration files matched intake. The seven accepted
+M24 files matched their Git blobs at `a3f3fca`, `e3bdfd4`, `9a91d27`
+and `c684027`. Their aggregate SHA-256 remained
+`9641556636e80f6d22525ba8bca4d4db8e19cc41e4334d4460126930e8e1b6c9`.
+
+Only file sizes and nanosecond modification times were compared for
+three SQLite files, ten dataset inventory entries and 12,594 virtual
+environment files. Those inventories and `git show-ref --dereference`
+matched intake. No database contents read.
+
+Inline Python resolved 29 local M25 links including 21 heading references.
+`git --no-optional-locks diff --check` exited 0. Each of the three new
+files passed `git diff --no-index --check -- /dev/null <path>` with exit 1
+for a difference and no whitespace defects. Git warned about LF to CRLF
+conversion. Four tracked documents changed and three new files remained
+untracked. The index stayed empty.
+
+No dependency changes, browser or full backend suites, provider access,
+training or scientific evaluation. Research eligibility NO-GO. Training
+and independent evaluation authorization FALSE. No commit, push or M25-C work.

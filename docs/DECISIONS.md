@@ -289,3 +289,10 @@ and reference any entry it supersedes.
 | ID | Decision | Rationale and consequence |
 | --- | --- | --- |
 | D99 | Keep [compatibility and privacy checks](DOCUMENT_CONTEXT.md#m24-e-capability-matrix) in tests. Verify eligible metadata before using it in simulated inspection declarations. | Independent expected pairs expose a shared selection error. Reusing the actual pairs exercises order and revision changes without a runtime coordinator. Input text stays in memory. Output checks and selected I/O guards support only scoped offline claims. |
+
+## M25-A and M25-B, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D100 | Keep [action authority](AGENT_SECURITY.md#m25-a-accepted-assessment) separate from V1 and M24 evidence. | Sign-in, prompt consent, inspection and declared attribution cannot establish a user's authority for a consequential action. Keep the serving interfaces unchanged. |
+| D101 | Use [one bounded proposal per fixture](AGENT_SECURITY.md#m25-b-implemented-contracts) with closed parameters and independent declarations. | Containment makes the scope explicit without a second identity lookup. Keep UNKNOWN distinct and preserve conflicting labels for future tests. No construction step authenticates an approval, checks freshness or consumes a budget. |

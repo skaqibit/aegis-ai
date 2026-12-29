@@ -284,3 +284,13 @@ added. These offline modules have no production caller, storage, provider
 or authorization role. The
 [future requirements](DOCUMENT_CONTEXT.md#future-requirements-and-acceptance)
 remain outside the serving architecture.
+
+## M25 offline action contracts
+
+The [accepted assessment](AGENT_SECURITY.md#m25-a-accepted-assessment)
+separates API access, content inspection and action authority. The
+[M25-B records](AGENT_SECURITY.md#m25-b-implemented-contracts) group one
+fictional proposal with independent permission, approval, policy revision
+and budget declarations. Their constructors validate shape only. They
+have no production caller, M24 dependency, policy evaluator, storage or
+execution path. V1 execution remains disabled.

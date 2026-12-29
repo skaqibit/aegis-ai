@@ -83,6 +83,16 @@ and its documentation (`9a91d27`, `b36f078`). Acceptance of
 verified synthetic behavior from production readiness and independent
 validation. Both broader gates remain open. Later work needs separate approval.
 
+## M25 agent boundaries
+
+SK AQIB accepted the [M25-A assessment](AGENT_SECURITY.md#m25-a-accepted-assessment).
+The [M25-B fictional contracts](AGENT_SECURITY.md#m25-b-implemented-contracts)
+are [ready for owner review](PROGRESS.md#m25-b-offline-action-contracts).
+The [proposed sequence](AGENT_SECURITY.md#proposed-follow-up) reserves
+synthetic approval and policy decisions for M25-C, offline consistency
+checks for M25-D and privacy and compatibility closure for M25-E.
+Each requires separate authorization. Real execution stays outside M25.
+
 ## M22-A coordinated tracks
 
 **Assessment only, 2026-12-26.** The historical identifiers and exit
