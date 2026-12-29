@@ -2,7 +2,7 @@
 
 **Protect the Prompt. Secure the Intelligence.**
 
-Team VOIDx0 · DOOMSNIGHT 2026 · Tier 3 · Problem Statement 02
+Team VOIDx0
 
 An LLM can mistake untrusted text for instructions or disclose information in
 a reply. AEGIS AI inspects a prompt locally, explains the risk and holds or
