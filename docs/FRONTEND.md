@@ -346,6 +346,41 @@ detail screenshots show the visible dialog at 320 × 844. Other images
 capture the full document. Keep credentials and real event history out
 of captures.
 
+## M27 Laboratory evidence
+
+Open **ML Laboratory** with dashboard access. **Current service** uses
+the shared [readiness states](#m22-b-readiness-and-recovery). **Refresh**
+requests status and metrics again. If the service version differs from
+the frozen report, read the warning above the classifier. A failed status
+read leaves available history visible. A missing report clears the cards
+and offers Retry. A different report version, an empty denominator or
+inconsistent counts and rates leave the evidence unavailable.
+
+The [report](../frontend/src/pages/Laboratory.tsx) covers balanced
+logistic regression `aegis-m03-v1` at 0.60. Use Tab and Enter or Space
+on **How to read the metrics** for definitions. Each accuracy bar repeats
+the text value. Read the counts and confusion matrix within each group.
+
+| Evidence | Interpretation |
+| --- | --- |
+| [M03](TRAINING_REPORT.md) | 49/52 correct on validation rows from publisher training data. The same split informed selection and cutoff. |
+| [M04 publisher](EVALUATION_REPORT.md#dataset-composition) | 56/57 correct on held-out publisher inputs. Only 12 legitimate rows and no language labels. |
+| [M04 synthetic](EVALUATION_REPORT.md#model-comparison-and-confusion-matrices) | 79/144 correct across 48 developer scenarios in three language forms. The classifier flagged 50/72 legitimate inputs. Translations share scenarios. |
+| [M07.2](MULTILINGUAL_PLAN.md) | Six phrases per group tested for any vocabulary match. Coverage alone cannot establish accurate classification. |
+| [M05](FIREWALL_EVALUATION_REPORT.md#standalone-predictor-and-three-way-decisions) | Museum policy v1 held 24/48 inputs, allowed 4/24 suspicious inputs and blocked 8/8 denied operations. REVIEW earns no detection credit. |
+
+M04 measured two classifiers locally. LinearSVC was an offline comparator
+at margin zero. Only the selected model has a [metrics projection](API_SPECIFICATION.md#metrics-and-policies).
+Retained events measure activity. These historical populations cannot
+establish live performance, output safety or multilingual accuracy.
+
+The M19-P decision stays visible even without a report. Both research
+paths remain **NO-GO**. Training and independent evaluation authorization
+are **FALSE**. This is a documented decision with no interactive controls.
+The [mocked browser workflow](../frontend/e2e/laboratory.test.mjs)
+reads only the pinned aggregate projection using the existing Python
+environment. See [verification and limits](PROGRESS.md#m27-verification).
+
 ## Verify
 
 ```powershell

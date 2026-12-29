@@ -54,7 +54,7 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 | M24 | Indirect injection and RAG | Retrieval ACLs, trusted provenance, passage and assembled-context inspection tested on isolated synthetic cases. |
 | M25 | Agent boundaries | [Offline engineering closed](#m25-agent-boundaries) for fictional proposals, declarations and simulated rechecks. Live grants, reauthorization and budget enforcement remain open. |
 | M26 | Output safety | [Offline engineering closed](#m26-buffered-output). Independent evaluation of clean releases, disclosures, incomplete replies and guard faults remains open. |
-| M27 | Research console | Version-aware detector evidence, population-specific metrics and clear separation from live events. |
+| M27 | Research console | [Laboratory product engineering closed](#m27-laboratory). Version-aware detector evidence, population-specific metrics and clear separation from live events. |
 | M28 | MLOps and continuous integration | Reproducible checks without production secrets, provenance verification, controlled promotion and tested rollback. |
 | M29 | Windows packaging | Clean-install, upgrade, removal and recovery checks on a supported Windows target. |
 | M30 | Independent release review | Security review, licensing and compatibility evidence, reproducible release candidate and explicit release decision. |
@@ -108,10 +108,22 @@ interruption, guard faults, session expiry and retained metadata using
 mocked responses. Live conditions and independent output evaluation remain
 unverified. Output ML and changes to release policy require separate review.
 
-For separately authorized M27 planning, distinguish live model status,
-retained input metadata and frozen reports by version and population.
-None measures output safety. Preserve missing-report states and original
-denominators. New results require approved artifacts and evidence.
+SK AQIB confirmed acceptance and push of M26 including M26-R at `72c857d`.
+
+## M27 Laboratory
+
+[Engineering verification](PROGRESS.md#m27-verification) covers the
+[existing Laboratory](FRONTEND.md#m27-laboratory-evidence) on the V1
+stack. The service snapshot, frozen input populations and research
+decision remain separate. New models, evidence, activation and scientific
+claims remain gated. Research eligibility NO-GO. Training and independent
+evaluation authorization FALSE.
+
+For separate M28 authorization, start with local reproducible checks
+using synthetic fixtures, pinned aggregate provenance and reviewed build
+integrity. Identify private prerequisites and verify rollback separately.
+Hosted automation, release promotion and scientific evaluation each
+require their own decision.
 
 ## M22-A coordinated tracks
 

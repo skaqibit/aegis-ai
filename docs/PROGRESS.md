@@ -3712,3 +3712,161 @@ M26 closes the offline engineering scope only. No changes to the output
 policy or provider integration. No dependency, training or evaluation
 work. Research eligibility NO-GO. Training and independent evaluation
 authorization FALSE. No push or M27 work.
+
+## M27 ML Laboratory engineering
+
+### Intake and evidence review, 2026-12-29
+
+SK AQIB confirmed acceptance and push of [M26 and M26-R](#m26-final-verification)
+through `72c857d75a1f8659c4e19f698ab66916ba3a840c` on develop/v2.0.
+The cached upstream matched at 0/0. Clean tree and empty index. No fetch.
+
+```powershell
+git status --porcelain=v2 --branch --untracked-files=all
+git rev-parse HEAD '@{upstream}'
+git rev-list --left-right --count 'HEAD...@{upstream}'
+git diff --cached --exit-code
+git show-ref --dereference
+git diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json
+```
+
+The existing dashboard already separated the three classifier cards,
+M05 policy outcomes and the M07.2 probe. It supplied matrices, error
+handling and optional pinned inference timings. Only the probe checked
+report identity. Timings and classifier labels could follow an unknown
+version. The page lacked a local service comparison, explicit synthetic
+authorship, metric guidance and the research decision.
+
+The [revised page](FRONTEND.md#m27-laboratory-evidence) retains those
+populations and uses the existing [projection](../backend/app/services/metrics.py).
+No separate SVM feed, aggregate ranking or live accuracy estimate.
+[D109–D111](DECISIONS.md#m27-2026-12-29) cover the display choices.
+The [research assessment](M19_READINESS.md#m19-p-assessment) distinguishes
+synthetic infrastructure qualification from proposed experiments and
+independent scientific validation. Neither pipeline tests nor engineering
+regressions supply model accuracy. No new research evidence was obtained.
+
+### M27 verification
+
+Windows Python 3.12.10, Node 24.22.3 and npm 11.19.1. PowerShell from
+the root, using the [M26 stopwatch](#focused-verification) around timed
+commands. The build includes `npm run typecheck` (`tsc --noEmit`).
+
+```powershell
+npm.cmd --offline --prefix frontend test -- --no-cache src/pages/Laboratory.test.tsx src/language.test.ts
+npm.cmd --offline --prefix frontend run build
+.\.venv\Scripts\python.exe -B -c "from pathlib import Path; from launcher.hosting import console_files; print(len(console_files(Path.cwd(), '0'*32)), 'assets verified')"
+Push-Location frontend
+try { node.exe --test e2e/laboratory.test.mjs e2e/coverage.test.mjs e2e/history.test.mjs e2e/input.test.mjs e2e/readiness.test.mjs }
+finally { Pop-Location }
+npm.cmd --offline --prefix frontend run lint
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+npm.cmd --offline --prefix frontend ls --depth=0
+```
+
+Between Playwright and lint, ran the [M26 consolidated harness](#consolidated-verification)
+with the [accepted 364-case selection](#m26-final-verification) verbatim.
+The last line of paths was `tests/test_buffered_output.py tests/test_session_reporting.py`.
+Plugin autoload and cache provider disabled, child environment limited,
+fresh FixedDetector instances patched before collection.
+
+| Run | Result | Wall time |
+| --- | --- | ---: |
+| Vitest 5.1.2 | 75 passed in 1.25 s. The script's existing src filter included all six files despite the focused arguments. Includes 15 [new cases](../frontend/src/pages/Laboratory.test.tsx). Counted once. | 3,847 ms |
+| TypeScript 5.9.3 and production build | Passed. Vite 8.4.1 transformed 3,465 modules in a 1.72 s build. Launcher verified all 19 assets after review. | 15,376 ms combined build and typecheck |
+| Playwright 1.62.1 | Five passed in 23.250 s, including four existing mocked workflows. | 23,425 ms |
+| Pytest 9.2.0 | 364 passed in 16.08 s. | 20,653 ms |
+| ESLint | Passed. | 13,918 ms |
+| Static diagnostic | HEALTHY. Nine runtime checks passed including 35 pins, 19 assets and V1 detector bytes. Gemini and build tools NOT_REQUIRED. | 467 ms |
+
+All ran successfully with no test failures, skips or warnings. The
+[Laboratory workflow](../frontend/e2e/laboratory.test.mjs) used headless
+Chrome on a loopback Vite preview with intercepted requests, failed
+analytics and the digest-checked aggregate projection. Checked matrix
+order, exact displayed rounding, denominators, missing and malformed
+reports, version drift, status loss and recovery. No unexpected API
+calls. Keyboard focus, Enter and Space, reduced motion, English, Hindi
+and Bengali in both themes, widths 320, 390, 640, 768, 1181 and 1440 CSS
+pixels. The 640 × 450 viewport approximates 200% reflow. Sampled desktop
+contrast minima for the new status, report and guide text were 10.55:1
+in Midnight Emerald and 6.05:1 in Pearl Glass.
+
+Excluded the real-detector console and launcher workflows and unselected
+Python tests. No model deserialization or provider traffic. No physical
+device, screen reader, native language or production readiness certification.
+
+### M27 protected inventories
+
+Inline `.\.venv\Scripts\python.exe -IBS -` used the
+[M25 sorted JSON method](#m25-isolation-and-integrity) at intake and
+after testing. Membership comes from `git ls-tree -r --name-only 72c857d`.
+Only four of the original 119 paths changed. Replacing those four
+digests with `git cat-file blob` baseline digests reproduced the
+[accepted M26 pin](#m26-protected-inventory-and-closure)
+`1af8ee948e7fda7886f0cc85a62aabd7d5fabf34088cd6ba5a00d3b14e2331b5`.
+The other 115 paths hash to
+`84a87917c81e82f456ac25f5ba6debb7c0b612bbbea2e4dbe284044c6e2fe601`.
+The updated **same 119 paths** hash to
+`e1751873d88fd1197d9f8b4ca44416b1b0c0c899df6b384715794b2e8d3958c3`.
+The two new frontend test files and five documents are outside this set.
+
+| Exception | Purpose |
+| --- | --- |
+| `frontend/src/pages/Laboratory.tsx` | Version and population checks, guidance and status |
+| `frontend/src/messages.ts` | Three locales |
+| `frontend/src/system.css` | Laboratory layout using existing tokens |
+| `launcher/assets.json` | Five reviewed production entries |
+
+Checked the [launcher procedure](WINDOWS_LAUNCHER.md#troubleshooting-and-rollback)
+using WOFF2 bytes and LF-normalized text. Fourteen dist files were
+byte-identical. The five exceptions were `index.html` and these files
+under `frontend/dist/assets/`. DecisionPie imports the renamed entry.
+
+| Previous | Rebuilt |
+| --- | --- |
+| `DecisionPie-fLceHu2A.js` | `DecisionPie-ChHUWFLk.js` |
+| `index-B1MzuJOy.js` | `index-tJ0vuscS.js` |
+| `index-Bg1jspxQ.css` | `index-CjyqJwzk.css` |
+| `translations-DNccgGb6.js` | `translations-BaAIJsHx.js` |
+
+The 19-file raw dist digest moved from the [M23-E value](#closure-checks)
+to `7399481423e21537e5a02b57bec4c822a12ed6eda4f2bed2a41ac07321bc010d`.
+Build output remains ignored. All 292 historical PNGs retained their
+bytes and passed `git check-ignore -z --stdin`.
+
+The [six frozen files and two distinct recovery copies](V2_FOUNDATION.md#recovery-inventory)
+matched size and SHA-256. All 41 baseline test paths, five synthetic
+scripts and the session implementation matched intake by bytes, including
+M24–M26. Their combined digest was
+`62809e4b6dc65c4c05910fb43ff41b8f2853f7434cb44faa1c171fd750c8325f`.
+Four research configuration and seven dependency manifest hashes matched.
+Main, tag object, peeled release and cached remotes stayed fixed.
+
+Compared sizes and nanosecond mtimes only for three SQLite files, ten
+dataset files and 12,594 virtual environment files. All matched. Only
+the two tracked source metadata JSONs also entered the configuration
+hash check. No private records or credentials inspected.
+
+The additional node_modules metadata inventory grew from 19,666 to
+19,671 files. The only writes visible since 21:48 IST were five Vitest
+transform cache entries and its cache manifest under `.vitest-cache/`
+despite `--no-cache`. No cleanup or dependency changes. All 243 installed
+package versions matched both lockfiles, including the 24 direct versions
+listed by npm. This checks installed versions and modification metadata
+without claiming byte verification of every installed package.
+
+Inline Python resolved 36 links on added documentation lines, including
+26 heading anchors. `git diff --check` passed. For both new test files
+`git diff --no-index --check -- /dev/null <path>` returned 1 for differences
+with no whitespace defects. Git issued LF to CRLF notices.
+
+The sandbox denied the first `git add` when creating `.git/index.lock`.
+The authorized elevated Git retry succeeded. No ownership or permission
+changes. Staged explicit paths only, checked staged paths and normalized
+blob hashes against reviewed files and ran `git diff --cached --check`.
+Local implementation `b836e70` and tests `6a64447` precede this record.
+
+M27 closes the [roadmap product scope](ROADMAP.md#m27-laboratory).
+No API, session, policy, research configuration or protocol changes.
+Research eligibility NO-GO. Training and independent evaluation
+authorization FALSE. No push or M28 work.

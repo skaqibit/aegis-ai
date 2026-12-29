@@ -352,3 +352,29 @@ with a seven-day default. It has no output history. The
 [offline evidence](PROGRESS.md#m26-buffered-output-engineering) covers
 selected diagnostics and temporary storage. It cannot establish memory
 erasure, provider retention, live delivery or detection effectiveness.
+
+## M27 Laboratory evidence boundaries
+
+The dashboard-only [Laboratory](../frontend/src/pages/Laboratory.tsx)
+reads the existing session status snapshot and the independent
+[metrics query](API_SPECIFICATION.md#metrics-and-policies). Status describes
+the service at the last read. It cannot identify a model for all past
+events. The page joins no analytics, event rows or generation outcomes.
+Refresh retries only the two GETs. Each query discards stale results.
+
+The [metrics service](../backend/app/services/metrics.py) checks three
+report digests and projects the selected classifier and hybrid aggregates.
+After the existing strict client validation, the page requires the
+historical version and checks matrix totals, rate denominators and
+hybrid counts. The service remains the source of report identity and
+values. The client cannot authenticate arbitrary replacement reports.
+[Build-time timings](../frontend/vite.config.ts) and the fixed probe
+appear only alongside supported V1 evidence. A missing timing pin
+leaves the classifier counts intact.
+
+[M19-P](M19_READINESS.md#m19-p-assessment) supplies static research
+guidance. M19-O/O2 synthetic infrastructure checks and M24–M26 regression
+cases verify engineering behavior. Proposed experiments remain inactive.
+No independently adjudicated scientific results are available here.
+Any change in eligibility needs a reviewed update to the guidance.
+The console reads no research workspace and grants no authority.

@@ -318,3 +318,11 @@ and reference any entry it supersedes.
 | D106 | Verify [buffered output](ARCHITECTURE.md#m26-buffered-output-verification) at the SDK client boundary with fictional structured replies and fixed input detector evidence. | Replacing the client keeps candidate selection, assembly, screening, session checks and HTTP projection observable. It avoids live requests and model loading. No detector accuracy or provider availability claim follows. |
 | D107 | Preserve D35 and D47. Check the disposition, response, timings and retained input metadata independently. | A completed adapter call can yield no usable text. Failure or session expiry can follow a committed input event. Neither the event nor the provider status establishes release. Keep output content out of history. |
 | D108 | Bound the [reported session counters](PROGRESS.md#m26-r-session-reporting) by their configured idle and absolute durations after rounding up. | Subtracting fractional clock readings can put a full interval just above its limit. A cap preserves positive fractional seconds and leaves all stored deadlines, activity checks and rotation rules unchanged. |
+
+## M27, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D109 | Keep [Laboratory evidence](ARCHITECTURE.md#m27-laboratory-evidence-boundaries) separate from runtime status. Require the reviewed V1 report identity before attaching timings or probe observations. | A service version change leaves historical data useful. An unknown report cannot inherit V1 labels. Preserve D80 and D91 and the existing dashboard contract. |
+| D110 | Show original counts beside accuracy and review burden, check rates against their denominators and keep model selection, publisher, synthetic and policy populations separate. | Small and correlated samples answer different questions. The projection excludes LinearSVC metrics. Avoid a second benchmark source or a pooled ranking. |
+| D111 | Display the [M19-P assessment](M19_READINESS.md#m19-p-assessment) as read-only copy independent of report availability. | Status and engineering tests confer no scientific eligibility. Review the copy with any future gate decision. No runtime research integration. |
