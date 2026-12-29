@@ -276,3 +276,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D95 | Require a declared source and explicit ALLOWED at both levels for [passage attribution](DOCUMENT_CONTEXT.md#m24-c-reference-evaluator). | Full references bind each passage to a document revision even when local IDs recur. Missing rows remain construction errors. UNKNOWN excludes the record. A missing source prevents attribution even with affirmative labels. |
 | D96 | Return eligible metadata and aggregate exclusion counts per immutable fixture. | This keeps text and excluded identities out of results. Check claims against the latest evaluation after changes. No retained state, identity verification, authenticated origin or live revocation is available. |
+
+## M24-D, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D97 | Derive [inspection targets](DOCUMENT_CONTEXT.md#m24-d-synthetic-inspection-evidence) from fresh M24-C attribution pairs. Require one row per eligible passage and one final declaration in inventory order. | Independent rows can arrive in any order. The final tuple binds the declared context to the current sequence of references without accessing text. It cannot establish content identity or inspection effectiveness. |
+| D98 | Return one structural outcome. Reject inconsistent evidence before checking coverage. Distinguish an empty eligible set, known gaps and unresolved checks. | M24-B completeness is independent of inspection. Neither an empty set nor a complete inventory alone satisfies the evidence requirement. The outcome reveals no passage, source or excluded identity. |

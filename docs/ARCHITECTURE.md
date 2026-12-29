@@ -273,9 +273,11 @@ distinguishes the engine's single-source document support from HTTP user
 input. [M24-B](DOCUMENT_CONTEXT.md#m24-b-implemented-contracts) keeps
 fictional provenance, untrusted text and declared permission records in
 an offline module. The [M24-C evaluator](DOCUMENT_CONTEXT.md#m24-c-reference-evaluator)
-uses those records to return eligible references and exclusion counts to
-synthetic tests. It has no production caller or authority to grant access.
-No runtime imports, routes, storage, policy, launcher or provider behavior
-changed. The [future
-requirements](DOCUMENT_CONTEXT.md#future-requirements-and-acceptance) are
-outside the current serving architecture.
+returns eligible references and exclusion counts. The
+[M24-D validator](DOCUMENT_CONTEXT.md#m24-d-synthetic-inspection-evidence)
+calls that evaluator and checks simulated evidence for each eligible
+passage and the ordered context. It returns a single structural outcome
+without assembling text or running a detector. These offline modules have
+no production caller, storage, provider or authorization role. The
+[future requirements](DOCUMENT_CONTEXT.md#future-requirements-and-acceptance)
+remain outside the serving architecture.

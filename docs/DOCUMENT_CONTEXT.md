@@ -1,8 +1,9 @@
 # Document context and retrieval boundaries
 
-SK AQIB accepted M24-A at `90da722` and M24-B for local commits.
-The [M24-C reference evaluator](#m24-c-reference-evaluator) is pending owner
-review. See the [test evidence](PROGRESS.md#m24-c-synthetic-permissions-and-attribution).
+SK AQIB accepted M24-A through C. The [M24-C evaluator](#m24-c-reference-evaluator)
+and its documentation landed in `e3bdfd4` and `de87623`.
+The [M24-D validator](#m24-d-synthetic-inspection-evidence) awaits owner
+review. See the [test evidence](PROGRESS.md#m24-d-synthetic-inspection-evidence).
 M24 remains open. Later work requires separate authorization.
 
 ## M24-A accepted assessment
@@ -120,10 +121,57 @@ A consistently relabeled fixture can pass. Matching establishes internal
 consistency only. It cannot authenticate provenance, verify passage content,
 establish real access rights or enforce live revocation.
 
+## M24-D synthetic inspection evidence
+
+[`validate(fixture, passages, context)`](../scripts/synthetic_inspection.py)
+recomputes M24-C eligibility from a constructed M24-B fixture on every
+call. Only eligible passages require evidence. Excluded material and
+documents without eligible passages contribute no targets. A declaration
+cannot add a target, change permissions or fill a gap in the inventory.
+The validator reads references and labels only.
+
+The [fictional examples](../tests/test_synthetic_inspection.py) use two
+frozen declarations. Each state is an exact `Inspection` member.
+`REPORTED` means the fixture author claims a check occurred.
+`NOT_INSPECTED` means a known gap. `UNKNOWN` leaves the check unresolved.
+None expresses a detector verdict.
+
+* Supply a tuple of up to six `PassageInspection` rows, one per eligible
+  passage for full coverage, in any order. Each pairs the passage with its
+  M24-C provenance, including document ID, revision and source. Use an
+  empty tuple for no rows.
+* Supply one `ContextInspection` for the final context, or `None` if
+  absent. Its tuple must equal the ordered M24-C attribution pairs, with
+  the same six-passage bound. A partial or reordered tuple describes a
+  different context. A final check cannot substitute for individual checks.
+
+Validation checks the declaration types and bounds before accepting
+coverage. It returns one `Outcome` member. The first applicable rule wins.
+
+| Outcome | Condition |
+| --- | --- |
+| `INVALID` | Malformed input, duplicate or conflicting rows, stale, excluded or unrelated claims, mismatched final inventory, or any evidence for an empty eligible inventory. |
+| `EMPTY` | No eligible passages and no evidence, regardless of the fixture label. This includes an empty fixture and a fully excluded one. |
+| `INCOMPLETE` | Fixture declared INCOMPLETE, any required check absent, or any NOT_INSPECTED. A known gap takes precedence over uncertainty. |
+| `STRUCTURALLY_COMPLETE` | Nonempty eligible inventory, fixture declared COMPLETE and every required passage and final check REPORTED with exact references. |
+| `UNKNOWN` | No known gap or invalid claim, but the inventory or a check is UNKNOWN. |
+
+M24-B completeness describes the declared inventory independently of
+inspection. Full coverage of an INCOMPLETE inventory still yields
+`INCOMPLETE`. A COMPLETE inventory with a missing check also yields
+`INCOMPLETE`. Neither combination contradicts the inventory declaration.
+
+Result metadata is limited to the outcome. Declaration representations
+omit all fields. There is no logging, persistence, detector, text assembly
+or external call. M24-B size limits still apply. Ordered references cannot
+prove which text was assembled, detect edits under unchanged references
+or establish that all expected material was supplied. This check provides
+no authenticated evidence, security verdict or permission to execute.
+
 ## Future requirements and acceptance
 
-These broader requirements remain open. M24-C checks only fictional
-permission intersections and declared attribution within a single fixture.
+These broader requirements remain open. M24-E would check privacy and V1
+compatibility separately, including persistence and provider boundaries.
 
 | Responsibility | Expected evidence from isolated cases |
 | --- | --- |
@@ -137,15 +185,15 @@ permission intersections and declared attribution within a single fixture.
 
 ## Proposed M24 sequence
 
-Estimates are focused solo engineering days. B is accepted and C awaits
-review. D–H remain proposals. B–E total 5–9 days on synthetic inputs. The optional stages
+Estimates are focused solo engineering days. B and C are accepted and D
+awaits review. E–H remain proposals. B–E total 5–9 days on synthetic inputs. The optional stages
 require separate decisions and exclude reviewer and infrastructure lead time.
 
 | Mission | Dependencies and deliverables | Exit evidence and limits | Days |
 | --- | --- | --- | ---: |
 | B · Contracts | Accepted A. Typed records and invented fixtures. | Structural checks and isolation only. No access decision. | 1–2 |
 | C · Permissions and attribution | Accepted B. Offline checks over fictional rights and revisions. | Exact eligible sets and references, narrower restrictions, unknowns and revocation. No identity service. | 1–2 |
-| D · Context inspection | C and existing V1 contracts. Isolated passage and assembly accounting. | Verify budgets, missing checks, holds and unavailability. No effectiveness claim. | 2–3 |
+| D · Context inspection | B and C. Bounded declarations for eligible passages and the ordered context. | Check coverage, references, gaps and uncertainty. No actual inspection or effectiveness claim. | 2–3 |
 | E · Compatibility closure | D. Focused privacy and product regressions. | Zero content persistence and provider calls. Preserve v1 behavior. No production retrieval. | 1–2 |
 | F · Optional local interface | E and separate API approval. Versioned synthetic interface and localized disclosures. | Strict client, launcher and accessibility checks. Fictional sources only. | 3–5 |
 | G · Conditional real source | Approved rights, source infrastructure, identity, lifecycle and privacy review. One bounded connector. | Source-specific access, attribution, revision and deletion evidence. Blocked pending prerequisites and owner approval. | 5–10 provisional |

@@ -2898,5 +2898,82 @@ build, browser tests, providers or external services. The training plan's
 `authorized` flag remains false. Research eligibility NO-GO. Training authorization and
 independent evaluation access FALSE.
 
-M24-C awaits SK AQIB's review. No commit, push or M24-D work.
-Inspection and compatibility closure remain open.
+### M24-C final acceptance
+
+SK AQIB accepted M24-C and confirmed the push. The evaluator and tests
+are in `e3bdfd47e2b78d0122c1e85a1c0427d9e0420692` and documentation in
+`de87623481c8a0b9d3c552bda755e83ea6af29da`. The prior acceptance review
+passed 24 evaluator, 40 contract and 24 input cases. These historical
+results are excluded from the M24-D counts below.
+
+## M24-D synthetic inspection evidence
+
+### Intake and implementation, 2026-12-29
+
+`git --no-optional-locks status --porcelain=v2 --branch --untracked-files=all`,
+`git rev-parse HEAD '@{upstream}'`, `git rev-list --left-right --count 'HEAD...@{upstream}'`
+and `git --no-optional-locks diff --cached --exit-code --no-ext-diff --no-textconv`
+confirmed clean develop/v2.0 at the accepted `de87623` above with an empty
+index and cached divergence 0/0. `git log -4 --format='%H %s'` confirmed the
+M24-B and C commits. No network check. Python 3.12.10 in the existing
+virtual environment and Pytest 9.2.0.
+
+Reviewed D93–D96, contracts and tests. M24-B declares inventory completeness
+and M24-C supplies ordered eligible references. Neither declares inspection.
+Added the [validator](../scripts/synthetic_inspection.py) and [tests](../tests/test_synthetic_inspection.py)
+under [D97–D98](DECISIONS.md#m24-d-2026-12-29). The [outcomes](DOCUMENT_CONTEXT.md#m24-d-synthetic-inspection-evidence)
+cover structural consistency only. No detector or real assembly runs.
+
+### Pytest evidence
+
+Ran the combined baseline before edits and each module separately after
+implementation from the repository root.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_context.py tests/test_synthetic_permissions.py tests/test_input_contract.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_inspection.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_context.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_permissions.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_input_contract.py --tb=short
+```
+
+| Suite | Passed | Failed | Pytest duration |
+| --- | ---: | ---: | ---: |
+| Preflight M24-B, M24-C and V1 | 88 | 0 | 4.56 s |
+| M24-D synthetic inspection | 37 | 0 | 0.06 s |
+| M24-B synthetic context | 40 | 0 | 0.05 s |
+| M24-C permissions | 24 | 0 | 0.04 s |
+| V1 input contract | 24 | 0 | 1.05 s |
+
+**125 post-implementation cases passed** in 1.20 s summed Pytest time.
+The preflight cases overlap. The new cases cover invalid and missing
+evidence, unknowns, eligibility changes, ordering, limits, privacy,
+immutability and isolated imports. No effectiveness claims follow.
+
+### Scope and integrity
+
+`rg -n 'synthetic_inspection|PassageInspection|ContextInspection|synthetic_permissions|synthetic_context|ContextFixture|matches_attribution|UntrustedPassage|PassagePermission|DocumentPermission' backend launcher frontend/src aegis.py diagnose.py ml -g '*.py' -g '*.ts' -g '*.tsx'`
+returned no matches. `git --no-optional-locks diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+was empty. Repeated the M24-C fingerprint procedure above with inline
+`.\.venv\Scripts\python.exe -IBS -`. All six release pins, two separate
+recovery copies, 19 dist files, 292 screenshots and the four inventory
+digests in the M24-C table matched. Database and dataset inventories
+used only sizes and modification times. No database contents read.
+The four accepted B/C modules and tests matched their implementation
+commits and the intake SHA-256 of the sorted JSON path-to-digest map,
+`3103fb454758ad10641ab9db4c5e9b549fc91c2efbe723eb4ed6e91fcd19b6c1`.
+Local refs matched intake via `git show-ref --dereference`.
+
+Inline Python verified 49 M24 links including 32 heading anchors.
+`git diff --check` and `git diff --no-index --check -- /dev/null <path>`
+found no whitespace defects on the five documents and two new Python
+files. The new files returned 1 for differences. Git reported LF to
+CRLF warnings only. The index remained empty.
+
+No installations, frontend build, browser or full application suites,
+model loading, scientific runs, providers, live sources or private
+research workspace access. Research eligibility NO-GO. The training
+plan's `authorized` flag and independent evaluation authorization remain
+false. M24-D awaits owner review. M24-E compatibility and privacy work
+requires separate approval. No commits or push.
