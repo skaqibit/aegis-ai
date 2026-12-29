@@ -1,9 +1,9 @@
 # Document context and retrieval boundaries
 
 SK AQIB accepted M24-A at `90da722` and M24-B for local commits.
-M24-B covers offline representations only. M24-C and later work require separate
-authorization. The [progress record](PROGRESS.md#m24-b-synthetic-document-context-contracts)
-separates fresh checks from earlier evidence.
+The [M24-C reference evaluator](#m24-c-reference-evaluator) is pending owner
+review. See the [test evidence](PROGRESS.md#m24-c-synthetic-permissions-and-attribution).
+M24 remains open. Later work requires separate authorization.
 
 ## M24-A accepted assessment
 
@@ -86,11 +86,44 @@ There is no file loader, event sink, export or runtime registration.
 The fixture declares INCOMPLETE. Test variants cover missing source,
 all completeness labels, mismatched identities, bounds and original Unicode.
 The independent labels intentionally express uncertainty at different levels.
-No test decides which passages may be used.
+The M24-B tests make no eligibility decisions.
+
+## M24-C reference evaluator
+
+[`evaluate(fixture)`](../scripts/synthetic_permissions.py) reads one constructed
+`ContextFixture` offline. It returns a frozen `Evaluation` with eligible document
+provenance in document order, attribution pairs in passage order and separate
+counts of excluded documents and passages. The result contains no passage
+text or excluded references. Its representation shows only the two counts.
+The evaluator performs no I/O, logging, inspection or storage.
+
+| Declaration | Result for this fixture |
+| --- | --- |
+| Missing permission row, duplicate or stale reference, invalid label | M24-B rejects construction. No partial result or default grant. Passing a different input type to `evaluate` raises a fixed `TypeError`. |
+| Document RESTRICTED or UNKNOWN, or source missing | Exclude the document and all its passages, even when a passage says ALLOWED. |
+| Document ALLOWED with a declared source | Include its provenance even if it has no eligible passages. |
+| Passage under an eligible document | Require its own ALLOWED. RESTRICTED and UNKNOWN exclude just that passage. |
+| Empty inventory | Return empty tuples and zero exclusions. Completeness never changes eligibility or proves inspection. |
+
+Each attribution is a pair of existing `PassageRef` and `Provenance` records.
+`result.matches_attribution(passage, declared)` requires that exact pair in
+the result. The document ID and revision must agree on both sides, the
+local passage ID must belong to that revision and the source must match
+the inventory declaration. Permission rows can be reordered. In the M24-B
+example only D1 v2 and its P1 qualify, despite P1 recurring elsewhere.
+
+The [fictional tests](../tests/test_synthetic_permissions.py) model withdrawal
+by replacing a label with RESTRICTED or UNKNOWN and evaluating again. Use the
+new result for new claims. Existing results are snapshots and never expire.
+M24-B has one source per document revision and no independent source registry.
+A consistently relabeled fixture can pass. Matching establishes internal
+consistency only. It cannot authenticate provenance, verify passage content,
+establish real access rights or enforce live revocation.
 
 ## Future requirements and acceptance
 
-These are proposed checks for later missions. M24-B does not execute them.
+These broader requirements remain open. M24-C checks only fictional
+permission intersections and declared attribution within a single fixture.
 
 | Responsibility | Expected evidence from isolated cases |
 | --- | --- |
@@ -104,8 +137,8 @@ These are proposed checks for later missions. M24-B does not execute them.
 
 ## Proposed M24 sequence
 
-Estimates are focused solo engineering days. Only M24-B has implementation
-authorization. B–E total 5–9 days on synthetic inputs. The optional stages
+Estimates are focused solo engineering days. B is accepted and C awaits
+review. D–H remain proposals. B–E total 5–9 days on synthetic inputs. The optional stages
 require separate decisions and exclude reviewer and infrastructure lead time.
 
 | Mission | Dependencies and deliverables | Exit evidence and limits | Days |

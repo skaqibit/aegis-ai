@@ -2827,3 +2827,76 @@ Verified the 28 M24 links and 19 anchors and reviewed tracked and new-file
 whitespace. Only local commits are authorized. No push or M24-C work.
 Research eligibility NO-GO. Training authorization and independent
 evaluation access FALSE.
+
+## M24-C synthetic permissions and attribution
+
+### Preflight, 2026-12-29
+
+`git --no-optional-locks status --porcelain=v2 --branch --untracked-files=all`
+and `git rev-parse HEAD '@{upstream}'` showed clean develop/v2.0 at
+`e674d48e5bfeadf574f8e787b31628a6bd2bdd2b`, cached upstream +0/-0.
+`git --no-optional-locks diff --cached --exit-code --no-ext-diff --no-textconv`
+was empty. No fetch. Reviewed M24-A/B, D93–D94, the contracts and their
+tests. `.\.venv\Scripts\python.exe -VV` confirmed Python 3.12.10.
+The first documentation search used unsupported PowerShell brace syntax.
+Reran it with explicit paths before editing. No baseline discrepancy.
+
+### Implementation and checks
+
+Added the [offline evaluator](../scripts/synthetic_permissions.py) and
+[fictional tests](../tests/test_synthetic_permissions.py) under
+[D95–D96](DECISIONS.md#m24-c-2026-12-29). The [semantics and limits](DOCUMENT_CONTEXT.md#m24-c-reference-evaluator)
+preserve M24-B constructor checks and use exact references. Source
+agreement within one snapshot cannot authenticate its declarations.
+
+From the repository root with Pytest 9.2.0, ran the context command
+before edits, then the evaluator, context and V1 input commands after
+implementation.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_permissions.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_synthetic_context.py --tb=short
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_input_contract.py --tb=short
+```
+
+| Run | Passed | Failed | Pytest duration |
+| --- | ---: | ---: | ---: |
+| M24-B preflight | 40 | 0 | 0.18 s |
+| M24-C evaluator | 24 | 0 | 0.05 s |
+| M24-B regression | 40 | 0 | 0.05 s |
+| V1 input regression | 24 | 0 | 7.84 s |
+
+**88 post-implementation cases passed.** The baseline run overlaps.
+These tests cover the synthetic policy and input contracts only. They
+supply no evidence of real authorization, detection or retrieval safety.
+
+### Boundary verification
+
+`rg -n 'synthetic_permissions|synthetic_context|ContextFixture|matches_attribution|UntrustedPassage|PassagePermission|DocumentPermission' backend launcher frontend/src aegis.py diagnose.py ml -g '*.py' -g '*.ts' -g '*.tsx'`
+returned no matches. `git --no-optional-locks diff --exit-code v1.0.0 -- benchmarks models/model_metadata.json models/comparison_metadata.json`
+was empty. Inline `.\.venv\Scripts\python.exe -IBS -` compared intake and final
+fingerprints. Six [release files](V2_FOUNDATION.md#recovery-inventory)
+and two distinct recovery copies matched size and SHA-256 pins by streaming
+bytes only. The 19 dist assets and 292 cached PNGs matched the M23-E
+digests. Git refs matched via `git show-ref --dereference`.
+
+| Unchanged inventory | SHA-256 of sorted JSON mapping |
+| --- | --- |
+| 119 tracked production, model, benchmark, ML and contract paths, by SHA-256 | `04a97b0517a42f80364fdc88ee3c728a06e7ab2e68cf73e002cb162d35a8f1a3` |
+| Training plan, M17 lock and two dataset metadata JSON files, by SHA-256 | `fa67edd409ba6c56df553a2d2785324eab7d260cef0b37f1fdf0da9acde2f5f5` |
+| Three root SQLite files, by size and modification time in ns only | `2c68410d59302e93b9eba43cc464205852441cb2ea13a055757e68aff4293ce9` |
+| Ten files under datasets, by size and modification time in ns only | `b419be429b8743a8e0840abc1a30610a376078f618e791f712a5e8177110add5` |
+
+Inline Python verified 39 local M24 links including 26 heading anchors.
+`git diff --check` and `git diff --no-index --check -- /dev/null <path>`
+for both new files found no whitespace defects. New files differ from
+the empty input (exit 1). Git warned about LF to CRLF conversion. No
+database contents, private research workspace or credentials inspected.
+No installs, model loading, research runs, full application suite, frontend
+build, browser tests, providers or external services. The training plan's
+`authorized` flag remains false. Research eligibility NO-GO. Training authorization and
+independent evaluation access FALSE.
+
+M24-C awaits SK AQIB's review. No commit, push or M24-D work.
+Inspection and compatibility closure remain open.

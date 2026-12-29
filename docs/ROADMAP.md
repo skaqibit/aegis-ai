@@ -73,10 +73,12 @@ NO-GO. Training authorization and independent evaluation access remain FALSE.
 ## M24 document context
 
 The owner accepted the [M24-A assessment](DOCUMENT_CONTEXT.md#m24-a-accepted-assessment)
-and authorized only [M24-B synthetic contracts](DOCUMENT_CONTEXT.md#m24-b-implemented-contracts).
-The records represent fictional context without making access decisions
-or inspecting passages. [M24-C through H](DOCUMENT_CONTEXT.md#proposed-m24-sequence)
-remain proposals. The M24 exit above remains open.
+and [M24-B synthetic contracts](DOCUMENT_CONTEXT.md#m24-b-implemented-contracts).
+The [M24-C reference evaluator](DOCUMENT_CONTEXT.md#m24-c-reference-evaluator)
+awaits owner review. It checks fictional declarations only. Inspection,
+compatibility closure and the conditional work in
+[M24-D through H](DOCUMENT_CONTEXT.md#proposed-m24-sequence) remain proposals.
+The M24 exit above remains open.
 
 ## M22-A coordinated tracks
 

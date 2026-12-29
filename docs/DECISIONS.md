@@ -269,3 +269,10 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D93 | Keep [document context](DOCUMENT_CONTEXT.md#m24-a-accepted-assessment) separate from v1 scan and generation. | A repeated user-input scan would lose source relationships and inflate retained counts. Existing dashboard scope and prompt consent supply no document rights. |
 | D94 | Use [bounded offline records](DOCUMENT_CONTEXT.md#m24-b-implemented-contracts) with exact references, explicit missing source and independent labels. | Frozen standard-library records allow deterministic representation tests without importing the production stack. Their constructors check structure only. A label cannot establish provenance authenticity, access or inspection. |
+
+## M24-C, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D95 | Require a declared source and explicit ALLOWED at both levels for [passage attribution](DOCUMENT_CONTEXT.md#m24-c-reference-evaluator). | Full references bind each passage to a document revision even when local IDs recur. Missing rows remain construction errors. UNKNOWN excludes the record. A missing source prevents attribution even with affirmative labels. |
+| D96 | Return eligible metadata and aggregate exclusion counts per immutable fixture. | This keeps text and excluded identities out of results. Check claims against the latest evaluation after changes. No retained state, identity verification, authenticated origin or live revocation is available. |
