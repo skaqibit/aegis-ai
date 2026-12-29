@@ -41,6 +41,11 @@ No storage schema, frontend bundle or launcher state format changed.
 The [API contract](API_SPECIFICATION.md#m16-b-authentication) describes
 the four additional routes. Rotation is explicit.
 
+For issue, rotation and status, [M26-R](PROGRESS.md#m26-r-session-reporting)
+caps each rounded-up remaining duration at its configured interval.
+Floating-point subtraction can otherwise add a second to the reported
+limit. Only precise monotonic deadlines govern expiration and renewal.
+
 ## M16-C launcher sign-in
 
 1. After verified readiness the [supervisor](../launcher/runtime.py)
@@ -308,3 +313,42 @@ comparison uses the supplied declarations afresh. A previous result
 cannot act as a new declaration. No serving interface changed. The
 [buffered output path](#m08-single-turn-protected-request-path) remains
 independent of this comparison.
+
+## M26 buffered output verification
+
+The [generation contract](API_SPECIFICATION.md#m08-protected-generation)
+separates the input verdict, provider status and output disposition.
+The [scanner](../backend/app/services/scanner.py) commits input metadata
+before provider admission. An ALLOW still requires dashboard access,
+consent on that request, local configuration and sensitivity checks,
+and available capacity. Review or block skips the provider. Consent
+does not carry forward.
+
+| Boundary | Behavior in the existing path |
+| --- | --- |
+| [Adapter](../backend/app/services/gemini.py) | Accepts one candidate with STOP and content. It checks the parts and joins visible text in order, omitting parts marked as thoughts. No prefix is streamed. |
+| [Output guard](../backend/app/core/firewall/output_guard.py) | Checks valid nonblank text, a limit of 16,384 characters and configured literals. Its result contains no reply text. |
+| [Generation service](../backend/app/services/generation.py) | Requires an explicit guard ALLOW, clear sensitivity checks and no document-rule signals. An inspection exception withholds the buffer. No output ML runs. |
+| [Session check](#m16-b-backend-authentication) | A session must still be current at the final check. Expiry there returns 401 without the reply. It cannot recall submitted input or undo the scan event. |
+
+In the [mocked cases](../tests/test_buffered_output.py), a normal adapter
+return with missing completion information, truncation or unusable content
+produced COMPLETED and WITHHELD. COMPLETED alone says nothing about the
+availability of text. An interrupted generation call instead produced
+TIMEOUT or FAILED with NOT_RUN. Only RELEASED included visible text.
+An inspection timing can exist even when the adapter returned no text.
+
+The [Playground](../frontend/src/pages/Playground.tsx) clears consent on
+edit and submission, displays provider and output states separately and
+renders returned text as untrusted plain text. Request errors warn that
+submission status may be uncertain. A browser timeout cannot establish
+whether the backend finished. Do not automatically replay a request.
+
+The generation result omits response text from its representation.
+Explicit serialization includes released text for the requesting client.
+Keep the buffer, HTTP bodies and exceptions out of logs. The
+[event store](BACKEND.md#sqlite-table-events) retains input metadata
+with a seven-day default. It has no output history. The
+[offline evidence](PROGRESS.md#m26-buffered-output-engineering) covers
+selected diagnostics and temporary storage. It cannot establish memory
+erasure, provider retention, live delivery or detection effectiveness.

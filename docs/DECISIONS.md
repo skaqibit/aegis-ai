@@ -310,3 +310,11 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D104 | Use [explicit expected outcomes](AGENT_SECURITY.md#offline-verification) and replay fictional snapshots in both orders. | Competing gaps test precedence without duplicating the assessor in another policy function. Reproducibility also exposes the absence of a live freshness check. |
 | D105 | Keep V1 and M24 compatibility checks in tests. Reject evidence from other interfaces as a substitute for a declaration. | Consent, attribution, inspection and action review answer different questions. A shared adapter would suggest authority that none of these comparisons establishes. Diagnostic checks cover selected paths only. |
+
+## M26, 2026-12-29
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D106 | Verify [buffered output](ARCHITECTURE.md#m26-buffered-output-verification) at the SDK client boundary with fictional structured replies and fixed input detector evidence. | Replacing the client keeps candidate selection, assembly, screening, session checks and HTTP projection observable. It avoids live requests and model loading. No detector accuracy or provider availability claim follows. |
+| D107 | Preserve D35 and D47. Check the disposition, response, timings and retained input metadata independently. | A completed adapter call can yield no usable text. Failure or session expiry can follow a committed input event. Neither the event nor the provider status establishes release. Keep output content out of history. |
+| D108 | Bound the [reported session counters](PROGRESS.md#m26-r-session-reporting) by their configured idle and absolute durations after rounding up. | Subtracting fractional clock readings can put a full interval just above its limit. A cap preserves positive fractional seconds and leaves all stored deadlines, activity checks and rotation rules unchanged. |

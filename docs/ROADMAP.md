@@ -53,7 +53,7 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 | M23 | Multilingual validation · scientific exit open | Independent native review and per-language, script and mixed-language error bounds on fresh data. [Product engineering accepted and closed](#m23-product-closure). |
 | M24 | Indirect injection and RAG | Retrieval ACLs, trusted provenance, passage and assembled-context inspection tested on isolated synthetic cases. |
 | M25 | Agent boundaries | [Offline engineering closed](#m25-agent-boundaries) for fictional proposals, declarations and simulated rechecks. Live grants, reauthorization and budget enforcement remain open. |
-| M26 | Output safety | Independent output evaluation covers clean releases, disclosures, incomplete replies and guard faults. |
+| M26 | Output safety | [Offline engineering closed](#m26-buffered-output). Independent evaluation of clean releases, disclosures, incomplete replies and guard faults remains open. |
 | M27 | Research console | Version-aware detector evidence, population-specific metrics and clear separation from live events. |
 | M28 | MLOps and continuous integration | Reproducible checks without production secrets, provenance verification, controlled promotion and tested rollback. |
 | M29 | Windows packaging | Clean-install, upgrade, removal and recovery checks on a supported Windows target. |
@@ -95,11 +95,23 @@ offline synthetic engineering for consistency, privacy and compatibility.
 The [verified boundaries](AGENT_SECURITY.md#offline-verification) leave
 production integration, human approval, execution and scientific validation open.
 
-For separately authorized M26 work, start with the existing
-[buffered generation path](ARCHITECTURE.md#m08-single-turn-protected-request-path)
-and mocked replies. Check clean release, withholding, interruption, guard
-faults, session expiry and absence of retained content. M25 results supply
-no output safety evidence. Independent evaluation needs separate authorization.
+SK AQIB accepted the closure commits `e9ef300` and `35b4a47`.
+
+## M26 buffered output
+
+The [final verification](PROGRESS.md#m26-final-verification) closes
+class A of the [dependency map](#dependency-map) after
+[M26-R](PROGRESS.md#m26-r-session-reporting) corrected session duration
+reporting without changing expiration or release policy.
+The tests cover [buffered release and withholding](ARCHITECTURE.md#m26-buffered-output-verification),
+interruption, guard faults, session expiry and retained metadata using
+mocked responses. Live conditions and independent output evaluation remain
+unverified. Output ML and changes to release policy require separate review.
+
+For separately authorized M27 planning, distinguish live model status,
+retained input metadata and frozen reports by version and population.
+None measures output safety. Preserve missing-report states and original
+denominators. New results require approved artifacts and evidence.
 
 ## M22-A coordinated tracks
 

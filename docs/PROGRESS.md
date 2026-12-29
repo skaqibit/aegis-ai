@@ -3417,3 +3417,298 @@ M25 offline engineering closes with these checks. Operational approval,
 enforcement, completion evidence and scientific effectiveness remain
 open. Research eligibility NO-GO. Training authorization and independent
 evaluation authorization FALSE. No push or M26 work.
+
+## M26 buffered output engineering
+
+### Intake and assessment, 2026-12-29
+
+SK AQIB accepted M25 closure and confirmed the push of
+`e9ef300190e4011fec9171373cf28b0da27dd30a` and
+`35b4a47bf5efcddf2e7a5b98020d89642c077d90`.
+`git --no-optional-locks status --porcelain=v2 --branch --untracked-files=all`,
+`git rev-parse HEAD '@{upstream}'`, `git rev-list --left-right --count 'HEAD...@{upstream}'`
+and `git diff --cached --exit-code` showed clean develop/v2.0 at the
+second commit, empty index and cached divergence 0/0. No fetch.
+
+Reviewed [D35 and the existing path](ARCHITECTURE.md#m08-single-turn-protected-request-path),
+[session checks](ARCHITECTURE.md#m16-b-backend-authentication), the
+[API](API_SPECIFICATION.md#m08-protected-generation), console and tests.
+Existing coverage included consent, release, withholding, SDK errors and
+revocation. The [14 new cases](../tests/test_buffered_output.py) exercise
+multipart assembly, seven unusable candidate shapes, two interrupted
+generation calls, three guard outcomes and expiry during inspection.
+[D106–D107](DECISIONS.md#m26-2026-12-29) preserve existing semantics.
+
+### Focused verification
+
+PowerShell from the repository root. Windows Python 3.12.10, Pytest 9.2.0.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+$timer = [System.Diagnostics.Stopwatch]::StartNew()
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_buffered_output.py --tb=short
+$code = $LASTEXITCODE
+$timer.Stop()
+Write-Output "exit=$code wall_ms=$($timer.ElapsedMilliseconds)"
+exit $code
+```
+
+14 passed in 8.62 s, 10,237 ms process time. No failures, skips or
+warnings. Counted once in the consolidated run.
+
+```powershell
+$timer = [System.Diagnostics.Stopwatch]::StartNew()
+npm.cmd --offline --prefix frontend test -- --no-cache -t "protected generation|sanitizes HTTP|treats network loss"
+$code = $LASTEXITCODE
+$timer.Stop()
+Write-Output "exit=$code wall_ms=$($timer.ElapsedMilliseconds)"
+exit $code
+```
+
+Vitest 5.1.2 passed nine selected [client cases](../frontend/src/api.test.ts)
+in 662 ms, 5,128 ms process time. The name filter skipped 51 others.
+No failures or warnings. The client rejected inconsistent release and
+unsolicited text, sanitized selected HTTP errors and handled connection
+loss. Playground labels, consent reset and inert rendering were reviewed
+in source only. No browser or frontend build. Both commands exited 0.
+
+### Consolidated verification
+
+The existing HTTP tests construct a detector at application startup.
+The consolidated command replaces that constructor before collection
+and limits the child environment to system paths and test settings.
+It preserves the scanner, rules, policy, session manager and temporary
+SQLite store. SDK calls use mocked clients or transports. Tests requiring
+real inference or out-of-scope content were excluded. No live credentials,
+model loading or provider traffic.
+
+The first attempt had 349 passes and 12 failures in 10.26 s, 13,877 ms
+process time, exit 1. No skips or warnings. It used the command below
+with `from unittest.mock import Mock, patch`, a shared `detector = Mock(ready=True)`,
+`detector.detect.return_value = MLDetectionResult(Status.AVAILABLE, 0, 0.1, 1)`
+and `return_value=detector` in the patch instead of the class. An isolated
+`MonkeyPatch.context()` check reproduced AttributeError on `detect` after
+the recovery test's temporary replacement was undone. Subsequent scanners
+shared the damaged double. A fresh instance with a class method survived
+the same check. Only the verification harness changed. The corrected
+pass uses the same selection, with no counts carried over.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+$timer = [System.Diagnostics.Stopwatch]::StartNew()
+@'
+import os, subprocess, sys
+keys = ("SystemRoot", "PATH", "TEMP", "TMP", "PYTEST_DISABLE_PLUGIN_AUTOLOAD")
+env = {k: os.environ[k] for k in keys}
+runner = """
+from unittest.mock import patch
+import pytest
+from backend.app.core.firewall import engine, Status
+from backend.app.core.firewall.schemas import MLDetectionResult
+class FixedDetector:
+    ready = True
+    def detect(self, text):
+        return MLDetectionResult(Status.AVAILABLE, 0, 0.1, 1)
+paths = '''
+tests/test_synthetic_actions.py tests/test_synthetic_approval.py
+tests/test_synthetic_context.py tests/test_synthetic_permissions.py
+tests/test_synthetic_inspection.py tests/test_synthetic_context_compatibility.py
+tests/test_input_contract.py tests/test_synthetic_policy_consistency.py
+tests/test_synthetic_action_compatibility.py
+tests/test_firewall_output_guard.py tests/test_sessions.py tests/test_event_history.py
+tests/test_auth.py::test_dashboard_lifecycle_and_private_storage
+tests/test_auth.py::test_scan_scope_never_upgrades
+tests/test_auth.py::test_expiry_does_not_slide_on_reads_or_rejections
+tests/test_backend.py::test_unicode_body_at_default_byte_limit
+tests/test_backend.py::test_retention_paging_and_isolation
+tests/test_backend.py::test_detector_errors_and_recovery
+tests/test_backend.py::test_storage_failure_and_unexpected_error
+tests/test_backend.py::test_overload_and_release
+tests/test_generation.py::test_gate tests/test_generation.py::test_configuration
+tests/test_generation.py::test_release tests/test_generation.py::test_failure
+tests/test_generation.py::test_sdk_offline
+tests/test_generation.py::test_revoked_during_inspection_never_dispatched
+tests/test_generation.py::test_revocation_during_mock_sdk_call
+tests/test_buffered_output.py
+'''.split()
+with patch.object(engine, 'FrozenDetector', FixedDetector):
+    raise SystemExit(pytest.main(['-p', 'no:cacheprovider', '--tb=short', *paths]))
+"""
+raise SystemExit(subprocess.call([sys.executable, "-B", "-c", runner], env=env))
+'@ | .\.venv\Scripts\python.exe -IBS -
+$code = $LASTEXITCODE
+$timer.Stop()
+Write-Output "exit=$code wall_ms=$($timer.ElapsedMilliseconds)"
+exit $code
+```
+
+**360 passed, one failed** out of 361 unique cases in 11.98 s,
+14,988 ms process time, exit 1. No skips or warnings. All 283 baseline
+and 14 new cases passed. Of the 64 other existing cases, 63 passed.
+The [observed output dispositions](ARCHITECTURE.md#m26-buffered-output-verification)
+matched the contract. The new checks found one input event per submission,
+including the 401 at final inspection. Fictional content was absent from
+the checked result representations, captured log messages and streams,
+history, analytics and temporary database files. Released text remained
+available to the client. No universal privacy or effectiveness claim.
+
+### M26 acceptance blocker
+
+[The dashboard lifecycle test](../tests/test_auth.py) failed at line 69.
+GET /auth/me reported 901 idle seconds against a 900-second limit.
+The [response contract](API_SPECIFICATION.md#response-contracts) rounds
+remaining time up to whole seconds. A fixed-clock check reproduced the
+overstatement without an HTTP client, detector or provider.
+
+```powershell
+@'
+from backend.app.core.config import Settings
+from backend.app.services.sessions import SessionManager, Unauthorized
+now = 1500.015
+settings = Settings(api_key="D" * 32)
+manager = SessionManager(settings, clock=lambda: now)
+grant = manager.issue(manager.authenticate("D" * 32))
+principal = manager.authenticate(grant.token)
+print(settings.session_idle_seconds, (now + settings.session_idle_seconds) - now)
+print(grant.idle_remaining_seconds, manager.status(principal).idle_remaining_seconds)
+now += settings.session_idle_seconds
+try:
+    manager.check(principal)
+except Unauthorized:
+    print("expired at deadline")
+finally:
+    manager.close()
+'@ | .\.venv\Scripts\python.exe -B -
+```
+
+Output was `900 900.0000000000002`, `901 901`, then `expired at deadline`.
+Floating-point deadline subtraction followed by rounding up can overstate
+both the grant and status idle counters. The check showed expiry at the
+deadline. It did not demonstrate a longer session or an output release
+after expiry.
+
+Stop before acceptance. Separately authorize a bounded review of
+[session duration reporting](../backend/app/services/sessions.py) for
+issue, status and rotation. Preserve precise expiry checks and verify
+fractional clock values, configured limits and both deadline boundaries.
+Then rerun the applicable regression and static diagnostic. No production
+or accepted test changes, commits, push or M27 work. Static diagnosis
+was not run because of the stop condition. Research eligibility NO-GO.
+Training and independent evaluation authorization FALSE.
+
+### M26 stop-state inventory
+
+At intake and stop, inline `.\.venv\Scripts\python.exe -IBS -` repeated
+the M25 isolation and integrity checks. Release pins, separate copies,
+assets, screenshots, the 119 paths, research configuration, dependency
+manifests and all 39 pre-existing test tree files matched by bytes.
+All seven M24 and six M25 files matched accepted Git blobs. The six-file
+M25 sorted JSON digest from the baseline was
+`05ea6d717c0099c2128593f0ae984957616948b5fd7793265357261e3054e4b6`.
+M25-D/E SHA-256 values from the baseline were
+`837ced64af520b85e32207f565ae6459587b4b102a4237c1214ac1a5de677ed5`
+for policy consistency and
+`c9d5bd3bdabdae4b2b006c497a409032c42883ea3e08eb9a8f00d62f84c39578`
+for action compatibility. SQLite (3), datasets (10) and virtual environment
+(12,594) inventories matched by size and nanosecond modification time.
+References matched intake. All 26 added links resolved, including 16 anchors.
+Tracked and new-file whitespace checks found no defects. Git reported
+LF to CRLF notices. Four documents are modified, one new test file is
+untracked and the index is empty.
+
+## M26-R session reporting
+
+SK AQIB authorized a reporting-only correction after the
+[failed acceptance](#m26-acceptance-blocker). On 2026-12-29,
+`git --no-optional-locks status --porcelain=v2 --branch --untracked-files=all`,
+`git rev-parse HEAD '@{upstream}'` and `git diff --cached --exit-code`
+confirmed develop/v2.0 and its cached upstream at `35b4a47`, the four
+pending documents, the buffered output test and an empty index.
+The original M26 inventories matched intake.
+
+At 1500.015 seconds, adding 900 then subtracting the start produced
+900.0000000000002. Rounding up yielded 901. The same issue affects
+absolute reporting. Under [D108](DECISIONS.md#m26-2026-12-29),
+[session reporting](../backend/app/services/sessions.py) now caps
+each rounded value at its configured interval. This preserves the
+[whole-second contract](API_SPECIFICATION.md#response-contracts)
+for shorter intervals. Stored deadlines, clock reads, inclusive expiry,
+renewal, authentication, rotation and authorization are unchanged.
+
+### Fractional clock checks
+
+Before the correction, all three [new regressions](../tests/test_session_reporting.py)
+failed as expected in 1.68 s, 2,486 ms process time, exit 1.
+No skips or warnings. PowerShell from the repository root used the
+same stopwatch as the [focused output checks](#focused-verification).
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_session_reporting.py --tb=short
+```
+
+After the fix, ran the [corrected consolidated command](#consolidated-verification)
+with only the contents of the `paths` string replaced by these lines.
+
+```text
+tests/test_sessions.py tests/test_session_reporting.py
+tests/test_auth.py::test_dashboard_lifecycle_and_private_storage
+```
+
+17 passed in 0.87 s, 3,026 ms process time, exit 0. No failures, skips
+or warnings. The unchanged dashboard lifecycle assertion passed. The
+new cases check issue, status, rotation, activity and upward rounding
+after a fractional interval. At the last representable instant before
+each tested deadline the counter still reports one second. At the
+deadline the session expires.
+
+### M26 final verification
+
+Used the same consolidated command and exact previous 361-case selection,
+appending `tests/test_session_reporting.py` after `tests/test_buffered_output.py`
+on the last line of `paths`. The fixed detector double is unchanged.
+No model deserialization. Reused the nine passing frontend cases above
+after `git diff --exit-code 35b4a47 -- frontend backend/app/schemas.py`
+returned an empty diff. No new browser, build or frontend run.
+
+```powershell
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+```
+
+**364 unique Python cases passed** in 6.93 s, 8,573 ms process time,
+exit 0. No failures, skips or warnings. The 283 baseline cases, 64
+other existing cases, 14 buffered output cases and three reporting
+cases each count once. Static diagnosis returned HEALTHY in 171 ms,
+exit 0. Nine runtime checks passed including 35 pins, 19 assets and
+frozen detector bytes. Gemini and build tools were NOT_REQUIRED.
+Runtime readiness, live provider behavior, universal privacy and output
+detection effectiveness remain unverified.
+
+### M26 protected inventory and closure
+
+The [original 119 paths](#m25-isolation-and-integrity) retain their
+membership. The only modified member is `backend/app/services/sessions.py`.
+Its SHA-256 changed from
+`a89ec068f815022fdf053b5df62eb9470776a840af3453ef6eff9a8e87b84a8f`
+to `2e84cd5032c9bdc49379cba5937226faad343322accaff6db8566357be559f83`.
+Substituting only its baseline Git blob digest into the comparison map
+reproduced the original M24-C pin, verifying all other 118 paths.
+The updated 119-path digest is
+`1af8ee948e7fda7886f0cc85a62aabd7d5fabf34088cd6ba5a00d3b14e2331b5`.
+
+The new reporting test sits outside that inventory. The pending buffered
+output test matched the M26-R intake bytes. All 39 baseline test paths
+and the other [protected inventories](#m26-stop-state-inventory) matched
+the original checks, with only size and nanosecond modification time used
+for the SQLite, dataset and virtual environment inventories. Main, release
+and cached remote references stayed fixed.
+
+Inline Python resolved all 37 links on added lines, including 25 heading
+references. `git diff --check` passed. For both new tests
+`git diff --no-index --check -- /dev/null <path>` returned 1 for
+differences with no whitespace defects. Git issued LF to CRLF notices.
+
+M26 closes the offline engineering scope only. No changes to the output
+policy or provider integration. No dependency, training or evaluation
+work. Research eligibility NO-GO. Training and independent evaluation
+authorization FALSE. No push or M27 work.
