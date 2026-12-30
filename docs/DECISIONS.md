@@ -334,3 +334,11 @@ and reference any entry it supersedes.
 | D112 | Preserve the [M26 detector double](PROGRESS.md#consolidated-verification) and select named suites in one [local entry point](LOCAL_VERIFICATION.md). Require explicit private and browser modes. | Some accepted fixtures check for a real file or import the SDK even with mocks. Avoid misleading skips, implicit private access and broad test discovery. Keep static installation diagnostics separate. |
 | D113 | Bind exact public V1 files to the reviewed local annotated tag and commit. Check both recovery pairs against the pinned training record. Reuse the launcher's frontend verification and check for extra files. | Version labels alone cannot prove provenance. Launcher text normalization differs from release byte identity. Vite previews can expose unlisted assets. No repair, rebuild or promotion follows. |
 | D114 | Keep [hosted verification](LOCAL_VERIFICATION.md#hosted-design) inactive. Require a separate manual release and recovery decision. | Local fixture success does not establish a clean runner, private archive availability, deployment fitness or scientific eligibility. |
+
+## M29, 2026-12-31
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D115 | Design for a [stable per-user application directory](WINDOWS_PACKAGING.md) with separately provisioned Python and detector. Retain the M15–M16 launcher. | The resolved path selects both private history and Credential Manager. Versioned launch paths would select different state. A prepared runtime avoids assuming venv portability or native redistribution rights. |
+| D116 | Bind the local review inventory to exact desktop inputs, installed metadata and the accepted lock. Exclude private files. | Exact byte checks detect local drift, including line endings. Review new snapshots explicitly. Metadata cannot establish a complete binary license record, publisher authenticity or build reproducibility. |
+| D117 | Confine lifecycle operations to newly created fixture roots, verified slots and inert content. Keep recovery and retirement explicit. | Separate renames leave a recoverable gap. The checks demonstrate bounded failure handling under exclusive access. A real switch still needs concurrency, durable recovery, runtime and rights review. |

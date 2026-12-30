@@ -49,6 +49,10 @@ locally with synthetic data and review failures privately. Update selections,
 count floors and summary parsers together if test infrastructure changes.
 Do not substitute unrestricted Pytest discovery or the complete e2e script.
 
+For M29 acceptance also run the [separate Windows packaging checks](PROGRESS.md#m29-windows-packaging).
+They require NTFS and the reviewed M29 inventory including optional wheel
+metadata. The fixed M28 selection and its default prerequisites are unchanged.
+
 ## Evidence and private release checks
 
 The local [release identity](V2_FOUNDATION.md#verified-release) binds the

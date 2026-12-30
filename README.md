@@ -31,6 +31,10 @@ has no independent validation for any language. See the
 
 ## Windows quick start
 
+This remains a prepared private checkout. The [M29 packaging guide](docs/WINDOWS_PACKAGING.md)
+describes a read-only inventory and isolated Windows lifecycle tests.
+No installer, detector download or distribution approval is provided.
+
 After [one-time setup](#install-once), double-click **Start-AEGIS.cmd**.
 Keep the launcher window open. When the browser opens, check the exact
 loopback address against the launcher. Select **Dashboard** or **Scan only**,

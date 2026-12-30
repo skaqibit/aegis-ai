@@ -56,7 +56,7 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 | M26 | Output safety | [Offline engineering closed](#m26-buffered-output). Independent evaluation of clean releases, disclosures, incomplete replies and guard faults remains open. |
 | M27 | Research console | [Laboratory product engineering closed](#m27-laboratory). Version-aware detector evidence, population-specific metrics and clear separation from live events. |
 | M28 | MLOps and continuous integration | [Local engineering closed](#m28-local-verification). Hosted execution, promotion and an actual rollback rehearsal remain open. |
-| M29 | Windows packaging | Clean-install, upgrade, removal and recovery checks on a supported Windows target. |
+| M29 | Windows packaging | Clean-install, upgrade, removal and recovery checks on a supported Windows target. [Offline fixture evidence](#m29-windows-packaging) only. |
 | M30 | Independent release review | Security review, licensing and compatibility evidence, reproducible release candidate and explicit release decision. |
 
 If a check fails, document the failure and resolve it within the mission or record
@@ -133,6 +133,15 @@ For separately authorized M29 planning, establish distribution rights,
 identify the supported Windows target and define handling of private
 detector files and user data. Require clean-install, upgrade, uninstall
 and isolated recovery evidence before a packaging decision.
+
+## M29 Windows packaging
+
+[M29 verification](PROGRESS.md#m29-windows-packaging) covers the class A
+offline checks on Windows x64 with inert files and a prepared checkout.
+The [design and inventory](WINDOWS_PACKAGING.md) identify unresolved
+rights and prerequisites. Actual installer compatibility, live recovery
+and a distribution decision remain open. Class D still requires rights
+clearance and explicit consent. No release or M30 work is authorized.
 
 ## M22-A coordinated tracks
 

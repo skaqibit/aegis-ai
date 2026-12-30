@@ -3999,3 +3999,116 @@ M28 closes [local engineering](ROADMAP.md#m28-local-verification).
 The [hosted design](LOCAL_VERIFICATION.md#hosted-design) remains inactive.
 No promotion, real rollback, push or M29 work. Research eligibility
 NO-GO. Training and independent evaluation authorization FALSE.
+
+## M29 Windows packaging
+
+**2026-12-30 to 2026-12-31 IST** · Bounded offline checks passed.
+See the [packaging guide](WINDOWS_PACKAGING.md) and D115–D117.
+No actual installation or release decision. M29 class A allows offline
+checks. Class D requires separate rights review and owner consent.
+No conflict with the requested simulation boundary.
+
+### Intake
+
+From the repository root, `git rev-parse --show-toplevel HEAD`,
+`git status --porcelain=v2 --branch`, `git remote -v`,
+`git rev-parse origin/develop/v2.0`, `git diff --quiet` and
+`git diff --cached --quiet` identified the `skaqibit/aegis-ai` checkout,
+clean index and worktree on develop/v2.0 at
+`ef48a840d0d0f1998fbccc7e256e344e9b8b3cb6`. The sandbox could not connect
+to GitHub for `git ls-remote origin HEAD refs/heads/develop/v2.0`.
+The authorized read-only retry
+`git ls-remote origin HEAD refs/heads/develop/v2.0 refs/tags/v1.0.0`
+exited 0. Remote develop matched intake. Default HEAD was
+`f1911ed72908441e46373b50514378886445d0ad`. Local main remained at
+`dfb3c2f78db97755bac1d96d6a886108b061c206`, the peeled V1 commit.
+Local and remote annotated tag object
+`a2dc36793544277f0db7faa16bf2e8cc38490e37` matched.
+
+PowerShell 5.1, Windows build 26300 x64, NTFS, 16 logical processors,
+16.85 GB physical memory with 6.63 GB available at inspection. Free
+space approximately 242 GB on the system volume and 126 GB on the
+workspace volume. Inline `.\.venv\Scripts\python.exe -IBS -` checked
+runtime and resource metadata. CPython 3.12.10 x64, `node.exe -v`
+24.22.3, `npm.cmd -v` 11.19.1, `git --version` 2.56.1.windows.2.
+`Get-Command` found msiexec, tar and Compress-Archive. No iscc,
+makensis, pyinstaller, wix, makeappx or signtool on PATH and no venv
+PyInstaller executable. None required or installed for this work.
+
+### Offline inventory and acceptance
+
+Kept the M28 entry point unchanged. Its explicit selection excludes
+the new Windows file. Run the focused command separately in a fresh
+PowerShell session. All timings below are stopwatch wall times around
+commands, excluding approval and shell startup. Check `$LASTEXITCODE`
+after each. No suite counts from blocked attempts are added.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'; .\.venv\Scripts\python.exe -B -c "import pytest,tempfile,pathlib; t=tempfile.TemporaryDirectory(); result=pytest.main(['-p','no:cacheprovider','--basetemp',str(pathlib.Path(t.name)/'cases'),'-q','--tb=short','tests/test_windows_package.py']); t.cleanup(); raise SystemExit(result)"
+.\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --private --browser
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+.\.venv\Scripts\python.exe -IBS .\scripts\windows_inventory.py
+$report = .\.venv\Scripts\python.exe -IBS .\scripts\windows_inventory.py --json | ConvertFrom-Json; $report.python.psobject.Properties.Value | Group-Object scope | Format-Table Name,Count; $report.frontend.psobject.Properties.Value | Group-Object scope | Format-Table Name,Count; $report.application.psobject.Properties.Name.Count; $report.python.psobject.Properties.Value | Group-Object license | Format-Table Name,Count
+```
+
+| Command | Observation | Wall time | Exit |
+| --- | --- | ---: | ---: |
+| Focused Pytest | 73 passed in 4.80 s, including read-only checkout inventory and inert lifecycle fixtures | 6.345 s | 0 |
+| M28 full selection, sandbox | V1 provenance Git child exit 128. Private recovery, Pytest, Vitest and Playwright blocked. Plan, Python, frontend dependencies, 19 assets, mock SDK, TypeScript (9.61 s) and ESLint (12.80 s) passed. | 23.966 s | 1 |
+| Same command, approved owner context | All selected checks passed. No permissions or Git trust changes. | 74.080 s | 0 |
+| Static diagnostic | HEALTHY, nine runtime passes. Gemini and build tools NOT_REQUIRED. | 0.443 s | 0 |
+| Inventory | Reference matched, no material packaged | 0.702 s | 0 |
+| JSON with scope and license grouping | 76 files, 35 launcher and 17 optional Python entries, 55 production candidates and 225 dev-marked lock entries | 0.998 s | 0 |
+
+An initial JSON grouping with `Select-Object Name,Count` in place of
+`Format-Table Name,Count` exited 0 in 0.934 s without rendered counts.
+The formatted command above confirmed the counts. No test warnings,
+child stderr notices, failures or skips in the successful runs.
+Inline Python resolved 18 local links including eight anchors in the
+additions. `git diff --check` passed. Git emitted LF to CRLF working-copy
+notices during review.
+
+The successful M28 run covered research flags (0.00 s), V1 provenance
+(0.66 s), Python (0.05 s), 24 frontend direct pins (0.64 s), assets
+(0.05 s), both private recovery pairs (0.09 s), M08 versions (0.09 s),
+381 Pytest cases in 18.98 s (30.62 s wall), TypeScript (8.92 s),
+zero-warning ESLint (5.50 s), 75 Vitest cases (3.78 s) and five mocked
+Playwright workflows (23.31 s). See [M28 commands](#m28-acceptance).
+The fixed detector was in place before collection. The M28 test
+selection, launcher, security contracts and UI were unchanged.
+
+Reused accepted build and DEP-02 evidence because frontend sources and
+production bytes were preserved. Confirmed installed and locked
+minimatch 11.0.31 locally. No rebuild, audit service or dependency
+installation. All ten fonts matched installed Fontsource files and
+three SVGs matched local public files by byte comparison. The 76-file
+application inventory hashed to
+`1f7f1bfc49bac7fe1a937f82baf7e10c0f64fb3966d6bd4709906ee0f2667546`.
+Full JSON reference
+`bfb12eecc4899996579b4d6cf3e4160fec290981e629b007951d077ec77b4044`.
+These are prepared checkout identities, without a clean build claim.
+
+### Boundaries and preservation
+
+- Exercised clean creation, duplicate rejection, version and compatibility
+  checks, damaged prerequisites, interruption at both rename boundaries,
+  explicit rollback, damaged recovery, retirement and removal in fresh
+  temporary folders. Verified synthetic history and vault sentinels, path
+  identity, Unicode and spaces, junctions, hard links, alternate streams
+  and sanitized errors. Private inbox tests used inert bytes and an
+  independent synthetic report. No real inbox or provisioning run.
+- Inline `.\.venv\Scripts\python.exe -IBS -` compared 14 sorted JSON
+  inventories before and after testing. Each relative path mapped to
+  size, nanosecond mtime, file ID and SHA-256 or null for metadata-only
+  groups. All matched. Metadata only for 12,594 venv, 19,679 node_modules,
+  ten dataset, three SQLite and seven model-tree files. Separately hashed
+  the two originals, two distinct recovery copies and both metadata files.
+  Exact bytes also matched for 19 dist, seven launcher, five benchmark,
+  one config, 47 backend, 44 ML, 34 frontend source and nine dependency
+  and entry-point files. The sibling workspace, credentials, private
+  profile contents and research environment were outside inspection.
+- No installation on a real user path, user data removal, rollback of
+  real software, detector deserialization, live startup, provider request,
+  signing, hosted execution, distribution, push or M30. Project and
+  component rights remain unresolved. M19–M21 scientifically incomplete.
+  Eligibility NO-GO, training FALSE and independent access FALSE.
