@@ -342,3 +342,9 @@ and reference any entry it supersedes.
 | D115 | Design for a [stable per-user application directory](WINDOWS_PACKAGING.md) with separately provisioned Python and detector. Retain the M15–M16 launcher. | The resolved path selects both private history and Credential Manager. Versioned launch paths would select different state. A prepared runtime avoids assuming venv portability or native redistribution rights. |
 | D116 | Bind the local review inventory to exact desktop inputs, installed metadata and the accepted lock. Exclude private files. | Exact byte checks detect local drift, including line endings. Review new snapshots explicitly. Metadata cannot establish a complete binary license record, publisher authenticity or build reproducibility. |
 | D117 | Confine lifecycle operations to newly created fixture roots, verified slots and inert content. Keep recovery and retirement explicit. | Separate renames leave a recoverable gap. The checks demonstrate bounded failure handling under exclusive access. A real switch still needs concurrency, durable recovery, runtime and rights review. |
+
+## M30, 2026-12-31
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D118 | Close the [bounded engineering audit](M30_AUDIT.md) separately from the independent release exit. Preserve the reviewed runtime until a dependency change is authorized. | Repeated fixture passes and matching pins establish local compatibility within scope. The Starlette advisory finding requires separate remediation review. Clean provisioning, independent acceptance, distribution rights and scientific gates remain open. |

@@ -34,6 +34,8 @@ has no independent validation for any language. See the
 This remains a prepared private checkout. The [M29 packaging guide](docs/WINDOWS_PACKAGING.md)
 describes a read-only inventory and isolated Windows lifecycle tests.
 No installer, detector download or distribution approval is provided.
+The [M30 engineering audit](docs/M30_AUDIT.md) records the verified
+checkout, open Starlette review and blocked public release.
 
 After [one-time setup](#install-once), double-click **Start-AEGIS.cmd**.
 Keep the launcher window open. When the browser opens, check the exact

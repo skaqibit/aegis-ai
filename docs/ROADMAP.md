@@ -57,7 +57,7 @@ testing confirmed continuity and idle sign-out. M16 was committed at
 | M27 | Research console | [Laboratory product engineering closed](#m27-laboratory). Version-aware detector evidence, population-specific metrics and clear separation from live events. |
 | M28 | MLOps and continuous integration | [Local engineering closed](#m28-local-verification). Hosted execution, promotion and an actual rollback rehearsal remain open. |
 | M29 | Windows packaging | Clean-install, upgrade, removal and recovery checks on a supported Windows target. [Offline fixture evidence](#m29-windows-packaging) only. |
-| M30 | Independent release review | Security review, licensing and compatibility evidence, reproducible release candidate and explicit release decision. |
+| M30 | Independent release review | Security review, licensing and compatibility evidence, reproducible release candidate and explicit release decision. [Bounded engineering audit complete](#m30-engineering-audit). Independent release exit blocked. |
 
 If a check fails, document the failure and resolve it within the mission or record
 the blocker. Keep planned metrics separate from observed results.
@@ -141,7 +141,17 @@ offline checks on Windows x64 with inert files and a prepared checkout.
 The [design and inventory](WINDOWS_PACKAGING.md) identify unresolved
 rights and prerequisites. Actual installer compatibility, live recovery
 and a distribution decision remain open. Class D still requires rights
-clearance and explicit consent. No release or M30 work is authorized.
+clearance and explicit consent. M29 authorized neither release nor M30.
+
+## M30 engineering audit
+
+The owner subsequently authorized the [bounded assessment](M30_AUDIT.md).
+[Verification](PROGRESS.md#m30-engineering-audit) reproduced the prepared
+checkout evidence. Security assurance remains partial pending dependency
+review. A reproducible release candidate, independent review, installer
+qualification, rights clearance and owner release approval remain open.
+No public release or external deployment. M19-P remains NO-GO with both
+authorization flags FALSE.
 
 ## M22-A coordinated tracks
 

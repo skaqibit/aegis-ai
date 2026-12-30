@@ -4112,3 +4112,137 @@ These are prepared checkout identities, without a clean build claim.
   signing, hosted execution, distribution, push or M30. Project and
   component rights remain unresolved. M19–M21 scientifically incomplete.
   Eligibility NO-GO, training FALSE and independent access FALSE.
+
+## M30 engineering audit
+
+**2026-12-31 IST** · [Bounded engineering PASS](M30_AUDIT.md), security
+assurance PARTIAL, independent release exit BLOCKED. See D118.
+Documentation only. No new test definitions or runtime changes.
+
+### Checkout and review
+
+`git rev-parse --show-toplevel HEAD`, `git status --short --branch`,
+`git remote -v`, `git branch -vv`, `git show-ref --tags -d` and
+`git rev-parse origin/main origin/develop/v2.0` identified a clean
+`skaqibit/aegis-ai` checkout. Local and remote develop/v2.0 matched
+`8c7156ec97a695db6cfdbe99a8e89f5de131368d`. Local main and peeled
+v1.0.0 remained `dfb3c2f78db97755bac1d96d6a886108b061c206`.
+Annotated tag `a2dc36793544277f0db7faa16bf2e8cc38490e37` matched.
+The sandbox could not connect to GitHub on the initial combined
+preflight. Its individual Git exit and duration were not captured.
+The following read-only retry in approved context took 1.926 s
+(command runner wall time), exit 0.
+
+```powershell
+git ls-remote origin refs/heads/develop/v2.0 refs/tags/v1.0.0 'refs/tags/v1.0.0^{}'
+```
+
+Git 2.56.1.windows.2, Windows x64 CPython 3.12.10, Node 24.22.3 and
+npm 11.19.1. Reviewed the [M30 boundaries](M30_AUDIT.md#boundary-review)
+against source and selected tests. Public upstream advisory spot check
+identified M30-01. No registry audit upload or scanner download.
+`git show origin/main:frontend/package-lock.json` confirmed minimatch
+11.0.31 on cached origin/main at `f1911ed72908441e46373b50514378886445d0ad`.
+V2 retains the `ef48a84` patch. No branch switch.
+
+Inline `.\.venv\Scripts\python.exe -IBS -` compared lock paths, installed
+package versions and the npm installation lock's versions, resolved URLs
+and integrity fields. All 55 production candidates and 188 of 225
+development entries matched. 37 absent entries were optional development
+packages. No unregistered package roots found. 274 lock entries have
+SHA-512 and six optional bundled WASM subtree entries lack separate
+integrity fields. No package tarballs revalidated. Python inventory
+covers 35 launcher and 17 optional entries, including wheel metadata.
+A local signature check over 264 of 268 tracked files excluded the four
+dataset paths. No matches for selected provider, GitHub, AWS, private-key,
+project session/manual, credential assignment or URL credential patterns.
+No tracked database or joblib path. No history-wide or exhaustive secret
+claim. No private values printed.
+
+### Final selected verification
+
+Run from the repository root in separate PowerShell sessions. Timings
+use a stopwatch around each command, excluding approval and shell
+startup. The focused M29 run overlapped the consolidated run. These
+observations are for reproduction, without a performance comparison.
+
+```powershell
+.\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --private --browser
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'; .\.venv\Scripts\python.exe -B -c "import pytest,tempfile,pathlib; t=tempfile.TemporaryDirectory(); result=pytest.main(['-p','no:cacheprovider','--basetemp',str(pathlib.Path(t.name)/'cases'),'-q','--tb=short','tests/test_windows_package.py']); t.cleanup(); raise SystemExit(result)"
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+.\.venv\Scripts\python.exe -IBS .\scripts\windows_inventory.py
+```
+
+The consolidated selection excludes launcher and pairing tests. Added
+one disjoint run of existing isolated cases for ownership, mocked vault,
+origin, approval, expiry, revocation and disclosure controls. The detector
+constructor was replaced before collection and inference was forbidden.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+@'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import pytest
+from backend.app.core.firewall import engine
+names = ['credential_lifecycle_and_no_disclosure', 'rejected_arguments_are_private',
+         'vault_failures_are_sanitized', 'native_adapter_with_mocked_advapi',
+         'concurrent_start_reuse_and_stale_metadata']
+with TemporaryDirectory() as tmp, patch.object(engine, 'FrozenDetector') as detector:
+    detector.return_value.ready = True
+    detector.return_value.detect.side_effect = AssertionError
+    result = pytest.main(['-p', 'no:cacheprovider', '--basetemp', str(Path(tmp)/'cases'),
+                          '-q', '--tb=no', 'tests/test_pairing.py',
+                          *['tests/test_launcher.py::test_' + name for name in names]])
+    detector.return_value.detect.assert_not_called()
+raise SystemExit(result)
+'@ | .\.venv\Scripts\python.exe -B -
+```
+
+| Command | Outcome | Wall | Exit |
+| --- | --- | ---: | ---: |
+| Consolidated, sandbox | V1 provenance Git child exit 128 (0.06 s). Recovery, Pytest, Vitest and Playwright blocked. Plan, Python, direct dependencies, assets, mock SDK, TypeScript (6.84 s) and ESLint (3.17 s) passed | 11.342 s | 1 |
+| Consolidated, approved owner context | 381 Pytest in 16.47 s (20.86 s wall), TypeScript 9.03 s, ESLint 5.88 s, 75 Vitest 3.42 s, five mocked Playwright 22.95 s | 64.062 s | 0 |
+| Focused M29 | 73 Pytest in 13.59 s | 16.022 s | 0 |
+| Diagnostic | HEALTHY, nine runtime passes. Gemini and build tools NOT_REQUIRED | 1.200 s | 0 |
+| Inventory | Reference matched, distribution unapproved | 0.857 s | 0 |
+| Focused launcher and pairing | 15 Pytest in 2.12 s | 6.001 s | 0 |
+
+Successful verifier prerequisites elapsed 0.00 s plan, 0.66 s V1,
+0.05 s Python, 0.66 s frontend (24 direct pins), 0.05 s assets,
+0.09 s recovery and 0.09 s mock SDK. No ownership, Git trust or
+permission changes. No warnings, child stderr notices or test skips
+reported in successful runs. Count only unique cases. **469 Python +
+75 Vitest + 5 mocked browser workflows = 549**, including all 534
+baseline cases. No standalone repeat of the frontend or backend suites.
+
+### Preservation and limits
+
+Before and after verification, inline `.\.venv\Scripts\python.exe -IBS -`
+compared 14 SHA-256 summaries of sorted JSON path maps. All matched.
+File size, nanosecond mtime and file ID only for 12,594 venv files,
+19,679 node_modules files, ten dataset files, seven model-tree files
+and three SQLite files. Separate byte checks covered four private model
+files, 19 dist, 34 frontend source, seven launcher, 47 backend, five
+benchmark, one plan, 44 ML and nine dependency and entry-point files.
+Raw comparisons confirmed [six frozen files](V2_FOUNDATION.md#recovery-inventory),
+two separate matching backups and 19 asset pins. The verifier also
+matched four Git reports and both model metadata blobs. The 76-file
+application digest remains
+`1f7f1bfc49bac7fe1a937f82baf7e10c0f64fb3966d6bd4709906ee0f2667546`.
+Inventory SHA-256
+`bfb12eecc4899996579b4d6cf3e4160fec290981e629b007951d077ec77b4044`.
+
+Reused accepted build evidence. No live application, provider, real
+vault, model load, installer, real rollback, release, push or deployment.
+No private database rows, dataset examples, sibling workspace or sealed
+evaluation inspected. M19–M21 remain incomplete. Eligibility NO-GO,
+training FALSE and independent access FALSE.
+
+Inline Python resolved 16 local links including ten anchors in the
+additions. `git diff --check` passed. Git reported LF to CRLF notices
+for documentation. The sandbox denied creation of `.git/index.lock`
+on staging (exit 1). The same explicit selection in approved owner
+context passed (exit 0). `git diff --cached --check` passed. Reviewed
+only README, ROADMAP, DECISIONS, PROGRESS and M30_AUDIT Markdown changes.
