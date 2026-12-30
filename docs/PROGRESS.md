@@ -4246,3 +4246,180 @@ for documentation. The sandbox denied creation of `.git/index.lock`
 on staging (exit 1). The same explicit selection in approved owner
 context passed (exit 0). `git diff --cached --check` passed. Reviewed
 only README, ROADMAP, DECISIONS, PROGRESS and M30_AUDIT Markdown changes.
+
+## DEP-03 Starlette remediation
+
+**2026-12-31 IST · PASS** for [M30-01 and its three subentries](M30_AUDIT.md#dep-03-disposition).
+Owner authorized a single-package change after the Phase A assessment.
+See D119. Clean `develop/v2.0`, HEAD and tracking ref at
+`dc50d57a23332a1d959a91699a7ae3c03a592035`.
+`git ls-remote origin refs/heads/develop/v2.0` matched (exit 0, 1.235 s
+runner wall). Local main and peeled V1 remained `dfb3c2f`, annotated
+tag `a2dc367`. The initial Windows inventory matched M29 (exit 0,
+1.448 s combined local preflight). Timings below use PowerShell stopwatch
+seconds excluding shell startup and approval.
+
+### Wheel evidence and recovery
+
+[PyPI](https://pypi.org/project/starlette/1.11.2/#files) reports Trusted
+Publishing and a verified GitHub Actions publish attestation for the wheel,
+`Kludex/starlette` commit `2d1424657ace407f5cba93d9678584a42936ea5b`,
+workflow `.github/workflows/publish.yml`. Checked SHA-256 locally.
+No independent verification of the attestation signature. Reused Phase A
+advisory ranges and [candidate metadata](https://pypi.org/pypi/starlette/1.11.2/json).
+
+| Wheel | Bytes | SHA-256 | METADATA SHA-256 |
+| --- | ---: | --- | --- |
+| `starlette-1.10.0-py3-none-any.whl` | 80,571 | `478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4` | `82f72dde2c5c3c55d45d9461adce5e30973481f7f3e10b59e497bbc5b8abf598` |
+| [starlette-1.11.2-py3-none-any.whl](https://files.pythonhosted.org/packages/4f/c5/fe416a5a1e7666ad242bfe3fc875a3e0bc41636d0dbe55392ea6cabdda36/starlette-1.11.2-py3-none-any.whl) | 81,601 | `90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1` | `fc72427d1adcb59fb3842d972c461cde6bc48cf37d7d9463b7dc36496a6fefda` |
+
+Inline `.\.venv\Scripts\python.exe -IBS -` used read-only cache lookup,
+exclusive temporary files, a direct HTTPS GET of the linked wheel without
+redirects, and standard-library ZIP, CSV and digest checks. No other
+artifact requested. Both downloads of that one URL returned HTTP 200
+and matched the expected size and SHA-256.
+
+| Preparation | Wall | Exit |
+| --- | ---: | ---: |
+| Verify and preserve cached rollback in sandbox temporary storage | 0.610 | 0 |
+| First GET, owner could not write to the sandbox-created folder | 0.629 | 1 |
+| Same GET into a fresh owner-created temporary folder | 0.568 | 0 |
+| Sandbox listing could not read the owner-only candidate | 0.331 | 1 |
+| Preserve verified rollback alongside candidate and list both in owner context | 0.400 | 0 |
+| Validate archives and existing installation | 1.145 | 0 |
+| Offline replacement after isolation passed | 3.109 | 0 |
+| Recheck archives, installed RECORD, wheel content and direct URL hash | 0.567 | 0 |
+| Measure both new inventories before updating references | 0.764 | 0 |
+
+No permission changes. All preparation errors preceded installation.
+Both archives passed path and member allowlists, case uniqueness, file type,
+CRC, RECORD membership, sizes and SHA-256, metadata, pure Python wheel
+tags and Python syntax checks. 41 original and 42 candidate entries.
+Only `starlette/_version.py` was added to the package tree. No removed
+modules or changed dependency declarations. Installed RECORD covered
+78 original and 82 replacement files including installer-generated files.
+Original RECORD SHA-256
+`9aeee440b82c4239bbfa9387594f8f1fe7eb49725d28d63aa625fe10066281df`,
+replacement
+`2921605e5b3458c13e7bd7858ab024346eba9f9def10a4964fa21e1199f8829a`.
+
+### Commands and focused checks
+
+From the repository root, use separate PowerShell processes. The wheel
+variables identify verified temporary copies outside the checkout.
+For isolation, `.\.venv\Scripts\python.exe -IB -` rehashed the wheel,
+wrote each verified member exclusively below a fresh temporary
+`isolated` directory, checked path containment and prepended that directory
+to `sys.path`. The same focused harness below ran with `base` set to
+that directory first, then with the installed base shown. Standard input
+carries the inline scripts. No additional package installation for isolation.
+
+```powershell
+@'
+from pathlib import Path
+base=Path('.venv/Lib/site-packages').resolve()
+import sys,os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+for k in list(os.environ):
+    if k.startswith(('AEGIS_','GEMINI_','GOOGLE_')): del os.environ[k]
+os.environ['PYTEST_DISABLE_PLUGIN_AUTOLOAD']='1'
+sys.path.insert(0,str(Path.cwd()))
+import pytest,starlette,fastapi,httpx2
+from fastapi.testclient import TestClient
+from backend.app.core.firewall import engine,Status
+from backend.app.core.firewall.schemas import MLDetectionResult
+from backend.app.core.config import Settings
+from backend.app.services.gemini import Gemini
+from backend.app.api.application import create_app
+assert starlette.__version__=='1.11.2' and Path(starlette.__file__).resolve().parent==base/'starlette'
+assert issubclass(TestClient,httpx2.Client)
+class Fixed:
+    ready=True
+    def detect(self,text):
+        return MLDetectionResult(Status.AVAILABLE,0,0.1,1)
+names=['lifespan_docs_and_security','credentials_and_scope','strict_envelope','malformed_and_streamed_body','cors']
+cases=['tests/test_backend.py::test_'+n for n in names]+['tests/test_auth.py::test_origin_and_host_boundary_including_session_business_routes']
+with TemporaryDirectory() as t, patch.object(engine,'FrozenDetector',Fixed):
+    cfg=Settings(api_key='D'*32,database=Path(t)/'probe.db',environment='production')
+    app=create_app(cfg,provider=Gemini(False,'',''))
+    with TestClient(app) as client:
+        assert client.get('/api/v1/health').status_code==200
+        for method,path,code in [('GET','/api/v1/health/',404),('POST','/api/v1/health',405),('GET','/api/v1/events',401)]:
+            r=client.request(method,path,headers={'Content-Type':'application/json'},follow_redirects=False)
+            assert r.status_code==code and r.headers['cache-control']=='no-store'
+            assert r.json()['request_id']==r.headers['x-request-id']
+    print('PASS',starlette.__version__,fastapi.__version__,httpx2.__version__,'routing and response probes')
+    result=pytest.main(['-p','no:cacheprovider','--basetemp',str(Path(t)/'cases'),'-q','--tb=no',*cases])
+raise SystemExit(result)
+'@ | .\.venv\Scripts\python.exe -IB -
+```
+
+Only after the isolated run passed, rechecked both wheel hashes using
+`Get-FileHash -Algorithm SHA256` and ran the offline command. Updated
+the M06 requirement, measured the candidate references, then changed
+only the two inventory constants. The remaining commands below are
+post-install checks, including the M28 Python selection without frontend
+execution. Used the exact [M30 packaging and launcher commands](#final-selected-verification)
+separately with plugin autoload disabled and fresh Pytest temporary roots.
+
+```powershell
+.\.venv\Scripts\python.exe -IB -m pip install --no-index --no-deps --no-cache-dir --only-binary=:all: "$VerifiedCandidateWheel"
+.\.venv\Scripts\python.exe -IB -m pip check
+@'
+import sys
+sys.path.insert(0,'.')
+from scripts import verify_local as v
+for check in (v.research,v.release,v.python_environment,v.recovery,v.sdk,v.assets):
+    print(check(v.ROOT))
+print(v.python_tests(True))
+'@ | .\.venv\Scripts\python.exe -IBS -
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+.\.venv\Scripts\python.exe -IBS .\scripts\windows_inventory.py
+```
+
+| Selection | Result | Wall | Exit |
+| --- | --- | ---: | ---: |
+| Isolated candidate | 27 passed in 4.22 s plus route and response probes | 9.728 | 0 |
+| Installed dependency check | No broken requirements | 1.190 | 0 |
+| M28 private Python | 381 passed in 15.82 s, including fixed detector and mocked output checks | 21.410 | 0 |
+| Installed focused selection | Same 27 passed in 4.02 s plus probes | 8.995 | 0 |
+| M29 packaging | 73 passed in 4.62 s | 5.801 | 0 |
+| M30 launcher and pairing | 15 passed in 2.09 s | 5.885 | 0 |
+| Static diagnostic | HEALTHY, nine runtime passes. Gemini and build tools NOT_REQUIRED | 0.463 | 0 |
+| Windows inventory | New reference matched | 0.713 | 0 |
+| Raw V1 and production pin checks | Passed before and after | 0.257 / 0.220 | 0 |
+
+**496 distinct Python tests** (381 + 73 + 15 + 27). Counted the
+isolated repeat once and excluded inline probes from the total. No
+test failures, skips or warnings reported. FastAPI 0.168.1, HTTPX2
+2.18.1 TestClient, request handling, strict schema, CORS, origins, auth
+and sanitized error paths passed. The 75 Vitest and five mocked browser
+passes remain historical M30 evidence only. No new frontend runs.
+
+### Inventories and boundaries
+
+Calculated SHA-256 over sorted JSON using measured `application()` pins,
+installed Python metadata, frontend inventory and checked interpreter.
+Both actual values matched Phase A projections before repinning.
+
+- 76 application files · `659340916ba8df3c3be385321da0b356fb6c7b7bbe7d6d52fcf4e5f8f42978cf`
+- Full reference including 52 Python and 280 frontend entries ·
+  `be3f8252d7c92463a748b6a10bcac306a160c89903644b4efefcd5f1dc409063`
+
+All 18 pre/post path inventories matched (final comparison run 10.145 s,
+exit 0). Included size, mtime, file ID and content hashes for 12,516
+unrelated venv files, launcher, backend, ML, frontend sources, configs,
+browser workflows, lockfile, production assets, reports and model pairs.
+Metadata only for node_modules, pip and uv caches, dataset tree, model
+tree and SQLite. Separate raw checks matched all six frozen V1 files,
+two distinct recovery copies and 19 production assets. No live launch,
+credential access, model loading, training or sibling workspace access.
+Research remains NO-GO, training FALSE and independent access FALSE.
+
+Rollback was unnecessary. For authorized recovery, reverify the cached
+1.10.0 wheel above and use the same offline pip flags with that wheel.
+Restore the M06 and inventory pins from `dc50d57` together. Require the
+original M29 reference, pip check and diagnostic, and reopen M30-01.
+Git reported LF to CRLF working-copy notices during review.

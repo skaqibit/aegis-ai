@@ -147,8 +147,9 @@ clearance and explicit consent. M29 authorized neither release nor M30.
 
 The owner subsequently authorized the [bounded assessment](M30_AUDIT.md).
 [Verification](PROGRESS.md#m30-engineering-audit) reproduced the prepared
-checkout evidence. Security assurance remains partial pending dependency
-review. A reproducible release candidate, independent review, installer
+checkout evidence. [DEP-03](M30_AUDIT.md#dep-03-disposition) subsequently
+closed M30-01 for four Starlette advisories on that checkout.
+A reproducible release candidate, independent review, installer
 qualification, rights clearance and owner release approval remain open.
 No public release or external deployment. M19-P remains NO-GO with both
 authorization flags FALSE.

@@ -131,3 +131,19 @@ single-use owner authorization.
    validation only, freeze candidate and policy, then require separate
    authorization for sealed evaluation with paired family intervals.
    Publisher agreement and synthetic results cannot substitute.
+
+## DEP-03 disposition
+
+**31 December 2026 · M30-01 closed for the four listed advisories only.**
+The findings and matrix above describe the original `dc50d57` audit
+record and its `8c7156e` product baseline. [Phase B](PROGRESS.md#dep-03-starlette-remediation)
+verified and installed Starlette 1.11.2, covering GHSA-r9ph-x68w-rx5r,
+GHSA-g2cf-gvmv-xqv6, GHSA-c375-xmjr-3hg8 and GHSA-x93w-7jmp-whwp.
+The remediation relies on upstream fixed ranges, wheel and installation
+identity, and local compatibility tests. No exploit reproduction.
+
+The prepared Windows checkout passed 496 distinct Python cases, dependency
+checks, the updated M29 inventory and static diagnostics. No independent
+attestation signature verification or complete dependency scan was performed.
+M30-02 through M30-06 remain unchanged. Live runtime, scientific validation,
+installer and rights clearance remain open. Public release remains blocked.

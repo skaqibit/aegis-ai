@@ -348,3 +348,9 @@ and reference any entry it supersedes.
 | ID | Decision | Rationale and consequence |
 | --- | --- | --- |
 | D118 | Close the [bounded engineering audit](M30_AUDIT.md) separately from the independent release exit. Preserve the reviewed runtime until a dependency change is authorized. | Repeated fixture passes and matching pins establish local compatibility within scope. The Starlette advisory finding requires separate remediation review. Clean provisioning, independent acceptance, distribution rights and scientific gates remain open. |
+
+## DEP-03, 2026-12-31
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D119 | Use base Starlette 1.11.2 and retain every other installed version. Recalculate both M29 references from measured inputs. | This is the first stable release covering [the four notices](M30_AUDIT.md#dep-03-disposition). FastAPI accepts it and the base requirements are unchanged. The optional full extra would conflict with HTTPX 0.29.0. The prepared checkout uses HTTPX2 for TestClient. M06 bytes affect the application digest and installed wheel metadata also affects the complete digest. |

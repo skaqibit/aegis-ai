@@ -35,7 +35,8 @@ This remains a prepared private checkout. The [M29 packaging guide](docs/WINDOWS
 describes a read-only inventory and isolated Windows lifecycle tests.
 No installer, detector download or distribution approval is provided.
 The [M30 engineering audit](docs/M30_AUDIT.md) records the verified
-checkout, open Starlette review and blocked public release.
+checkout and blocked public release. [DEP-03](docs/M30_AUDIT.md#dep-03-disposition)
+addresses four Starlette advisories with version 1.11.2.
 
 After [one-time setup](#install-once), double-click **Start-AEGIS.cmd**.
 Keep the launcher window open. When the browser opens, check the exact
