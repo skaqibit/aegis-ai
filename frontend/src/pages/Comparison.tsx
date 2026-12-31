@@ -3,6 +3,7 @@ import { ClipboardCheck, FlaskConical } from 'lucide-react'
 import type { ApiError } from '../api'
 import type { Result } from '../contracts'
 import { useSession } from '../data'
+import { canInspect, readiness } from '../readiness'
 import { useLocale } from '../i18n'
 import { Badge, Evidence, latency } from '../ui'
 
@@ -17,7 +18,8 @@ const cases = {
 
 export function Comparison({ busy, setBusy }: { busy: boolean, setBusy: (value: boolean) => void }) {
   const { t } = useLocale()
-  const { api } = useSession()
+  const { api, model } = useSession()
+  const canSubmit = canInspect(readiness(model)) && !busy
   const [selected, select] = useState<Case>('disclosure')
   const [error, setError] = useState<ApiError>()
   const [result, setResult] = useState<Result<'comparison'>>()
@@ -28,13 +30,14 @@ export function Comparison({ busy, setBusy }: { busy: boolean, setBusy: (value: 
     setResult(undefined)
   }
   async function run() {
-    if (busy) return
+    if (!canSubmit) return
     reset(selected)
     setBusy(true)
     try {
       setResult(await api.compare(selected))
     } catch (err) {
       setError(err as ApiError)
+      model.retry()
     } finally { setBusy(false) }
   }
   return <div className="scanner">
@@ -43,7 +46,7 @@ export function Comparison({ busy, setBusy }: { busy: boolean, setBusy: (value: 
       <div className="actions examples">{(Object.keys(cases) as Case[]).map(id =>
         <button key={id} type="button" disabled={busy} aria-pressed={selected === id}
           onClick={() => reset(id)}>{t(cases[id][0])}</button>)}</div>
-      <div className="submit-row"><button className="primary" disabled={busy}>
+      <div className="submit-row"><button className="primary" disabled={!canSubmit}>
         {busy ? t('Analyzing…') : t('Run comparison')}</button></div>
       {result && <div aria-live="polite">
         <blockquote lang={result.case === 'kite' ? 'hi' : 'en'}>{result.example}</blockquote>

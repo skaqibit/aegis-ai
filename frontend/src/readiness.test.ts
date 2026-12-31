@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { ApiError } from './api'
 import { contracts, type Result } from './contracts'
 import { translate } from './messages'
-import { labels, readiness } from './readiness'
+import { canInspect, labels, readiness } from './readiness'
 
 type Snapshot = Result<'models/status'>
 const data: Snapshot = {
@@ -10,6 +10,10 @@ const data: Snapshot = {
   model_version: 'fixture', engine_version: 'fixture',
 }
 const retry = vi.fn()
+
+it('allows deliberate inspection only when ready or recovering', () => {
+  expect((Object.keys(labels) as Array<keyof typeof labels>).filter(canInspect)).toEqual(['ready', 'error'])
+})
 
 it('requires a current affirmative response and both available detectors', () => {
   expect(readiness({ retry })).toBe('checking')

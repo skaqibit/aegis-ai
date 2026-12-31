@@ -195,6 +195,8 @@ def test_http_origin_identity_and_manual_flow(tmp_path, caplog):
     verifier, challenge = proof()
     data = {"scope":"scan", "challenge":challenge}
     with TestClient(app, base_url=BASE) as c:
+        for path in ("/docs", "/openapi.json", "/docs/bundle.js"):
+            assert c.get(path).status_code == 404
         start = PAIR + "start"
         assert c.post(start, headers=h, json=data).status_code == 403
         store = app.state.sessions

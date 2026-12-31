@@ -28,6 +28,7 @@ test('readiness remains independent of analytics, session scope and scan outcome
   const refresh = Promise.withResolvers()
   let analytics = history.promise, model = ready, scope = 'dashboard', expired = false, online = true
   let posts = 0, reads = 0
+  const submissions = []
   const unexpected = []
   await page.route('**/*', async route => {
     const request = route.request()
@@ -38,6 +39,12 @@ test('readiness remains independent of analytics, session scope and scan outcome
       'X-Aegis-Scope': scope, 'Access-Control-Expose-Headers': 'X-Aegis-Scope',
     } })
     if (path === '/api/v1/health') return online ? reply({ status: 'alive' }) : route.abort()
+    if (path === '/api/v1/gemini/status') return reply({ state: 'CONFIGURED' })
+    if (['/api/v1/generate', '/api/v1/comparison'].includes(path) && request.method() === 'POST') {
+      const body = request.postDataJSON()
+      submissions.push([path, Object.keys(body).sort(), body.consent, body.case])
+      return reply({ error: { code: 'DETECTOR_UNAVAILABLE' } }, 503)
+    }
     if (path === '/api/v1/models/status') {
       if (expired) return reply({}, 401)
       return model ? reply(await model) : route.abort()
@@ -146,6 +153,59 @@ test('readiness remains independent of analytics, session scope and scan outcome
   await recheck(ready)
   await visible('Model ready')
   assert.equal(posts, 1)
+  await page.setViewportSize({ width: 1366, height: 900 })
+  const unavailable = { ...ready, ready: false, detector_status: 'UNAVAILABLE' }
+  await recheck(unavailable)
+  await visible('Detector unavailable')
+  await page.getByRole('link', { name: 'Developer Hub' }).click()
+  await page.getByText(/Standalone API clients/).waitFor()
+  assert.equal(await page.locator('a[href$="/docs"]').count(), 0)
+  await page.getByRole('link', { name: 'Security Playground' }).click()
+  await page.locator('textarea').fill('Gallery map')
+  await page.getByRole('checkbox').check()
+  for (const comparison of [false, true]) {
+    if (comparison) await button('Compare safeguards').click()
+    const submit = page.locator('.submit-row button')
+    await visible('Detector unavailable')
+    assert.ok(await submit.isDisabled())
+    const count = submissions.length
+    const pending = Promise.withResolvers()
+    await recheck(pending.promise)
+    await page.locator('aside .node').getByText('Checking model…').waitFor()
+    assert.ok(await submit.isDisabled())
+    pending.resolve({ ready: true })
+    await visible('Model status unknown')
+    assert.ok(await submit.isDisabled())
+    await recheck({ ...ready, ready: false, heuristic_status: 'ERROR' })
+    await visible('Last inspection failed')
+    assert.ok(await submit.isEnabled())
+    assert.equal(submissions.length, count)
+    if (!comparison) {
+      assert.equal(await page.locator('textarea').inputValue(), 'Gallery map')
+      assert.ok(await page.getByRole('checkbox').isChecked())
+    }
+    model = unavailable
+    await submit.press('Enter')
+    await visible('Detector unavailable')
+    assert.equal(submissions.length, count + 1)
+    if (!comparison) assert.ok(!await page.getByRole('checkbox').isChecked())
+    await recheck(ready)
+    await page.locator('aside .node.ready').waitFor()
+    assert.ok(await submit.isEnabled())
+    assert.equal(submissions.length, count + 1)
+    if (!comparison) {
+      await page.getByRole('link', { name: 'Threat Scanner' }).click()
+      await recheck(unavailable)
+      await visible('Detector unavailable')
+      await page.getByRole('link', { name: 'Security Playground' }).click()
+    }
+  }
+  assert.deepEqual(submissions, [
+    ['/api/v1/generate', ['consent', 'text'], true, undefined],
+    ['/api/v1/comparison', ['case'], undefined, 'disclosure'],
+  ])
+  await page.getByRole('link', { name: 'Threat Scanner' }).click()
+  await page.setViewportSize({ width: 360, height: 800 })
   expired = true
   await check.click()
   await page.getByText(/Invalid or expired/).waitFor()

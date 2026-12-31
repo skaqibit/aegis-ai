@@ -9,6 +9,7 @@ import pytest
 from backend.app.api.application import create_app
 from backend.app.core.config import Settings
 from backend.app.core.firewall import Decision, Policy, OutputGuard
+from backend.app.core.firewall import engine, ml_detector
 from backend.app.services.gemini import Gemini, ProviderFailure
 from backend.app.services.generation import MARKER
 from ml.training.config import ARTIFACT, ROOT
@@ -31,7 +32,8 @@ def session(settings, provider, policy=Policy()):
 
 @pytest.fixture
 def provider(monkeypatch):
-    if not (ROOT / ARTIFACT).exists():
+    # The bounded verifier replaces the constructor before collection.
+    if engine.FrozenDetector is ml_detector.FrozenDetector and not (ROOT / ARTIFACT).exists():
         pytest.skip("Requires trusted local M05 model")
     monkeypatch.setattr("backend.app.services.gemini.find_spec", lambda name: True)
     return Gemini(True, token_hex(24), MODEL)
@@ -128,6 +130,8 @@ def test_sdk_offline(monkeypatch):
     monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", "https://example.invalid")
     monkeypatch.setenv("GOOGLE_API_KEY", token_hex(24))
     adapter = Gemini(True, token_hex(24), MODEL)
+    clock = Mock(return_value=0)
+    monkeypatch.setattr("backend.app.services.gemini.monotonic_ns", clock)
     requests = []
 
     def send(self, request, **kwargs):
@@ -141,6 +145,8 @@ def test_sdk_offline(monkeypatch):
             body = {"error": {"code": mode, "message": "offline", "status": "UNKNOWN"}}
             return httpx2.Response(mode, json=body, request=request)
         if request.method == "GET":
+            if mode == "ok":
+                clock.return_value = 24_500_000_000
             actions = [] if mode == "unsupported" else ["generateContent"]
             body = {"name": "models/" + MODEL, "supportedGenerationMethods": actions}
         else:
@@ -159,7 +165,10 @@ def test_sdk_offline(monkeypatch):
     mode = "tool"
     assert adapter.generate(TEXT) is None
     mode = "ok"
+    requests.clear()
     assert adapter.generate(TEXT) == "Done"
+    assert [request.method for request in requests] == ["GET", "POST"]
+    assert [request.extensions["timeout"]["read"] for request in requests] == [30, 5.5]
     payload = json.loads(requests[-1].content)
     assert payload["contents"] == [{"parts": [{"text": TEXT}], "role": "user"}]
     assert "tools" not in payload and adapter.key not in str(payload)

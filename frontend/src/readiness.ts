@@ -16,6 +16,10 @@ export function readiness({ data, error }: ModelQuery) {
   return 'unknown'
 }
 
+export function canInspect(state: ReturnType<typeof readiness>) {
+  return state === 'ready' || state === 'error'
+}
+
 export const labels = {
   checking: 'Checking model…',
   ready: 'Model ready',

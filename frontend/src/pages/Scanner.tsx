@@ -6,7 +6,7 @@ import type { Result } from '../contracts'
 import { useSession } from '../data'
 import { ModelStatus } from '../ModelStatus'
 import { LanguageCoverage } from '../LanguageCoverage'
-import { readiness } from '../readiness'
+import { canInspect, readiness } from '../readiness'
 import { Badge, Evidence, Monogram, Heading, InputCount, latency } from '../ui'
 
 const exampleIcons = { Sorting: FileText, Museum: Landmark, Ambiguous: MessageCircleQuestion }
@@ -20,7 +20,7 @@ export function Scanner() {
   const { t } = useLocale()
   const { api, model, health, dashboard, scanned } = useSession()
   const state = readiness(model)
-  const canScan = state === 'ready' || state === 'error'
+  const canScan = canInspect(state)
   const [text, setText] = useState('')
   const [hint, setHint] = useState<Hint>('')
   const [busy, setBusy] = useState(false)

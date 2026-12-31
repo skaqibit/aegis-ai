@@ -49,6 +49,10 @@ export function validateOrigin(port: number) {
 
 type Options = { body?: string, credential?: string, keepalive?: boolean }
 
+// The adapter shares 30 s between lookup and generation. This separate
+// browser wait allows local work too. Aborting it cannot recall a request.
+const generationWaitMs = 35_000
+
 // Public generation catches stale tabs. Only native approval or a one-time
 // manual code can authorize a launcher login.
 export async function send(port: number, route: string, signal: AbortSignal, options: Options = {}) {
@@ -71,7 +75,7 @@ export async function send(port: number, route: string, signal: AbortSignal, opt
     if (body) headers.set('Content-Type', 'application/json')
     const response = await fetch(baseUrl(port) + '/' + route, {
       ...common, headers, method: body ? 'POST' : 'GET', body, keepalive,
-      signal: AbortSignal.any([signal, AbortSignal.timeout(route === 'generate' ? 35000 : 12000)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(route === 'generate' ? generationWaitMs : 12000)]),
     })
     if (launchId && response.headers.get('X-Aegis-Instance') !== launchId) throw new ApiError(0)
     const json: unknown = await response.json().catch(() => null)

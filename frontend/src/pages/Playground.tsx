@@ -6,6 +6,7 @@ import { useRead, useSession } from '../data'
 import { useLocale } from '../i18n'
 import { LanguageCoverage } from '../LanguageCoverage'
 import { Comparison } from './Comparison'
+import { canInspect, readiness } from '../readiness'
 import { Badge, Evidence, Heading, InputCount, latency } from '../ui'
 
 const labels = {
@@ -55,6 +56,7 @@ function ProtectedPrompt({ busy, setBusy }: { busy: boolean, setBusy: (value: bo
   const [result, setResult] = useState<Result<'generate'>>()
   const ready = status.data?.state === 'CONFIGURED'
   const sendConsent = ready && consent
+  const canSubmit = canInspect(readiness(model)) && !busy
   const { length, bytes, issue } = prepareGeneration(text, sendConsent)
   const scan = result?.scan
 
@@ -66,7 +68,7 @@ function ProtectedPrompt({ busy, setBusy }: { busy: boolean, setBusy: (value: bo
   }
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (busy || issue || !model.data) return
+    if (issue || !canSubmit) return
     setBusy(true)
     edit(text)
     try {
@@ -93,7 +95,7 @@ function ProtectedPrompt({ busy, setBusy }: { busy: boolean, setBusy: (value: bo
         <label className="consent"><input type="checkbox" disabled={!ready || busy || !!issue}
           checked={sendConsent} onChange={e => setConsent(e.target.checked)}/>
           {t('Send this prompt once to Google Gemini if allowed. Charges may apply. Exclude secrets and personal data.')}</label>
-        <div className="submit-row"><button className="primary" disabled={busy || !!issue || !model.data}>
+        <div className="submit-row"><button className="primary" disabled={!!issue || !canSubmit}>
           {busy ? t('Analyzing…') : sendConsent ? t('Generate with Gemini') : t('Inspect locally')}
         </button></div>
       </form></section>
@@ -108,6 +110,7 @@ function ProtectedPrompt({ busy, setBusy }: { busy: boolean, setBusy: (value: bo
             </div>
             <p>Gemini · {t(labels[result.provider])} · {latency(result.provider_ms)}<br/>
               {t(labels[result.output])} · {latency(result.output_ms)}</p>
+            {result.provider === 'TIMEOUT' && <p role="alert">{t('Submission status uncertain. Check before retrying.')}</p>}
             {result.response !== null && <><strong>{t('Untrusted generated text')}</strong>
               <pre className="generated" dir="auto">{result.response}</pre></>}
             <Evidence item={scan}/>

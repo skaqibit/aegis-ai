@@ -47,12 +47,16 @@ def client(
     detector = Mock(ready=True)
     detector.detect.return_value = MLDetectionResult(Status.AVAILABLE, 0, 0.1, 1)
     monkeypatch.setattr(engine, "FrozenDetector", lambda: detector)
-    settings = Settings(api_key=token_hex(24), database=tmp_path / "output.db", session_idle_seconds=10)
+    settings = Settings(api_key=token_hex(24), database=tmp_path / "output.db", session_idle_seconds=10,
+                        concurrency=1)
     app = create_app(settings, provider=Gemini(True, token_hex(24), "gemini-test"))
     origin = f"http://127.0.0.1:{settings.port}"
     headers = {"Origin": origin, "Authorization": "Bearer " + settings.api_key.get_secret_value()}
     with TestClient(app, base_url=origin + "/api/v1/", headers=headers) as api:
         yield api
+        slots = app.state.generation.slots
+        assert slots.acquire(blocking=False)
+        slots.release()
         detector.detect.assert_called_once_with(PROMPT)
         history = api.get("events")
         analytics = api.get("analytics")
@@ -87,6 +91,50 @@ def result_of(reply: httpx.Response) -> GenerationResult:
     if result.output != "RELEASED":
         assert result.response is None and FIRST not in reply.text and LAST not in reply.text
     return result
+
+
+@pytest.mark.parametrize("phase", ["setup", "lookup", "fraction", "recheck", "generation", "timeout"])
+def test_one_provider_budget(client: TestClient, sdk: Mock, monkeypatch: pytest.MonkeyPatch,
+                             phase: str) -> None:
+    clock = Mock(return_value=0)
+    monkeypatch.setattr("backend.app.services.gemini.monotonic_ns", clock)
+    end = 30_000_000_000
+    if phase == "setup":
+        clock.side_effect = [0, end]
+
+    def lookup(**kwargs):
+        assert kwargs["config"].http_options.timeout == 30_000
+        clock.return_value = {"lookup": end, "fraction": end - 1}.get(phase, end - 2_000_000)
+        return sdk.get.return_value
+
+    def generate(**kwargs):
+        assert kwargs["config"].http_options.timeout == 2
+        if phase == "timeout":
+            raise httpx.ReadTimeout(NOTE)
+        clock.return_value = end
+        return sdk.generate_content.return_value
+
+    sdk.get.side_effect = lookup
+    sdk.generate_content.side_effect = generate
+    if phase == "recheck":
+        # The session lock itself may consume the final milliseconds.
+        token = client.post("auth/login", json={}).json()["token"]
+        sessions = client.app.state.sessions
+        original = sessions.check
+
+        def delayed(*args, **kwargs):
+            original(*args, **kwargs)
+            if sdk.get.called:
+                clock.return_value = end
+
+        monkeypatch.setattr(sessions, "check", delayed)
+        headers = {"Authorization": "Bearer " + token}
+    else:
+        headers = {}
+    result = result_of(client.post("generate", json=REQUEST, headers=headers))
+    assert result.provider == "TIMEOUT"
+    assert sdk.get.call_count == int(phase != "setup")
+    assert sdk.generate_content.call_count == int(phase in {"generation", "timeout"})
 
 
 def test_only_visible_parts_reach_one_whole_buffer_check(

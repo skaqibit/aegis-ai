@@ -19,8 +19,8 @@ from scripts.windows_package import Pin, application, check_detector, directory,
 
 # Exact local M29 reference, including checkout line endings and the venv redirector.
 # A mismatch requires a separate provenance review, never automatic regeneration.
-APPLICATION = "659340916ba8df3c3be385321da0b356fb6c7b7bbe7d6d52fcf4e5f8f42978cf"
-REFERENCE = "be3f8252d7c92463a748b6a10bcac306a160c89903644b4efefcd5f1dc409063"
+APPLICATION = "23f8bb3b576f697fe7992e96dd9921ec67d2207a7e55e8fb685259cb7c9068e7"
+REFERENCE = "b946ad5abb362a34dece4aeffd56fe135a4697a03c52343c344de07b381e53fe"
 INTERPRETER = Pin(274424, "0b471133e110cfb53a061cad528ce8e517d7b9ac41a0a396c39ad795a487fc14")
 
 

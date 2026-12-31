@@ -110,7 +110,7 @@ def application(root: Path) -> dict[str, Pin]:
         names.extend((Path(folder) / (module + ".py")).as_posix() for module in modules.split())
     # Check manifest spelling before the launcher reads the files.
     raw = hosting.read_local(root / "launcher/assets.json", 65536)
-    require(sha256(raw).hexdigest() == "aa9d55ca823d1d2ca582957c849895f5f8a7c02d85c45c69cd774071dc82e317")
+    require(sha256(raw).hexdigest() == "d15f740a6fc49e1549099b3ef5372d4880defef767b327749f7e621996394667")
     assets = json.loads(raw)
     require(len(assets) == 19)
     for name in assets:

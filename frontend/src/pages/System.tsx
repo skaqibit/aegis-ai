@@ -1,6 +1,6 @@
 import { LanguagePicker, useLocale } from '../i18n'
 import type { Message } from '../messages'
-import { ArrowUpRight, KeyRound, LogOut, Moon, Sun, BookOpen, SlidersHorizontal, Code2, Server, Laptop, Cpu } from 'lucide-react'
+import { KeyRound, LogOut, Moon, Sun, BookOpen, SlidersHorizontal, Code2, Server, Laptop, Cpu } from 'lucide-react'
 import { baseUrl } from '../api'
 import type { Route } from '../contracts'
 import { Load, useRead, useSession } from '../data'
@@ -46,17 +46,18 @@ export function Developer() {
   const { api } = useSession()
   const base = baseUrl(api.port)
   return <>
-    <Heading title={t('Developer Hub')} description={t('Local REST API · v1')}>
-      <a className="button" target="_blank" rel="noreferrer" href={new URL('/docs',base).href}>{t('FastAPI docs')}<ArrowUpRight/></a>
-    </Heading>
+    <Heading title={t('Developer Hub')} description={t('Local REST API · v1')}/>
     <div className="developer"><section><h2 className="panel-title"><KeyRound/>{t('Authentication')}</h2>
       <p>{t('Supply one Authorization header with the Bearer scheme. Use your private token in the current shell only. Scan keys permit model status and scans. Other protected reads require dashboard access.')}</p>
+      {api.managed ? <p>{t('The launcher disables Swagger. Use launcher approval for this tab. Only API clients use the temporary key revealed by R. Never paste it into the console.')}</p> : <>
+      <p>{t('Standalone API clients use the configured bearer. Swagger is available only when the backend runs in development mode.')}</p>
       <h3 className="code-title">{t('PowerShell · synthetic input')}</h3>
       <pre>{`$base = "${base}"
 $headers = @{ Authorization = "Bearer $env:AEGIS_API_KEY" }
 Invoke-RestMethod "$base/health"
 Invoke-RestMethod "$base/models/status" -Headers $headers
 Invoke-RestMethod "$base/scan" -Method Post -Headers $headers -ContentType "application/json" -Body '{"text":"Describe a rainbow."}'`}</pre>
+      </>}
       <p>{t('Each completed scan creates one metadata event. Send nonblank text of 1–4,096 Unicode code points. Avoid automatic retries if a response is lost.')}</p>
       <h3>{t('Language and detection')}</h3>
       <p>{t('The interface language changes the display only. It does not identify the input language or change the classifier.')}</p>
