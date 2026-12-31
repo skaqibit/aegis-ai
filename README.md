@@ -36,7 +36,23 @@ describes a read-only inventory and isolated Windows lifecycle tests.
 No installer, detector download or distribution approval is provided.
 The [M30 engineering audit](docs/M30_AUDIT.md) records the verified
 checkout and blocked public release. [DEP-03](docs/M30_AUDIT.md#dep-03-disposition)
-addresses four Starlette advisories with version 1.11.2.
+addresses four Starlette advisories with version 1.11.2. The
+[consolidation audit](docs/CONSOLIDATION_AUDIT.md) tracks FC-01/FC-02
+evidence and open items (`FC-SEC-01`, `FC-SEC-02`, release blockers and
+the research **NO-GO** hold). FC-03 documentation reconciliation awaits
+owner review.
+
+### Version identities
+
+These identifiers describe distinct layers and are intentionally separate.
+
+| Layer | Current identifier | Notes |
+| --- | --- | --- |
+| Development track / branch | `develop/v2.0` | AEGIS AI 2.0 working branch |
+| Baseline release tag | `v1.0.0` (`dfb3c2f`, tag `a2dc367`) | Frozen local V1 release reference |
+| FastAPI application metadata | `1.0.0` | Declared in `backend/app/api/application.py` |
+| Frontend package manifest | `0.7.0` | Declared in `frontend/package.json` |
+| Frozen detector / firewall engine | `aegis-m03-v1` / `aegis-m05-v1` | Pinned local V1 model and rules/policy engine |
 
 After [one-time setup](#install-once), double-click **Start-AEGIS.cmd**.
 Keep the launcher window open. When the browser opens, check the exact
@@ -159,7 +175,7 @@ clear its environment. See [backend settings](docs/BACKEND.md) and the
 ## Optional M08 Security Playground
 
 1. From the repository root install the [official Google Gen AI SDK](https://ai.google.dev/gemini-api/docs/libraries)
-   with `.\.venv\Scripts\python.exe -m pip install -r requirements-m08.txt`.
+   with `.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m08.txt`.
    The scanner still works with the M06 requirements alone.
 2. In the **backend process only**, supply a private `GEMINI_API_KEY` from
    a secret store, a bare `GEMINI_MODEL` ID from the [model catalog](https://ai.google.dev/gemini-api/docs/models)
@@ -190,9 +206,24 @@ dashboard statistics. Switching modes clears the draft and consent.
 
 ## Verification
 
-Use the trusted model, matching private test inputs and installed Chrome.
-Playwright launches isolated local services, a temporary database and
-synthetic provider doubles. Run the build before the browser workflow.
+Start with the bounded [local engineering verifier](docs/LOCAL_VERIFICATION.md),
+which installs a fixed detector before collection and forbids `joblib.load`:
+
+```powershell
+.\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py
+.\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --security
+.\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --private --browser
+```
+
+The default selection uses fixtures and public reports. `--security` adds
+offline M08 tests without private files. `--private --browser` requires
+local `main` at V1, both original binaries, both separate backups, M08
+and installed Chrome. See [docs/LOCAL_VERIFICATION.md](docs/LOCAL_VERIFICATION.md)
+for exit codes and suppressed-output handling.
+
+For direct contributor runs on a **prepared private checkout** (direct
+Pytest discovery can start a real detector, and the full `e2e` script
+exceeds the verifier's mocked subset), run the build before browser checks:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q --tb=short
@@ -205,7 +236,9 @@ npm.cmd --prefix frontend run e2e
 
 Optional local timing sample — `.\.venv\Scripts\python.exe -m scripts.measure_local_latency`.
 It uses temporary SQLite storage and reports separate engine and in-process
-API times. See [progress](docs/PROGRESS.md) for environment-specific results.
+API times. Historical counts and environment-specific results appear in
+[progress](docs/PROGRESS.md); do not assume prior counts apply without
+re-running the matching selection.
 
 ## Measured results and limits
 
@@ -242,10 +275,19 @@ Review the [threat model](docs/THREAT_MODEL.md) and [security guidance](SECURITY
 
 ## Offline reproduction
 
-Use a **separate research checkout**. These commands can replace local data,
-bundles, metadata and pinned reports. Never run them during demo setup.
-Review the [dataset register](DATASET_LICENSES.md) first. Use the same Python
-version and pinned dependencies as above. Skip already verified stages.
+Use an **isolated copy** of the checkout. These commands replay the
+**historical V1 CPU pipeline** only and can replace local data, bundles,
+metadata and pinned reports (which also breaks raw-byte release and M29
+inventory checks if run in the primary checkout). Preserve LF line endings
+for exact-byte digests. Review the [dataset register](DATASET_LICENSES.md)
+first. Use the same Python 3.12.10 version and pinned V1 dependencies as
+above. Skip already verified stages.
+
+This is separate from the isolated M17 GPU research environment
+(`AEGIS-AI-research/.venv-train`, [requirements-m17.lock](requirements-m17.lock)),
+documented in [docs/RESEARCH_ENVIRONMENT.md](docs/RESEARCH_ENVIRONMENT.md).
+Research training and independent evaluation remain **NO-GO** (`authorized: false`,
+`independent_access: false`).
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.acquire_dataset

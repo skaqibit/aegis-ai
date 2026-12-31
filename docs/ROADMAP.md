@@ -160,15 +160,20 @@ The owner accepted [FC-01](CONSOLIDATION_AUDIT.md) at `44c6d7d`.
 [FC-02](PROGRESS.md#fc-02-focused-remediation) covers bounded deadline,
 readiness, Developer Hub, security verification and inventory work. Keep
 installer qualification and public main maintenance separately controlled.
-FC-03 reconciles the README and documentation, including installation
-safeguards. FC-04 prepares repository governance and fixture-only CI.
-FC-05 evaluates one consolidated candidate against the outstanding gates.
-Each phase needs authorization. Preserve the feature freeze and research hold.
+FC-03 documentation consolidation (including installation safeguard
+reconciliation for `FC-SEC-03` / `FC-DOC-09`) is prepared for owner
+review; see [CONSOLIDATION_AUDIT.md](CONSOLIDATION_AUDIT.md#remaining-gates).
+FC-04 (repository governance and fixture-only CI), FC-05 (consolidated
+candidate evaluation), `FC-SEC-01` and `FC-SEC-02` remain separate and
+unstarted. Each phase needs authorization. Preserve the feature freeze
+and research hold.
 
 ## M22-A coordinated tracks
 
-**Assessment only, 2026-12-26.** The historical identifiers and exit
-criteria above still apply. Product work can proceed on the trusted V1
+**Assessment only, 2026-12-26 (historical planning snapshot).** The
+historical identifiers and exit criteria above still apply. Subsequent
+engineering records closed scoped portions of Track B in M22-E, M23–M29,
+M30, DEP-03 and FC-02 above. Product work can proceed on the trusted V1
 stack after separate scope approval. It does not complete M22 policy
 evaluation or authorize later milestones. See the [source inventory](ARCHITECTURE.md#m22-a-product-assessment).
 

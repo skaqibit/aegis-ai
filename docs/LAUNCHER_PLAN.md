@@ -127,6 +127,10 @@ were avoided. The v1 adapter sets a 30-second HTTP timeout for each of two
 sequential calls. The browser allows 35 seconds for generation and the
 historical architecture text mentions 12 seconds per call. Review a shared
 deadline separately. Never infer completion from a browser timeout.
+*(Historical M15 design note: [FC-02 D122](DECISIONS.md#fc-02-2026-12-31)
+and the [API contract](API_SPECIFICATION.md#m08-protected-generation)
+subsequently implemented a single shared 30-second monotonic adapter budget
+while retaining the 35-second browser wait.)*
 
 ### 5. Stop and recover safely
 

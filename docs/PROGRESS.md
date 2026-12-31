@@ -4667,3 +4667,53 @@ journal operation, model loading, scientific execution, live provider,
 installer qualification, GitHub change or push. Research NO-GO, training
 FALSE, independent access FALSE. Release and distribution blocked.
 External deployment unauthorized. FC-03 awaits owner approval.
+
+## FC-03 documentation consolidation
+
+**2027-01-01 · Prepared for owner review (documentation-only).** Started
+on clean `develop/v2.0` at `7dd1a25ef1ff182f81b6809546b3bdc1e614f34b`
+(tracking `origin/develop/v2.0`). Local `main` and peeled `v1.0.0`
+remained at `dfb3c2f`, tag object `a2dc367`, and `origin/main` at
+`f1911ed` (with `starlette==1.10.0` verified read-only via `git show`).
+Sibling `AEGIS-AI-research` remained clean and detached at `5c88a68`.
+
+### Scope and dispositions
+
+Reconciled `FC-DOC-01` through `FC-DOC-10` without modifying source code,
+dependency files, lockfiles, datasets, models, `APP_SHA`, M29 pins,
+GitHub settings or historical audit findings. Added `--only-binary=:all:`
+to the optional M08 command in [README](../README.md#optional-m08-security-playground)
+to match [Install once](../README.md#install-once) (`FC-SEC-03` /
+`FC-DOC-09`). Updated [CONSOLIDATION_AUDIT.md](CONSOLIDATION_AUDIT.md)
+with the full `FC-DOC-01`–`FC-DOC-10` disposition table.
+
+Changed Markdown files: `README.md`, `docs/ARCHITECTURE.md`,
+`docs/BACKEND.md`, `docs/CONSOLIDATION_AUDIT.md`, `docs/LAUNCHER_PLAN.md`,
+`docs/M19_INFRASTRUCTURE.md`, `docs/M19_READINESS.md`,
+`docs/M30_AUDIT.md`, `docs/PROGRESS.md`, `docs/ROADMAP.md` and
+`docs/V2_FOUNDATION.md`.
+
+### Verification
+
+| Check | Result | Exit |
+| --- | --- | ---: |
+| `.\.venv\Scripts\python.exe -IBS .\diagnose.py` | `HEALTHY` (static checks only; 9 runtime PASS; Gemini and build tools `NOT_REQUIRED`) | 0 |
+| `.\.venv\Scripts\python.exe -IBS .\scripts\windows_inventory.py` | M29 reference matched `b946ad5abb362a34dece4aeffd56fe135a4697a03c52343c344de07b381e53fe` | 0 |
+| Internal Markdown link and anchor check (40 files) | 814 internal links, 358 fragments, 0 broken (inline `-IBS` Python check) | 0 |
+| `git diff --check` | No whitespace errors (LF-to-CRLF working-copy notices only) | 0 |
+
+Read-only preflight also verified live `.venv` `APP_SHA`
+`1c28d2e6b314a3e0422605b4f39a706b2d0286325fc191f6773fe2136442bec6`
+(53 distributions, `starlette==1.11.2`, `pip==25.0.1`) and research
+`.venv-train` `pip 25.0.1` via `-B -m pip --version`.
+
+### Remaining limits and next gates
+
+No tests, builds, installs, upgrades, training, provider requests,
+commits, pushes, merges or tags were run. Historical test counts (M30 549,
+DEP-03 496, M19-P4 118, FC-02 259) were not re-run. `FC-SEC-01` (pip
+25.0.1 advisory exposure), `FC-SEC-02` (public `main` Starlette 1.10.0),
+`M30-02`–`M30-06`, `FC-04` and `FC-05` remain open. Research remains
+**NO-GO** (`authorized: false`, `independent_access: false`). Public
+release and distribution remain **BLOCKED**; external deployment is
+**NOT_AUTHORIZED**. Stopped for owner review.

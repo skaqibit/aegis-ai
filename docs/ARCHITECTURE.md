@@ -3,7 +3,9 @@
 The [M05 library and component diagram](FIREWALL_ENGINE.md) cover local input
 inspection, server-authoritative operation policy, output inspection and
 event projection. [M06](BACKEND.md) implements local transport and persistence.
-The [React console](FRONTEND.md) consumes the original ten loopback routes. Local
+The [React console](FRONTEND.md) consumes the original ten loopback routes
+plus the M16-B authentication and M16-C launcher pairing routes described
+below. Local
 translations use stable reason codes. The browser never infers a verdict,
 changes policy or persists a credential. Only the backend owns the optional Gemini key.
 
@@ -103,9 +105,13 @@ and [operator checks](WINDOWS_LAUNCHER.md#m16-c-manual-windows-acceptance).
    requires ALLOW, literal true consent, enabled configuration, a local secret
    check and a free provider slot. [Gemini](../backend/app/services/gemini.py)
    checks model support before sending only the original prompt as user content.
-   No history, system secrets, tools, redirects or automatic retries. The SDK
-   sets a 30-second HTTP timeout per call and a 1,024-token output limit.
-   The 35-second browser generation timeout can expire before both calls finish.
+   No history, system secrets, tools, redirects or automatic retries. Under
+   [FC-02 D122](DECISIONS.md#fc-02-2026-12-31), the adapter shares one
+   30-second monotonic budget from entry across SDK setup, model lookup and
+   generation (with a 1,024-token output limit), passing remaining whole
+   milliseconds per call. Synchronous I/O can overrun a phase, and a local
+   timeout cannot recall a submitted prompt. The browser retains a 35-second
+   request wait and does not replay.
 5. Buffer the entire response in memory. Apply output rules for potential disclosures
    and unsafe content before release. Enable ML on outputs only after separate validation
    for that use. Withhold any response that fails or skips required inspection.
@@ -163,6 +169,11 @@ proposes work. No new behavior or rendered browser results are reported here.
 | UI contract | [Pydantic schemas](../backend/app/schemas.py) feed the [v1 API](API_SPECIFICATION.md). The [client](../frontend/src/api.ts) validates results against [strict Zod schemas](../frontend/src/contracts.ts). Ordered codes map to local explanations. The browser cannot override policy. |
 
 ### Console inventory and source findings
+
+Historical snapshot from source review at `2656a68`. Subsequent work in
+[M22-E retained history](#m22-e-retained-history) and
+[FC-02](CONSOLIDATION_AUDIT.md#dispositions) (`D123`) updated Monitor
+filtering, shared readiness handling and Developer Hub guidance.
 
 [Hash routing](../frontend/src/main.tsx) exposes Scanner, Developer Hub and
 Settings to both scopes. The remaining pages require dashboard access.

@@ -27,6 +27,17 @@ provider, API or authentication behavior changes in this phase.
 | Runtime | Python 3.12.10 in `.venv`, Node 24.22.3, Windows PowerShell 5.1 per Phase A |
 | Detector and policy | `aegis-m03-v1` balanced LR at 0.60, `aegis-m05-v1` engine, museum policy v1. LinearSVC at margin zero is offline. |
 
+*Post-intake branch history (FC-03):* The table above preserves the
+21 December 2026 Phase B intake snapshot. As of FC-03 intake on
+`7dd1a25`, `develop/v2.0` tracks `origin/develop/v2.0`. Local `main` and
+peeled `v1.0.0` remain fixed at `dfb3c2f78db97755bac1d96d6a886108b061c206`
+(annotated tag `a2dc36793544277f0db7faa16bf2e8cc38490e37`). Remote
+`origin/main` has moved to `f1911ed72908441e46373b50514378886445d0ad`
+(PR #1 minimatch patch) and still pins Starlette `1.10.0` in
+`requirements-m06.txt` — tracked separately as open
+[FC-SEC-02](CONSOLIDATION_AUDIT.md#dispositions). No public branch
+maintenance is performed in FC-03.
+
 The Git reference identifies the release contents. Local checks did not
 authenticate an external publisher or fetch remote state. Keep the release
 tag and main fixed during development. Base reviewed, mission-specific

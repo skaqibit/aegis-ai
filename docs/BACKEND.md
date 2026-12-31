@@ -132,8 +132,12 @@ indexes unchanged. See [local measurements](PROGRESS.md#history-query-and-sqlite
 ```
 
 Tests use temporary databases. Full offline replay requires the earlier
-trusted M02 cache and both M03 artifacts. TestClient currently emits a
-Starlette deprecation warning for HTTPX. For a live check in another shell
+trusted M02 cache and both M03 artifacts. Under the M06-only pin
+(`httpx==0.29.0`), TestClient emitted a Starlette deprecation warning for
+HTTPX. In the M08 environment (`httpx2==2.18.1`), TestClient uses HTTPX2
+under [DEP-03](M30_AUDIT.md#dep-03-disposition) ([D119](DECISIONS.md#dep-03-2026-12-31));
+the historical DEP-03 verification run reported zero warnings. For a live
+check in another shell
 with the same private token set, run
 
 ```powershell

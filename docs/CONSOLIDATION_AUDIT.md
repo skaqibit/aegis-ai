@@ -21,7 +21,7 @@ the partial report's installation finding by title and evidence. See
 | FC-ENG-08 · Historical provenance | ACCEPTED_LIMITATION | Preserve frozen model, experiments, decisions and synthetic evidence. |
 | FC-SEC-01 · pip advisory exposure | OPEN | Both environments contain 25.0.1. Separate isolated qualification required. |
 | FC-SEC-02 · Public main Starlette pin | OPEN | At FC-01, remote main `f1911ed` pinned 1.10.0 at `requirements-m06.txt:19`. Separate maintenance decision required. Keep local main and v1.0.0 at `dfb3c2f`. |
-| FC-SEC-03 · Installation safeguard inconsistency | OPEN | Partial-report ID maps to final FC-DOC-09. [README](../README.md#install-once) uses binary-only M08 installation at line 109. The optional M08 instructions at line 162 omit that safeguard. Address in dependency qualification and FC-03. |
+| FC-SEC-03 · Installation safeguard inconsistency | RESOLVED (pending owner review) | Partial-report ID maps to final FC-DOC-09. Both [Install once](../README.md#install-once) and [Optional M08 Security Playground](../README.md#optional-m08-security-playground) now include `--only-binary=:all:` (FC-03). |
 
 ## Historical evidence
 
@@ -88,9 +88,25 @@ and failures before adopting a change.
 
 ## Remaining gates
 
-FC-03 retains FC-DOC-01–10 covering version identity, verification,
-reproduction, roadmap, architecture, HTTPX guidance, M30 navigation,
-experiment identity, installation and branch history. FC-04 retains
+FC-03 documentation consolidation is prepared for owner review at base
+`7dd1a25` ([verification record](PROGRESS.md#fc-03-documentation-consolidation)).
+No source, dependency, lockfile, model, `APP_SHA`, M29 pin or GitHub
+setting changed.
+
+| ID and topic | Disposition (pending owner review) | Location and summary |
+| --- | --- | --- |
+| FC-DOC-01 · Version identity | RESOLVED | [README](../README.md#version-identities) separates `develop/v2.0`, `v1.0.0`, FastAPI `1.0.0`, frontend `0.7.0`, `aegis-m03-v1` and `aegis-m05-v1`. |
+| FC-DOC-02 · Verification | RESOLVED | [README](../README.md#verification) leads with bounded [verify_local.py](LOCAL_VERIFICATION.md) and labels direct Pytest/`e2e` and historical counts accurately. |
+| FC-DOC-03 · Reproduction | RESOLVED | [README](../README.md#offline-reproduction) separates isolated V1 CPU replay (LF bytes, V1 pins) from the M17 GPU research environment (`NO-GO`). |
+| FC-DOC-04 · Roadmap | RESOLVED | [ROADMAP](ROADMAP.md#final-consolidation) records FC-03 status and marks M22-A tracks as a historical `2026-12-26` planning snapshot. |
+| FC-DOC-05 · Architecture | RESOLVED | [ARCHITECTURE](ARCHITECTURE.md#m08-single-turn-protected-request-path) updates route scope, FC-02 `D122` shared 30 s budget and M22-A snapshot note; [LAUNCHER_PLAN](LAUNCHER_PLAN.md) adds a `D122` cross-link. |
+| FC-DOC-06 · HTTPX guidance | RESOLVED | [BACKEND](BACKEND.md#checks) distinguishes M06-only `httpx==0.29.0` deprecation warning from M08 `httpx2==2.18.1` under DEP-03 `D119`. |
+| FC-DOC-07 · M30 navigation | RESOLVED | [M30_AUDIT](M30_AUDIT.md#consolidation-follow-up) links forward to consolidation and FC-02 while preserving the original audit and DEP-03 records. |
+| FC-DOC-08 · Experiment identity | RESOLVED | [M19_INFRASTRUCTURE](M19_INFRASTRUCTURE.md#bootstrap-compatibility-note-m19-p4) and [M19_READINESS](M19_READINESS.md#m19-p-assessment) cross-link M19-P4 `APP_SHA` and O2 replay incompatibility. |
+| FC-DOC-09 · Installation (`FC-SEC-03`) | RESOLVED | [README](../README.md#optional-m08-security-playground) adds `--only-binary=:all:` to match `Install once`. |
+| FC-DOC-10 · Branch history | RESOLVED | [V2_FOUNDATION](V2_FOUNDATION.md#verified-release) adds post-intake ref tracking (`origin/develop/v2.0`, local `main`/`v1.0.0` at `dfb3c2f`, `origin/main` at `f1911ed` / `FC-SEC-02`). |
+
+FC-04 retains
 FC-GH-01–06 covering branch rules, fixture CI, Dependabot scheduling,
 metadata, contributions and licensing. FC-01 found two unprotected public
 branches, no repository rulesets, two GitHub-managed workflows, no tracked

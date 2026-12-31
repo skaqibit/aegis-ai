@@ -312,6 +312,16 @@ are accepted within synthetic scope. Manual review is postponed and
 independent reviewers are unavailable. No owner decisions were inspected.
 Neither scientific path is eligible for fitting.
 
+*Subsequent compatibility notes:* [M19-P2 and P3](PROGRESS.md#m19-p2-and-p3-accepted-assessments)
+adopted Path C with no new confirmed families (provisional support 51/92
+vs. 50/100). [M19-P4](RESEARCH_ENVIRONMENT.md#m19-p4-bootstrap-compatibility)
+updated `APP_SHA` after DEP-03 from historical
+`6c1746eaf2436c4c3d675c1abab94a9ba08f2c7415882946524c6cda37f7d9a5` to
+`1c28d2e6b314a3e0422605b4f39a706b2d0286325fc191f6773fe2136442bec6`, making
+current-code O2 status replay and cross-version resume incompatible with
+the preserved historical journal ([P4 record](PROGRESS.md#m19-p4-bootstrap-compatibility)).
+Both authorization flags remain **FALSE** and research remains **NO-GO**.
+
 ### Two research questions
 
 **A · Independently validated research.** Retain the entire checklist,

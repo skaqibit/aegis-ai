@@ -366,3 +366,16 @@ and 2 byte for byte. There was no separate uninterrupted 2718 control.
 No resource trip occurred. Available memory and disk minima are sampled.
 This is a short sequential workload. It does not bound multi-epoch
 runtime, long-duration thermal behavior or real population storage.
+
+### Bootstrap compatibility note (M19-P4)
+
+After DEP-03 updated Starlette from 1.10.0 to 1.11.2,
+[M19-P4](RESEARCH_ENVIRONMENT.md#m19-p4-bootstrap-compatibility) updated
+`APP_SHA` in `scripts/research_env.py` from historical
+`6c1746eaf2436c4c3d675c1abab94a9ba08f2c7415882946524c6cda37f7d9a5` to
+`1c28d2e6b314a3e0422605b4f39a706b2d0286325fc191f6773fe2136442bec6`
+([verification record](PROGRESS.md#m19-p4-bootstrap-compatibility)).
+Current-code O2 status replay and cross-version resume are intentionally
+incompatible with the recorded O2 journal. Preserve the historical
+specification, journal, claims, checkpoints and measurements unchanged.
+Research remains **NO-GO**, training **FALSE**, independent access **FALSE**.

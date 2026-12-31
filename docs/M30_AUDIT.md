@@ -147,3 +147,17 @@ checks, the updated M29 inventory and static diagnostics. No independent
 attestation signature verification or complete dependency scan was performed.
 M30-02 through M30-06 remain unchanged. Live runtime, scientific validation,
 installer and rights clearance remain open. Public release remains blocked.
+
+## Consolidation follow-up
+
+For post-DEP-03 status, see the [consolidation audit](CONSOLIDATION_AUDIT.md),
+[FC-02 verification](PROGRESS.md#fc-02-focused-remediation) and
+[decisions D122–D124](DECISIONS.md#fc-02-2026-12-31). FC-02 addressed the
+shared 30-second monotonic adapter budget relevant to the timeout aspect of
+M30-03 (`backend/app/services/gemini.py`), added the shared inspection
+readiness predicate and offline M08 security regression selection, and
+updated Developer Hub guidance. Heuristic screening/disclosure limits,
+M30-02, M30-04 through M30-06, open findings `FC-SEC-01` and `FC-SEC-02`,
+blocked release/distribution and the research **NO-GO** hold remain unchanged.
+The original M30 findings table and DEP-03 disposition above are preserved
+as historical records.
