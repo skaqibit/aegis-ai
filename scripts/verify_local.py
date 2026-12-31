@@ -30,23 +30,29 @@ tests/test_synthetic_inspection.py tests/test_synthetic_context_compatibility.py
 tests/test_input_contract.py tests/test_synthetic_policy_consistency.py
 tests/test_synthetic_action_compatibility.py
 """.split()
-# These tests include file-presence guards and mocked SDK imports. Keep them local.
+# M08 imports, fixed detector and intercepted SDK calls. No private files.
+SECURITY = """
+tests/test_firewall_output_guard.py tests/test_sessions.py tests/test_auth.py
+tests/test_backend.py::test_lifespan_docs_and_security
+tests/test_pairing.py::test_http_origin_identity_and_manual_flow
+tests/test_generation.py::test_gate tests/test_generation.py::test_configuration
+tests/test_generation.py::test_release tests/test_generation.py::test_failure
+tests/test_generation.py::test_withhold
+tests/test_generation.py::test_credential_and_marker_screening
+tests/test_generation.py::test_session_generation_consent_and_screening
+tests/test_generation.py::test_sdk_offline
+tests/test_generation.py::test_revoked_during_inspection_never_dispatched
+tests/test_generation.py::test_revocation_during_mock_sdk_call
+tests/test_buffered_output.py tests/test_session_reporting.py
+""".split()
+# Retain the original private checks and their file-presence prerequisites.
 LOCAL = """
-tests/test_firewall_output_guard.py tests/test_sessions.py tests/test_event_history.py
-tests/test_auth.py::test_dashboard_lifecycle_and_private_storage
-tests/test_auth.py::test_scan_scope_never_upgrades
-tests/test_auth.py::test_expiry_does_not_slide_on_reads_or_rejections
+tests/test_event_history.py
 tests/test_backend.py::test_unicode_body_at_default_byte_limit
 tests/test_backend.py::test_retention_paging_and_isolation
 tests/test_backend.py::test_detector_errors_and_recovery
 tests/test_backend.py::test_storage_failure_and_unexpected_error
 tests/test_backend.py::test_overload_and_release
-tests/test_generation.py::test_gate tests/test_generation.py::test_configuration
-tests/test_generation.py::test_release tests/test_generation.py::test_failure
-tests/test_generation.py::test_sdk_offline
-tests/test_generation.py::test_revoked_during_inspection_never_dispatched
-tests/test_generation.py::test_revocation_during_mock_sdk_call
-tests/test_buffered_output.py tests/test_session_reporting.py
 """.split()
 BROWSER = [f"e2e/{name}.test.mjs" for name in ("laboratory", "coverage", "history", "input", "readiness")]
 
@@ -175,7 +181,16 @@ def assets(root: Path) -> str:
     return f"{len(verified)} launcher assets"
 
 
-def regressions(private: bool) -> int:
+def selection(private: bool, security: bool = False) -> list[str]:
+    paths = [] if security and not private else FIXTURES.copy()
+    if private or security:
+        paths.extend(SECURITY)
+    if private:
+        paths.extend(LOCAL)
+    return [*paths, "tests/test_verify_local.py"]
+
+
+def regressions(private: bool, security: bool = False) -> int:
     """Child process only. Preserve the M26-R patch before Pytest collection."""
     from unittest.mock import patch
     import pytest
@@ -188,19 +203,23 @@ def regressions(private: bool) -> int:
         def detect(self, text: str) -> MLDetectionResult:
             return MLDetectionResult(Status.AVAILABLE, 0, 0.1, 1)
 
-    paths = FIXTURES + (LOCAL if private else []) + ["tests/test_verify_local.py"]
+    paths = selection(private, security)
     # Pytest owns only a fresh child of this run's temporary directory.
-    with TemporaryDirectory() as temp, patch.object(engine, "FrozenDetector", FixedDetector):
-        return pytest.main(["-p", "no:cacheprovider", "--tb=no", "-q",
-                            "--basetemp", str(Path(temp) / "cases"), *paths])
+    with (TemporaryDirectory() as temp, patch.object(engine, "FrozenDetector", FixedDetector),
+          patch("joblib.load", side_effect=AssertionError("Deserialization forbidden")) as load):
+        result = pytest.main(["-p", "no:cacheprovider", "--tb=no", "-q",
+                              "--basetemp", str(Path(temp) / "cases"), *paths])
+        load.assert_not_called()
+        return result
 
 
-def python_tests(private: bool) -> str:
-    runner = f"from scripts.verify_local import regressions; raise SystemExit(regressions({private}))"
+def python_tests(private: bool, security: bool = False) -> str:
+    runner = f"from scripts.verify_local import regressions; raise SystemExit(regressions({private}, {security}))"
     output = command(sys.executable, "-B", "-c", runner)
     summary = output.decode(errors="replace").splitlines()[-1]
     match = re.fullmatch(r"(\d+) passed in [\d.]+s", summary)
-    require(match is not None and int(match[1]) >= (364 if private else 283) + 17)
+    floor = 401 if private else 91 if security else 304
+    require(match is not None and int(match[1]) >= floor)
     return summary
 
 
@@ -212,7 +231,7 @@ def vitest() -> str:
     output = npm("test", "--", "--no-cache", "--no-fsModuleCache", "--reporter=tap-flat")
     plans = re.findall(rb"^1\.\.(\d+)\r?$", output, re.M)
     count = len(re.findall(rb"^ok \d+ - ", output, re.M))
-    require(plans == [str(count).encode()] and count >= 75)
+    require(plans == [str(count).encode()] and count >= 78)
     require(not re.search(rb" # (SKIP|TODO)\r?$", output, re.M))
     return f"{count} passed"
 
@@ -268,7 +287,9 @@ class Verification:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--private", action="store_true", help="verify recovery files and select all M26 regressions")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--private", action="store_true", help="verify recovery files and include security and private fixtures")
+    mode.add_argument("--security", action="store_true", help="focus Pytest on offline M08 security fixtures")
     parser.add_argument("--browser", action="store_true", help="run five mocked Chrome workflows on loopback previews")
     args = parser.parse_args()
     run = Verification()
@@ -278,9 +299,10 @@ def main() -> int:
     ui = run.check("frontend dependencies", lambda: frontend(ROOT))
     build = run.check("production assets", lambda: assets(ROOT))
     copies = run.check("private recovery", lambda: recovery(ROOT), selected=args.private, ready=evidence)
-    mocks = run.check("mock SDK", lambda: sdk(ROOT), selected=args.private, ready=runtime)
-    run.check("Pytest", lambda: python_tests(args.private),
-              ready=gates and runtime and evidence and (not args.private or (copies and mocks)))
+    mocks = run.check("mock SDK", lambda: sdk(ROOT), selected=args.private or args.security, ready=runtime)
+    run.check("Pytest", lambda: python_tests(args.private, args.security),
+              ready=gates and runtime and evidence and (not args.private or copies)
+              and (not (args.private or args.security) or mocks))
     run.check("TypeScript", lambda: npm("run", "typecheck"), ready=ui)
     run.check("ESLint", lambda: npm("run", "lint", "--", "--max-warnings=0"), ready=ui)
     run.check("Vitest", vitest, ready=ui and evidence)

@@ -149,10 +149,16 @@ def test_missing_and_failed_checks_do_not_leak_details(capsys):
 
 
 def test_suite_summaries_fail_closed(monkeypatch):
-    monkeypatch.setattr(verify, "command", Mock(return_value=b"364 passed, 1 skipped in 1.00s\n"))
+    monkeypatch.setattr(verify, "command", Mock(return_value=b"401 passed, 1 skipped in 1.00s\n"))
     with pytest.raises(ValueError):
         verify.python_tests(True)
-    result = b"1..75\n" + b"ok 1 - fixture\n" * 74 + b"ok 75 - fixture # SKIP\n"
+    for private, security, minimum in [(False, False, 304), (True, False, 401), (False, True, 91)]:
+        monkeypatch.setattr(verify, "command", Mock(return_value=f"{minimum-1} passed in 1.00s\n".encode()))
+        with pytest.raises(ValueError):
+            verify.python_tests(private, security)
+        monkeypatch.setattr(verify, "command", Mock(return_value=f"{minimum} passed in 1.00s\n".encode()))
+        assert verify.python_tests(private, security).startswith(str(minimum))
+    result = b"1..78\n" + b"ok 1 - fixture\n" * 77 + b"ok 78 - fixture # SKIP\n"
     monkeypatch.setattr(verify, "npm", Mock(return_value=result))
     with pytest.raises(ValueError):
         verify.vitest()
@@ -176,4 +182,52 @@ def test_mode_selection_and_missing_private_copy(monkeypatch, private):
         copy.assert_called_once()
     else:
         copy.assert_not_called()
-        suite.assert_called_once_with(False)
+        suite.assert_called_once_with(False, False)
+
+
+def test_security_membership():
+    selected = verify.selection(False, True)
+    assert len(set(selected)) == len(selected)
+    assert set(selected) <= set(verify.selection(True))
+    assert not set(verify.LOCAL + verify.FIXTURES).intersection(selected)
+    assert not set(verify.SECURITY).intersection(verify.selection(False))
+    for case in ("gate", "withhold", "failure", "credential_and_marker_screening",
+                 "session_generation_consent_and_screening", "sdk_offline",
+                 "revoked_during_inspection_never_dispatched", "revocation_during_mock_sdk_call"):
+        assert "tests/test_generation.py::test_" + case in selected
+    assert {"tests/test_buffered_output.py", "tests/test_sessions.py", "tests/test_auth.py",
+            "tests/test_session_reporting.py", "tests/test_firewall_output_guard.py"} <= set(selected)
+    assert "tests/test_generation.py" not in selected
+    assert not any("research" in path or "test_ml_" in path for path in selected)
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_security_mode_needs_sdk_but_no_recovery(monkeypatch, missing):
+    monkeypatch.setattr(sys, "argv", ["verify_local.py", "--security"])
+    for name in ("research", "release", "python_environment", "frontend", "assets", "npm", "vitest"):
+        monkeypatch.setattr(verify, name, Mock(return_value="fixture"))
+    recovery, suite = Mock(), Mock()
+    monkeypatch.setattr(verify, "recovery", recovery)
+    monkeypatch.setattr(verify, "sdk", Mock(side_effect=FileNotFoundError if missing else None))
+    monkeypatch.setattr(verify, "python_tests", suite)
+    assert verify.main() == (2 if missing else 0)
+    recovery.assert_not_called()
+    if missing:
+        suite.assert_not_called()
+    else:
+        suite.assert_called_once_with(False, True)
+
+
+def test_manifest_chain_matches_diagnostic_and_bootstrap():
+    # Reconstruct the declared app inventory without inspecting a research environment.
+    from scripts import research_env
+
+    pins = verify.hosting.runtime_pins(verify.ROOT)
+    assert set(pins) == set(verify.diagnose.PACKAGES)
+    include, *extra = (verify.ROOT / "requirements-m08.txt").read_text().splitlines()
+    assert include == "-r requirements-m06.txt"
+    rows = [f"{name}=={version}" for name, version in pins.items()] + extra + ["pip==25.0.1"]
+    canonical = sorted(research_env.canonical(name) + "==" + version
+                       for name, version in (row.split("==") for row in rows))
+    assert len({row.split("==")[0] for row in canonical}) == len(rows)
+    assert sha256("\n".join(canonical).encode()).hexdigest() == research_env.APP_SHA
