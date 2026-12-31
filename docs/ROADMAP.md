@@ -154,6 +154,17 @@ qualification, rights clearance and owner release approval remain open.
 No public release or external deployment. M19-P remains NO-GO with both
 authorization flags FALSE.
 
+## Final consolidation
+
+The owner accepted [FC-01](CONSOLIDATION_AUDIT.md) at `44c6d7d`.
+[FC-02](PROGRESS.md#fc-02-focused-remediation) covers bounded deadline,
+readiness, Developer Hub, security verification and inventory work. Keep
+installer qualification and public main maintenance separately controlled.
+FC-03 reconciles the README and documentation, including installation
+safeguards. FC-04 prepares repository governance and fixture-only CI.
+FC-05 evaluates one consolidated candidate against the outstanding gates.
+Each phase needs authorization. Preserve the feature freeze and research hold.
+
 ## M22-A coordinated tracks
 
 **Assessment only, 2026-12-26.** The historical identifiers and exit

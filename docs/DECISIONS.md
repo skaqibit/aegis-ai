@@ -361,3 +361,11 @@ and reference any entry it supersedes.
 | --- | --- | --- |
 | D120 | Adopt Path C, staged research to reduce false positives while preserving recall. Pause scientific work pending new provenance or qualified independent reviewers. | P3 confirmed no additional independent families. Conditional support of 51/92 falls short of 50/100. Require no owner annotation now. Retain all rights, privacy, adjudication and authorization gates. |
 | D121 | Bind the research bootstrap to the single independently reconstructed DEP-03 inventory. Preserve historical experiment identities. | Only Starlette changed. Keep exact checks and reject cross-version resume. The old O2 journal remains evidence under its recorded source hashes. See [compatibility limits](RESEARCH_ENVIRONMENT.md#m19-p4-bootstrap-compatibility). |
+
+## FC-02, 2026-12-31
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D122 | Share 30 seconds from adapter entry across SDK setup, lookup and generation. Retain a 35-second browser wait. | Pass remaining whole milliseconds per call and discard late results. Synchronous I/O can overrun a phase. A local timeout cannot recall a submitted prompt. Preserve single attempts, consent, session and output checks. |
+| D123 | Use the Scanner readiness states for both Playground modes. Select Developer Hub guidance by the existing managed session flag. | Recovery requires a new deliberate submission. Standalone mode cannot infer the server environment. Omit the Swagger link and avoid a discovery request or new API. |
+| D124 | Offer an offline M08 security selection alongside the M06 default and the private superset. | Test authorization, M10, deadline and release paths without private files. Preserve separate release, recovery, packaging and bootstrap verification. See the [checklist](CONSOLIDATION_AUDIT.md#dependency-change-checklist). |

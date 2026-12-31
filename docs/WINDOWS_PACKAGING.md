@@ -82,6 +82,15 @@ It omits complete base-runtime, DLL and wheel byte verification, signing,
 source-to-build reproduction and license clearance. A trusted checker and
 reviewed reference are prerequisites.
 
+FC-02 reproduced the changed bundle twice in separate output directories
+on the same prepared Windows host. See the [recorded digests](PROGRESS.md#fc-02-assets).
+Exact reconstruction still depends on checkout line endings, the Python
+redirector and wheel metadata, the existing npm lock and installed packages,
+the build tool versions and the pinned aggregate report. The launcher
+normalizes text assets, while this inventory checks the actual files.
+A matching local build leaves clean provisioning, crash recovery, concurrent
+updates, ACL enforcement and independent restore unqualified.
+
 ### Private detector procedure
 
 For a separately supplied source, the owner selects a dedicated absolute

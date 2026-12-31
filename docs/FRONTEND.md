@@ -169,7 +169,7 @@ visible even when the disclosure is closed.
 | Threat Monitor | [Full retained history](#m22-e-retained-event-history) in pages of ten. Filter on the server before pagination. Times are UTC. Default retention is seven days. |
 | ML Laboratory | `/models/metrics` returns four separate offline populations. Single-input timings come from the digest-checked M04 report at build time. The [M07.2 probe](MULTILINGUAL_PLAN.md) is a separate static observation for aegis-m03-v1. |
 | Policy Center | `/policies` describes the active, read-only policy. ALLOW grants no rights. REVIEW holds input. BLOCK stops processing. No execution or approval action exists. |
-| Developer Hub | Endpoint descriptions, synthetic PowerShell requests and a link to development-only Swagger. Running the scan example creates an event. |
+| Developer Hub | Endpoint descriptions and mode-specific credential guidance. Only standalone mode shows the synthetic PowerShell example, which creates one event. Swagger requires a development backend. The UI does not assume it is available or probe it. |
 | Settings | Switch theme, check liveness and readiness separately, or reconnect to replace a credential or port. Preferences reset on reload. |
 
 If the scanner is busy or a request fails, check readiness and event history
@@ -201,6 +201,13 @@ usable status when analytics fails and retained activity when status fails.
 Missing analytics produces no counts or coverage estimate. An empty store
 has zero rows and no coverage percentage. Zero matching features on a
 single input suppress its score without marking the service unavailable.
+
+Scanner, protected Playground and the local comparison request share the
+same submission rule. Only ready or recoverable error permits a deliberate
+attempt. A readiness refresh preserves the draft and cannot submit it.
+The unprotected comparison remains a fixed local illustration. For Gemini,
+the 35-second browser wait and a provider timeout both leave completion
+uncertain. [Check the provider contract](API_SPECIFICATION.md) before retrying.
 
 The result panel describes the last submission. A missing response can
 follow an event write. Check Threat Monitor or ask a dashboard operator

@@ -1,0 +1,104 @@
+# AEGIS AI 2.0 consolidation audit
+
+**31 December 2026 · develop/v2.0 · FC-01 accepted**
+at `44c6d7d4d5eff9206b5da8964a97f4becdddc0ac`. The owner's accepted
+final FC-01 report controls IDs and scope. This tracked summary preserves
+the partial report's installation finding by title and evidence. See
+[FC-02 verification](PROGRESS.md#fc-02-focused-remediation) and
+[decisions](DECISIONS.md#fc-02-2026-12-31).
+
+## Dispositions
+
+| ID and title | Status after FC-02 | Evidence and next control |
+| --- | --- | --- |
+| FC-ENG-01 · Inconsistent inspection readiness | RESOLVED | [Shared predicate](../frontend/src/readiness.ts) across Scanner, Playground and Comparison. [Mocked workflow](../frontend/e2e/readiness.test.mjs) covers blocked states, deliberate retry, no replay and synthetic-only comparison. |
+| FC-ENG-02 · Developer Hub integration drift | RESOLVED | [Developer Hub](../frontend/src/pages/System.tsx) separates launcher approval from standalone bearer setup. No Swagger link or probe. UI and API tests cover managed and standalone boundaries. |
+| FC-ENG-03 · Provider deadline inconsistency | RESOLVED within adapter scope | [Gemini](../backend/app/services/gemini.py) shares one monotonic budget. The [API contract](API_SPECIFICATION.md) retains uncertain remote completion. Independent disclosure assurance remains open. |
+| FC-ENG-04 · Incomplete security regression selection | RESOLVED | [Verifier](../scripts/verify_local.py) offers a bounded M08 selection with pre-collection doubles, forbidden deserialization, membership and prerequisite tests. |
+| FC-ENG-05 · Overlapping dependency inventories | RESOLVED for coordination | Checklist below and [cross-inventory test](../tests/test_verify_local.py). Trust checks remain independent. |
+| FC-ENG-06 · Packaging reconstruction assumptions | PARTIALLY_RESOLVED | [Prepared host assumptions](WINDOWS_PACKAGING.md) documented. No clean installation or real rollback qualification. |
+| FC-ENG-07 · Runtime dependency footprint | ACCEPTED_LIMITATION | M02 test packages remain required by launcher validation. Defer separation. |
+| FC-ENG-08 · Historical provenance | ACCEPTED_LIMITATION | Preserve frozen model, experiments, decisions and synthetic evidence. |
+| FC-SEC-01 · pip advisory exposure | OPEN | Both environments contain 25.0.1. Separate isolated qualification required. |
+| FC-SEC-02 · Public main Starlette pin | OPEN | At FC-01, remote main `f1911ed` pinned 1.10.0 at `requirements-m06.txt:19`. Separate maintenance decision required. Keep local main and v1.0.0 at `dfb3c2f`. |
+| FC-SEC-03 · Installation safeguard inconsistency | OPEN | Partial-report ID maps to final FC-DOC-09. [README](../README.md#install-once) uses binary-only M08 installation at line 109. The optional M08 instructions at line 162 omit that safeguard. Address in dependency qualification and FC-03. |
+
+## Historical evidence
+
+- [M10](PROGRESS.md#m10--targeted-security-audit) quoted credential and
+  invisible marker cases and [M26-R](PROGRESS.md#m26-r-session-reporting)
+  fractional reporting are RESOLVED. Preserve those regression cases.
+  M12–M14 outcomes remain NOT_VERIFIED. The earlier M22-A readiness and
+  filtering proposals are SUPERSEDED by implemented work.
+- DEP-01/02 minimatch remediation is RESOLVED for the evidenced
+  [main PR](https://github.com/skaqibit/aegis-ai/pull/1) and V2
+  `ef48a84` lock at 11.0.31. Standalone assessment scope remains
+  NOT_VERIFIED. [DEP-03](M30_AUDIT.md#dep-03-disposition) resolved M30-01
+  and 01a–c for the four named notices on V2 with Starlette 1.11.2.
+  Empty alert lists do not establish complete advisory coverage.
+- [M30-02 and M30-05](M30_AUDIT.md#findings-and-disposition) remain
+  ACCEPTED_LIMITATION for one trusted desktop. User-profile access,
+  bearer reuse, lack of global quotas and idle retention remain risks.
+  M30-03 is PARTIALLY_RESOLVED. Screening can miss disguised data.
+  M30-04 remains OPEN for actual installation and recovery. M30-06 is
+  an EXTERNAL_BLOCKER for project and payload rights, notices and private
+  weights. Keep the original M30 baseline and evidence unchanged.
+- [P4 compatibility](RESEARCH_ENVIRONMENT.md#m19-p4-bootstrap-compatibility)
+  is RESOLVED for the accepted application fingerprint only. The 118 tests
+  were historical synthetic checks. Old experiment identities cannot resume
+  or replay under current source. Preserve journals and accounting.
+  [P2/P3](PROGRESS.md#m19-p2-and-p3-accepted-assessments) found no new
+  confirmed families. Provisional support 51/92 falls short of 50/100.
+  Scientific work remains on hold pending materially new provenance or
+  qualified independent review. Training FALSE, independent access FALSE,
+  eligibility NO-GO. No sealed access.
+
+## Dependency change checklist
+
+Use only for a separately authorized change. Record old and candidate
+identities, scope, provenance, advisory ranges, notices, rollback inputs
+and failures before adopting a change.
+
+1. Compare M02 → M03 → M06 → optional M08 includes, direct and transitive
+   versions, installed metadata, compatible binary hashes and pip checks.
+   Verify [launcher pins](../launcher/hosting.py), [diagnostics](../diagnose.py)
+   and [local verification](LOCAL_VERIFICATION.md) in each affected mode.
+2. For FC-SEC-01 qualify an isolated Windows Python 3.12.10 installer with
+   current advisory review. FC-01 recorded five medium and one low version
+   matches for pip 25.0.1, with a shared fixed floor of 26.2.0 for those
+   notices. Recheck [index URL handling](https://github.com/advisories/GHSA-qwm4-qh6w-59xr),
+   [entry points](https://github.com/advisories/GHSA-wf93-45jw-7689),
+   [self-update imports](https://github.com/advisories/GHSA-jp4c-xjxw-mgf9),
+   [archive interpretation](https://github.com/advisories/GHSA-58qw-9mgm-455v),
+   [path handling](https://github.com/advisories/GHSA-6vgw-5pg2-w6jp)
+   and [tar extraction](https://github.com/advisories/GHSA-4xh5-x5gv-qwph).
+   Compare resolver reports, binary-only acquisition, offline hash enforcement,
+   compatibility and recovery. Do not mutate either accepted environment.
+3. Check the independent M17 lock, its hashes and installer assumptions,
+   application fingerprint including pip, research bootstrap, pilot and
+   quality checks. Any drift needs review. Preserve old identities, reject
+   cross-version resume and retain both disabled plan fields.
+4. Compare frontend manifest, npm lock, installed versions, URLs, integrity,
+   optional platform differences and bundle notices. Stage builds separately.
+   Review changed assets before updating `launcher/assets.json`, raw manifest
+   pin, M29 application and full inventory. Verify exact membership,
+   line endings and prior copy. Never bless an unexplained mismatch.
+5. Run affected offline security, launcher, diagnostic and packaging checks.
+   Reserve live, independent and distribution checks for explicit authorization.
+
+## Remaining gates
+
+FC-03 retains FC-DOC-01–10 covering version identity, verification,
+reproduction, roadmap, architecture, HTTPX guidance, M30 navigation,
+experiment identity, installation and branch history. FC-04 retains
+FC-GH-01–06 covering branch rules, fixture CI, Dependabot scheduling,
+metadata, contributions and licensing. FC-01 found two unprotected public
+branches, no repository rulesets, two GitHub-managed workflows, no tracked
+CI, one fixed Dependabot alert and no open issues or PRs. Code scanning
+was NOT_VERIFIED. No settings were changed.
+
+FC-05 requires candidate-specific acceptance. Live operation, independent
+security review, clean Windows installation, interruption recovery,
+independent restoration and [redistribution rights](WINDOWS_PACKAGING.md#redistribution-review)
+remain unqualified. Scientific validation remains blocked. Production
+release and public distribution BLOCKED. External deployment NOT AUTHORIZED.

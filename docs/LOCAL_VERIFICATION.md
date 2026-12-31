@@ -7,22 +7,27 @@ Choose one command for the scope you need.
 ```powershell
 .\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py
 .\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --browser
+.\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --security
 .\.venv\Scripts\python.exe -IBS .\scripts\verify_local.py --private --browser
 ```
 
 Check `$LASTEXITCODE` immediately. The default runs no browser or private
-file checks. The two flags are independent. A requested option becomes
+file checks. Choose at most one of `--security` and `--private`.
+`--browser` works with any selection. A requested option becomes
 required for that invocation. No install, fetch, build, launcher start,
 model load, training, evaluation or release operation is included.
 
 | Selection | Prerequisites and scope |
 | --- | --- |
-| Required | Windows Python 3.12.10 in `.venv`, the [M06 chain](../requirements-m06.txt), local Git with the annotated v1.0.0 tag and release objects, tracked public evidence and the existing M19 plan. Runs the nine M25 fixture files (283 cases at acceptance) and the [M28 tests](../tests/test_verify_local.py). |
+| Required | Windows Python 3.12.10 in `.venv`, the [M06 chain](../requirements-m06.txt), local Git with the annotated v1.0.0 tag and release objects, tracked public evidence and the existing M19 plan. Default Pytest selection includes nine M25 fixture files and the [verifier tests](../tests/test_verify_local.py), 304 cases at FC-02 collection. |
 | Required frontend | Node and npm on PATH, installed [frontend pins](../frontend/package.json) and matching production assets. Verified here with Node 24.22.3 and npm 11.19.1. Compares direct packages to the lock and installed versions, runs TypeScript, ESLint with zero warnings allowed and Vitest with both caches disabled. |
 | `--browser` | Installed Chrome in a standard Windows location and loopback preview support. Runs only Laboratory, coverage, history, input and readiness. Requests are intercepted. The real-detector console and launcher workflows are excluded. |
-| `--private` | Local main at the V1 release, both original binaries and both separate backups, plus the [M08 pins](../requirements-m08.txt) for SDK mocks. Extends the Python selection to the [364 M26 cases](PROGRESS.md#m26-final-verification) plus M28. Uses temporary storage and the fixed detector before collection. |
+| `--security` | Requires the [M08 pins](../requirements-m08.txt) for offline SDK tests. Selects security and verifier tests only for Pytest, 91 cases at FC-02. Covers authorization, sessions, docs boundaries, M10 screening, consent, deadline and buffered release. No private artifact prerequisite. |
+| `--private` | Local main at V1, both original binaries and both separate backups, plus M08. Includes default, security and additional local cases, 401 at FC-02 collection. |
 
-Some HTTP fixtures check detector file presence even with the double.
+All selections install a fixed detector before collection and forbid
+joblib loading. Some private HTTP fixtures still check detector file presence.
+Run through the verifier. Direct discovery can start a real detector.
 The full selection intentionally requires verified recovery material.
 Never substitute a placeholder, copy private binaries into CI or loosen
 Git ownership checks. A missing interpreter prevents the script from
@@ -51,7 +56,7 @@ Do not substitute unrestricted Pytest discovery or the complete e2e script.
 
 For M29 acceptance also run the [separate Windows packaging checks](PROGRESS.md#m29-windows-packaging).
 They require NTFS and the reviewed M29 inventory including optional wheel
-metadata. The fixed M28 selection and its default prerequisites are unchanged.
+metadata. See the [dependency change checklist](CONSOLIDATION_AUDIT.md#dependency-change-checklist).
 
 ## Evidence and private release checks
 

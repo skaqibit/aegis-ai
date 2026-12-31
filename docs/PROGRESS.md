@@ -4501,3 +4501,169 @@ Any future execution requires a new reviewed identity and separate consent.
 Skipped unrelated product and frontend tests. No data workflows, annotation,
 sealed access, model loading, GPU qualification, training or inference.
 Research **NO-GO**, training **FALSE**, independent access **FALSE**.
+
+## FC-02 focused remediation
+
+**31 December 2026 · PASS for authorized scope.** Owner accepted the
+[FC-01 report](CONSOLIDATION_AUDIT.md) at
+`44c6d7d4d5eff9206b5da8964a97f4becdddc0ac`. Used
+`git --no-optional-locks status -sbuall`, `git rev-parse HEAD '@{upstream}' main origin/main v1.0.0 'v1.0.0^{}'`,
+`git rev-list --left-right --count 'HEAD...@{upstream}'` and `git worktree list`.
+Clean develop/v2.0, 0/0. Owner-context `gh api repos/skaqibit/aegis-ai/branches`
+matched V2 and remote main `f1911ed`. Local main and peeled tag stayed
+`dfb3c2f`, tag object `a2dc367`. Owner-context
+`git --no-optional-locks -C ../AEGIS-AI-research status -sb -unormal`
+and `git -C ../AEGIS-AI-research rev-parse HEAD` confirmed clean detached
+`5c88a68` before and after. Preflight Windows inventory matched DEP-03
+`be3f8252…`. Reused P4 historical journal evidence without replay.
+
+### FC-02 application and verification
+
+[Decisions D122–124](DECISIONS.md#fc-02-2026-12-31). Commit `19a4c1d`
+covers application changes with matching assets and M29 pins.
+Commit `1adfdea` covers verification. One 30 s monotonic adapter budget,
+35 s browser wait and no replay. Installed google-genai 3.11.1 supports
+per-call GetModelConfig and GenerateContentConfig HTTP options. Intercepted
+SDK requests showed 30 s and 5.5 s read limits with a simulated 24.5 s
+lookup. Deadline, interruption, withholding, session expiry, revocation,
+privacy and capacity checks passed. No guaranteed cancellation. Scanner
+and both Playground paths share eligibility. Developer Hub distinguishes
+managed and standalone authentication without advertising production docs.
+
+Ran the following from the primary root. Durations are tool-reported for
+test suites, stopwatch wall times for npm and CLI rows. All test rows
+exited 0 with zero failures and skips. One pairing case already included
+in security was deliberately deselected from the packaging run.
+
+| Selection | Result | Duration |
+| --- | --- | ---: |
+| Initial SDK and buffered output | 21 passed, all repeated in security | 30.80 s |
+| Default / security / private collection only | 304 / 91 / 401 collected, no stderr | 2.06 / 4.28 / 6.48 s |
+| Security selection including verifier tests | 91 passed | 30.29 s |
+| M29, pairing and five named launcher functions | 87 passed, one deselected | 10.75 s |
+| TypeScript | PASS | 16.104 s |
+| ESLint, initial and after browser test edits | PASS, zero warnings | 20.552 / 9.288 s |
+| Vitest | 78 passed in seven files | 1.90 s (7.481 s wall) |
+| Staged Chrome Playwright | Three intercepted workflows passed | 33.379 s |
+| Production candidate / repeat | PASS including typecheck | 21.553 / 33.088 s |
+| Windows inventory / static diagnostic | PASS / HEALTHY, nine runtime passes | 1.250 / 0.850 s |
+
+**259 distinct cases** across 178 Pytest, 78 Vitest and three mocked
+Playwright workflows. Collection, repeat checks and static checks add
+no cases. No complete acceptance run. The following focused invocations
+use the existing environments. Use fresh staging paths for any later build.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+@'
+from tempfile import TemporaryDirectory
+import pytest
+with TemporaryDirectory() as tmp:
+    raise SystemExit(pytest.main(["-q","--tb=no","-p","no:cacheprovider","--basetemp",tmp+"/cases","tests/test_generation.py::test_sdk_offline","tests/test_buffered_output.py"]))
+'@ | .\.venv\Scripts\python.exe -B -
+.\.venv\Scripts\python.exe -IBS -c "import sys;sys.path.insert(0,'.');from scripts import verify_local as v;print(v.sdk(v.ROOT));print(v.python_tests(False,True))"
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+@'
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import pytest
+from backend.app.core.firewall import engine
+names = ['credential_lifecycle_and_no_disclosure','rejected_arguments_are_private',
+         'vault_failures_are_sanitized','native_adapter_with_mocked_advapi',
+         'concurrent_start_reuse_and_stale_metadata']
+with TemporaryDirectory() as tmp, patch.object(engine,'FrozenDetector') as detector, patch('joblib.load',side_effect=AssertionError) as load:
+    detector.return_value.ready = True
+    detector.return_value.detect.side_effect = AssertionError
+    result = pytest.main(['-q','--tb=no','-p','no:cacheprovider','--basetemp',tmp+'/cases',
+                          'tests/test_windows_package.py','tests/test_pairing.py',
+                          '--deselect=tests/test_pairing.py::test_http_origin_identity_and_manual_flow',
+                          *['tests/test_launcher.py::test_'+n for n in names]])
+    load.assert_not_called()
+    detector.return_value.detect.assert_not_called()
+    raise SystemExit(result)
+'@ | .\.venv\Scripts\python.exe -B -
+```
+
+Collection used the following isolated, collection-only children with
+plugin autoload disabled. Neither real inference nor a provider is needed.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+@'
+import subprocess,sys
+for mode in ('default','security','private'):
+    child = subprocess.run([sys.executable,'-B','-c',"""
+import sys,pytest
+from unittest.mock import patch
+from scripts import verify_local as v
+from backend.app.core.firewall import engine
+with patch.object(engine,'FrozenDetector',side_effect=AssertionError),patch('joblib.load',side_effect=AssertionError):
+    mode=sys.argv[1]
+    raise SystemExit(pytest.main(['--collect-only','-q','--tb=no','-p','no:cacheprovider',*v.selection(mode=='private', mode=='security')]))
+""",mode],capture_output=True)
+    print(mode,child.returncode,child.stdout.decode(errors='replace').splitlines()[-1],len(child.stderr))
+    assert child.returncode==0
+'@ | .\.venv\Scripts\python.exe -B -
+```
+
+Frontend and installation commands, omitting timing wrappers. Browser
+previews ran from the isolated candidate directory before promotion.
+The lint command was repeated after final browser edits.
+
+```powershell
+npm.cmd --offline --ignore-scripts --prefix frontend run typecheck
+npm.cmd --offline --ignore-scripts --prefix frontend run lint -- --max-warnings=0
+npm.cmd --offline --ignore-scripts --prefix frontend test -- --no-cache --no-fsModuleCache
+npm.cmd --offline --ignore-scripts --prefix frontend run build -- --outDir .cache/fc02/candidate/dist
+npm.cmd --offline --ignore-scripts --prefix frontend run build -- --outDir .cache/fc02/repeat/dist
+Push-Location frontend/.cache/fc02/candidate
+try { node.exe --test --test-reporter=tap ../../../e2e/readiness.test.mjs ../../../e2e/input.test.mjs ../../../e2e/coverage.test.mjs; $result=$LASTEXITCODE } finally {Pop-Location}
+if($result){exit $result}
+.\.venv\Scripts\python.exe -IBS .\scripts\windows_inventory.py
+.\.venv\Scripts\python.exe -IBS .\diagnose.py
+```
+
+### FC-02 assets
+
+Inline `.\.venv\Scripts\python.exe -IBS -` checks compared raw file maps
+and exact tree membership with `windows_package.verify_tree`. Both fresh
+builds agreed byte for byte. Reviewed the four expected changes, entry
+references and selected secret patterns. Fifteen entries stayed identical.
+Verified the old manifest and tree before a recoverable same-volume rename.
+Kept the previous dist and manifest in ignored `.cache/fc02/`.
+Verified the active tree against the separate repeat and checked the
+previous tree again. Measured the manifest first, then the application
+and full structured fingerprints before updating the corresponding pins.
+
+| File or inventory | SHA-256 |
+| --- | --- |
+| `index.html` | `125678d761f74adb7bbabd19f6c6d4dcf8821e3aa6ff8221301cd7b2061b3c00` |
+| `assets/index-B2lFDF_i.js` | `babed4dca4d8ca03bc2324da505876f2932a2f5e93e34923bc17b3edf2767b31` |
+| `assets/DecisionPie-COpxIH3W.js` | `5dcb004c1bbfee64951d7cab18c53ba46fd50374eff7b95bc63d2348edf19d56` |
+| `assets/translations-BNfMJi6x.js` | `762359fab733605043eaa2457fd847f0ce0cd75a7b7d6f8c6ee26858f6e548e9` |
+| `launcher/assets.json` (19 files) | `d15f740a6fc49e1549099b3ef5372d4880defef767b327749f7e621996394667` |
+| M29 application (76 files) | `23f8bb3b576f697fe7992e96dd9921ec67d2207a7e55e8fb685259cb7c9068e7` |
+| M29 full | `b946ad5abb362a34dece4aeffd56fe135a4697a03c52343c344de07b381e53fe` |
+
+### FC-02 preservation and exceptions
+
+Inline `-IBS` metadata comparisons before and after matched 53 application
+and 56 research distributions including pip 25.0.1, 243 installed npm
+entries and the unchanged P4 application fingerprint. Starlette remained
+1.11.2. The final combined check exited 1 in sandbox (2.447 s wall)
+when the verifier's isolated Git child returned 128 on the tag check.
+Owner-context retry succeeded (exit 0, 4.079 s including sibling Git).
+Verified `release`, `recovery`, `research`, `assets`, M29, both separate
+copies and six V1 files. No permission or trust changes. Sandbox Git
+index writes were denied. Used owner-context Git staging and local commits.
+`git diff --check` passed with existing LF-to-CRLF notices.
+An inline `-IBS` check of 40 Markdown files compared 782 relative
+references (332 fragments) against project paths and derived heading
+anchors. No missing target or likely broken anchor found. This was a
+local check without rendering or external URL validation.
+
+FC-SEC-01/02/03 remain open. No pip or lock change, private record access,
+journal operation, model loading, scientific execution, live provider,
+installer qualification, GitHub change or push. Research NO-GO, training
+FALSE, independent access FALSE. Release and distribution blocked.
+External deployment unauthorized. FC-03 awaits owner approval.

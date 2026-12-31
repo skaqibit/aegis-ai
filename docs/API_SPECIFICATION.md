@@ -401,6 +401,15 @@ Provider capacity can return 429 after that commit. A remote quota error instead
 returns RATE_LIMIT with the verdict. Neither event history nor analytics includes
 output or provider timing. Never retry automatically or execute generated text.
 
+The Gemini adapter starts one 30-second monotonic budget on entry. SDK
+setup, capability lookup and generation share it. Each call receives the
+remaining whole milliseconds. Expiry before generation prevents dispatch.
+A timed-out or late reply produces TIMEOUT, NOT_RUN and a null response.
+The console waits 35 seconds for the generate request, including local work.
+Neither clock guarantees a hard wall-time interrupt or remote cancellation.
+An expired session can still prevent release. A lost response or TIMEOUT
+does not establish whether the provider processed or billed a submission.
+
 ## M09 POST /comparison
 
 Dashboard bearer required. Submit a JSON object with exactly one field,
