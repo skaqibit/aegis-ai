@@ -4423,3 +4423,81 @@ Rollback was unnecessary. For authorized recovery, reverify the cached
 Restore the M06 and inventory pins from `dc50d57` together. Require the
 original M29 reference, pip check and diagnostic, and reopen M30-01.
 Git reported LF to CRLF working-copy notices during review.
+
+## M19-P2 and P3 accepted assessments
+
+Owner accepted both read-only assessments and approved Path C. Prioritize
+fewer false positives while preserving recall. Limit claims to supported
+evidence. The 4,526 provisional records and 211-row validation candidate
+do not establish eligibility. The disabled plan still binds 95 validation
+rows. Independent reviewers remain unavailable and no owner annotations
+are required. Preserve rights, privacy and all scientific gates.
+
+P3 found zero additional confirmed families. The three large Deniz negative
+groups cover 5, 10 and 19 rows. The last has semantic components of 9, 9
+and 1. Connectivity cannot establish ancestry. Support remains provisionally
+51 positive and 92 negative against 50 and 100. The eight-negative gap is
+conditional. Defer repeated assessments until materially new provenance
+or qualified independent reviewers become available.
+
+## M19-P4 bootstrap compatibility
+
+**2026-12-31 · PASS for bootstrap compatibility only.** Started with
+`git --no-optional-locks status --short --branch -uall` and
+`git rev-parse HEAD '@{u}'` on clean develop/v2.0 at
+`9afbec50b64833188325a3cc2b98793599f4276d`, matching local upstream.
+Owner-context read-only Git checks confirmed a clean detached sibling
+at `5c88a683eba7d54ebbc8b908a1446fb3254b8057` before and after.
+
+`git diff HEAD^ HEAD -- requirements-m06.txt scripts/windows_inventory.py`
+and inline `.\.venv\Scripts\python.exe -IBS -` checks reconstructed
+the M02/M03/M06/M08 pins with `git show` at both DEP-03 and its parent,
+plus pip 25.0.1. All 53 installed distribution names and versions matched
+the new set exactly. Only Starlette changed. The old `check_workspace()`
+rejected the new inventory as expected. Changed only `APP_SHA` in
+`scripts/research_env.py`. The same preflight then passed. Both inline
+checks exited 0. No dependency changes.
+
+| Application inventory | SHA-256 |
+| --- | --- |
+| Historical 1.10.0, rejected | `6c1746eaf2436c4c3d675c1abab94a9ba08f2c7415882946524c6cda37f7d9a5` |
+| DEP-03 1.11.2, accepted | `1c28d2e6b314a3e0422605b4f39a706b2d0286325fc191f6773fe2136442bec6` |
+
+### Focused regression evidence
+
+From the primary checkout, both runs used the same command.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --tb=short tests/test_research_env.py tests/test_research_authorization.py tests/test_research_orchestration.py
+```
+
+| Run | Passed | Failed | Skipped | Pytest time | Exit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Initial | 117 | 0 | 0 | 13.44 s | 0 |
+| Final, adding a mocked worker return and inventory recheck | 118 | 0 | 0 | 9.59 s | 0 |
+
+Synthetic distributions, inert artifact bytes, mocked supervisors and
+disposable journals covered drift, interpreter and lock rejection, gates,
+changed source identity and preservation of previous evidence.
+`git diff --stat` showed only the bootstrap, two test files and four
+documents. `git diff --check` passed with Git LF-to-CRLF notices.
+
+### Protected evidence and limits
+
+Inline checks used `research_lifecycle.plan()`, M17 lock and distribution
+comparison (55 packages plus pip), and `verify_local.release`, `recovery`,
+`assets` and `research`. Six V1 files, two distinct backups and 19 assets
+passed. All 169 files under `.research/runs/m19-*` matched before and
+after by path, size, mtime, file ID and SHA-256. Rechecked nine O2 journal
+filename digests and the recorded specification identity
+`6d5abd1fd291a2e497e244bbbfb3f7b831b1d9d89f6e007312a2b9a8ba04c5f9`.
+Only the bootstrap source differs from its recorded script set.
+
+Current-code status replay and cross-version resume remain incompatible
+by design. No live replay or historical edits. See [D120 and D121](DECISIONS.md#m19-p2-through-p4-2026-12-31)
+and [identity limits](RESEARCH_ENVIRONMENT.md#m19-p4-bootstrap-compatibility).
+Any future execution requires a new reviewed identity and separate consent.
+Skipped unrelated product and frontend tests. No data workflows, annotation,
+sealed access, model loading, GPU qualification, training or inference.
+Research **NO-GO**, training **FALSE**, independent access **FALSE**.

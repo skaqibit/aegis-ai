@@ -164,6 +164,12 @@ evaluation or authorize later milestones. See the [source inventory](ARCHITECTUR
 **Track A · Scientific research on hold.** M15–M18 engineering evidence
 stands within its recorded scope. M19-O/O2 qualified synthetic engineering.
 [M19-P](M19_READINESS.md#m19-p-assessment) accepted the assessment.
+The owner accepted P2 and P3 and chose Path C to reduce false positives
+while preserving recall. P4 restored [bootstrap compatibility](RESEARCH_ENVIRONMENT.md#m19-p4-bootstrap-compatibility).
+Resume scientific review only with materially new lineage evidence or
+confirmed qualified independent reviewers. No further review of unchanged
+metadata or mandatory owner annotation is planned. Reopening review
+does not authorize fitting.
 Exploratory and independently validated eligibility remain **NO-GO**.
 Training and independent access remain false. Manual annotation is
 postponed. Keep M19-Q blocked pending scientific eligibility and explicit

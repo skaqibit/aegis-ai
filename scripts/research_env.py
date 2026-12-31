@@ -29,7 +29,7 @@ LOCK = ROOT / "requirements-m17.lock"
 PINS = {"torch": "2.16.0+cu132", "transformers": "5.27.1", "numpy": "2.5.5",
         "safetensors": "0.8.0", "tokenizers": "0.23.3", "huggingface-hub": "2.8.0"}
 BASE_SHA = "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a"
-APP_SHA = "6c1746eaf2436c4c3d675c1abab94a9ba08f2c7415882946524c6cda37f7d9a5"
+APP_SHA = "1c28d2e6b314a3e0422605b4f39a706b2d0286325fc191f6773fe2136442bec6"
 
 
 def require(condition, message):

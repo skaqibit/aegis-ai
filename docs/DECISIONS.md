@@ -354,3 +354,10 @@ and reference any entry it supersedes.
 | ID | Decision | Rationale and consequence |
 | --- | --- | --- |
 | D119 | Use base Starlette 1.11.2 and retain every other installed version. Recalculate both M29 references from measured inputs. | This is the first stable release covering [the four notices](M30_AUDIT.md#dep-03-disposition). FastAPI accepts it and the base requirements are unchanged. The optional full extra would conflict with HTTPX 0.29.0. The prepared checkout uses HTTPX2 for TestClient. M06 bytes affect the application digest and installed wheel metadata also affects the complete digest. |
+
+## M19-P2 through P4, 2026-12-31
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| D120 | Adopt Path C, staged research to reduce false positives while preserving recall. Pause scientific work pending new provenance or qualified independent reviewers. | P3 confirmed no additional independent families. Conditional support of 51/92 falls short of 50/100. Require no owner annotation now. Retain all rights, privacy, adjudication and authorization gates. |
+| D121 | Bind the research bootstrap to the single independently reconstructed DEP-03 inventory. Preserve historical experiment identities. | Only Starlette changed. Keep exact checks and reject cross-version resume. The old O2 journal remains evidence under its recorded source hashes. See [compatibility limits](RESEARCH_ENVIRONMENT.md#m19-p4-bootstrap-compatibility). |

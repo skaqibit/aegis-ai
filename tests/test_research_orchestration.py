@@ -281,6 +281,36 @@ def test_seed_binding(folder):
         life.checkpoint_record(ref, boundary()["identity"] | dict(seed=2718), "cuda")
 
 
+def test_bootstrap_change_preserves_old_evidence_but_rejects_replay(folder, monkeypatch):
+    # Vary only the bootstrap source digest in a disposable campaign.
+    original_sha = env.sha
+    with monkeypatch.context() as patch:
+        patch.setattr(env, "sha", lambda p: "a"*64 if p.name == "research_env.py" else original_sha(p))
+        pilot = run.provenance({})
+        old = load(True)
+        data = boundary()
+        data["identity"] = orch.identity(old, 1729)
+        tmp = run.new_run() / ".partial-1"
+        tmp.mkdir()
+        (tmp / "state.safetensors").write_bytes(b"fixture")
+        ref = life.publish_checkpoint(tmp, 1, data)
+        assert load().identity == old.identity
+        life.checkpoint_record(ref, data["identity"], "cuda")
+
+    def snapshot():
+        return {p: p.read_bytes() for p in run.RUNS.rglob("*") if p.is_file()}
+
+    before = snapshot()
+    current = journal.Ledger(orch.specification())
+    assert run.provenance({})["code"]["env"] != pilot["code"]["env"]
+    assert current.identity != old.identity
+    with pytest.raises(ValueError, match="Broken journal chain|Experiment drift"):
+        current.open()
+    with pytest.raises(ValueError, match="Incompatible resume"):
+        life.checkpoint_record(ref, orch.identity(current, 1729), "cuda")
+    assert snapshot() == before
+
+
 def test_completed_checkpoint_and_accounting_readback(folder):
     book = load(True)
     start = reserve(book)

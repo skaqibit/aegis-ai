@@ -116,6 +116,24 @@ private `.research/runs/<id>/manifest.json` and its SHA-256 in `COMPLETE`.
 An incomplete run is never a pass. Use a new run ID after any failure.
 Check the application and release fingerprints again before acceptance.
 
+## M19-P4 bootstrap compatibility
+
+DEP-03 changed Starlette from 1.10.0 to 1.11.2 in the application
+environment. The bootstrap hashes sorted, canonical `name==version`
+entries joined by LF, including pip. The [P4 verification record](PROGRESS.md#m19-p4-bootstrap-compatibility)
+documents the single accepted replacement and the prior inventory.
+Keep the M17 research lock separate. Stop on any further drift.
+
+The bootstrap check runs before supervised work, including O2 status.
+Passing it leaves a separate source identity check. Pilot provenance
+includes the bootstrap file, and checkpoint and O2 identities include
+the research scripts. The P4 change makes current-code O2 status replay
+and resume incompatible with the old journal. Preserve the recorded
+specification, journal, claims, checkpoints and measurements together.
+Do not relabel historical evidence, reset accounting or retry the old
+campaign. Any future execution needs a new reviewed identity and separate
+explicit authorization. Scientific work remains on hold.
+
 ## Recovery and troubleshooting
 
 - Reserve at least 30 GiB free before setup. Wheel payloads total
