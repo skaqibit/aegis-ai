@@ -4717,3 +4717,114 @@ DEP-03 496, M19-P4 118, FC-02 259) were not re-run. `FC-SEC-01` (pip
 **NO-GO** (`authorized: false`, `independent_access: false`). Public
 release and distribution remain **BLOCKED**; external deployment is
 **NOT_AUTHORIZED**. Stopped for owner review.
+
+## FC-SEC-01 isolated pip qualification
+
+**2027-01-01 · `QUALIFICATION_PASS` · existing-environment adoption
+`PENDING_OWNER_APPROVAL`.** Both accepted environments (`AEGIS-AI\.venv`
+and `AEGIS-AI-research\.venv-train`) remain unmodified at CPython `3.12.10`
+and `pip 25.0.1`. No `APP_SHA`, M29 pin, requirement, lockfile or Git
+history was changed.
+
+### Reassessed advisory scope
+
+The previously recorded `26.2.0` floor is **not sufficient** because
+`CVE-2026-133949` / [GHSA-jg88-vh4g-v698](https://github.com/advisories/GHSA-jg88-vh4g-v698)
+(Critical, CVSS 9.3, CWE-295; related upstream `certifi`
+[GHSA-6q48-6c7w-9gw2](https://github.com/advisories/GHSA-6q48-6c7w-9gw2))
+affects `pip < 26.2.2` (fixed `26.2.2`). `CVE-2025-8869` /
+[GHSA-4xh5-x5gv-qwph](https://github.com/advisories/GHSA-4xh5-x5gv-qwph)
+is corrected to affected `<= 25.2`, fixed `25.3`, Moderate; CPython
+`3.12.10` implements PEP 706 (`tarfile.data_filter`) natively, bypassing
+pip's `_untar_without_filter` fallback path. All six FC-01 advisories
+plus `CVE-2026-133949` are addressed by candidate `pip==26.3.1`
+(released `2026-12-10`, vendored `certifi==2026.10.23`).
+
+### Disposable qualification evidence
+
+- Workspace: disposable folder under `%TEMP%`. Not found when checked on
+  2027-01-01, so the raw evidence files are unavailable. The results below
+  are as reported and have not been re-verified. Re-run before adoption.
+- Base Python `BASE_SHA` verified:
+  `4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a`
+- Live PyPI metadata (`pypi-pip-26.3.1.json`, `yanked: False`):
+  `bba80d3b44d5680a8ed3b8a432778165efa7c5e5e8414a3c5512e0495ca023a6`
+- Official wheel `pip-26.3.1-py3-none-any.whl` (`1,951,159` bytes,
+  `yanked: False`, uploaded `2026-12-10T06:47:33.919026Z`):
+  `5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb`
+- Wheel `RECORD` SHA-256 (`513` files):
+  `9bf969b69ae09bc2baede12b84a6f5f210f670ad3863b80cae4f19e5b2b80678`
+- `m17_resolved.json` (`701,361` bytes):
+  `b95b473c57dc0b9399436a263b1981be1c1971165d549e863ed11b96d74e5dd2`
+- `qualification_results.json`:
+  `5a03615883c31fccf21a8a7511fb3a6c8ef038831dd8d8594c778930ed56f188`
+
+| Test ID | Result | Exit | Detail |
+| --- | --- | ---: | --- |
+| `T1_version_and_check` | PASS | 0 | `pip 26.3.1` \| `No broken requirements found.` |
+| `T2a_binary_only_install_and_cli` | PASS | 0 | Synthetic wheels + `aegis-qual-cli.exe` (`QUAL_CLI_OK 42`) |
+| `T2b_binary_only_rejects_sdist` | PASS | 1 *(expected)* | Rejected source tarball under `--only-binary=:all:` |
+| `T3a_require_hashes_valid` | PASS | 0 | Installed with matching SHA-256 hashes |
+| `T3b_require_hashes_rejects_mismatch` | PASS | 1 *(expected)* | Rejected tampered SHA-256 hash |
+| `T4_noop_install_with_legacy_egg_info` | PASS | 0 | `already_satisfied=True`, `pip check` clean (`#14483`) |
+| `T5_m17_offline_closure_and_report_schema` | PASS | 0 | Read-only 55-wheel M17 closure vs. `requirements-m17.lock` (`0` mismatches, `report_version=1`) |
+| `T6_cleanup_and_pip_check` | PASS | 0 | Clean uninstall + `pip check` |
+
+In-memory `APP_SHA` projection only (no file edited):
+current `1c28d2e6b314a3e0422605b4f39a706b2d0286325fc191f6773fe2136442bec6`
+(`pip==25.0.1`) → projected
+`c212cf101fb5d454c142324bdf400494caca85a2b98167acb53a859fe2457c90`
+(`pip==26.3.1`). Adoption in either existing environment remains pending
+separate owner approval, caching `pip-25.0.1-py3-none-any.whl` for rollback,
+and explicit bootstrap/test updates (preserving cross-version O2 journal
+incompatibility).
+
+### Separate Python runtime advisory (`CVE-2026-115557`) — OPEN
+
+CPython `3.12.16` (released `2026-10-25`, source-only per PEP 693 — no
+official `python.org` Windows binary installer) added a built-in `ssl`
+module denylist rejecting the compromised eMudhra intermediate CA keys.
+Both existing environments run CPython `3.12.10` (`< 3.12.16`). Upgrading
+`pip` alone does **not** resolve `CVE-2026-115557` at the interpreter
+layer. App runtime `requirements-m06.txt:5` already pins
+`certifi==2026.11.20` (`>= 2026.10.19`). Any interpreter upgrade requires
+a separate runtime-security mission covering `BASE_SHA`, `hosting.PYTHON`,
+M29 `INTERPRETER`, `diagnose.py`, research bootstrap and native wheel
+compatibility.
+
+### FC-SEC-04 Python runtime planning correction
+
+**2027-01-01 · Read-only release & wheel metadata assessment (no installation).**
+
+- **Python `3.13.18` corrected:** Released `2026-10-25` under PEP 719
+  security-fixes-only mode — **source-only**, no official `python.org`
+  Windows binary installers (`3.13.17` was the last 3.13 bugfix release
+  with binary installers). Removed as an official Windows installer candidate.
+- **Option A candidate — Python `3.14.11`:** Released `2026-12-08`
+  (no `3.14.12` exists). Latest supported `3.14` maintenance release with
+  official Windows binary installers (64-bit, 32-bit, ARM64, embeddable).
+  Includes the `CVE-2026-115557` `ssl` denylist fix shipped in `3.14.10`.
+- **Live read-only wheel metadata audit (no downloads or installs):**
+  - **Application & M08 (`52/52` compatible):** All 35 launcher pins and
+    17 optional M08 pins have non-yanked `cp314-cp314-win_amd64`,
+    `cp311-abi3-win_amd64` (`cryptography`), or `py3-none-any` wheels on
+    PyPI (`0` missing; 11 native: `MarkupSafe`, `PyYAML`, `SQLAlchemy`,
+    `cffi`, `charset-normalizer`, `cryptography`, `numpy`, `pydantic_core`,
+    `scikit-learn`, `scipy`, `websockets`).
+  - **M17 research (`55/55` compatible at metadata level):**
+    `torch-2.16.0+cu132-cp314-cp314-win_amd64.whl` is listed on
+    `download.pytorch.org/whl/cu132/torch/`. Nine other native packages
+    have `cp314`/`abi3` wheels (`hf-xet`, `kernels`, `markupsafe`, `numpy`,
+    `pydantic-core`, `pyyaml`, `regex`, `safetensors`, `tokenizers`),
+    12 `nvidia-*` packages in `requirements-m17.lock` are Python-minor-independent
+    `py3-none-win_amd64` DLL wheels, and 33 are `py3-none-any`.
+- **Limits & provenance:** Wheel metadata availability does **not** verify
+  runtime behavior, V1 frozen `joblib` deserialization/parity
+  (`models/aegis_detector.joblib`, `models/comparison.joblib`), or CUDA
+  execution on `3.14.11`. Moving to `3.14.11` would require a **new
+  research lock** (new `cp314` wheel hashes), updated `BASE_SHA`,
+  `hosting.PYTHON`, M29 `INTERPRETER`, `diagnose.py`, `research_env.py`,
+  `research_gpu.py`, `verify_local.py`, and related tests, and would break
+  cross-version O2 journal replay. Existing `3.12.10` installations, both
+  venvs (`pip 25.0.1`), `APP_SHA`, M29 pins and historical evidence remain
+  unchanged pending owner approval.
