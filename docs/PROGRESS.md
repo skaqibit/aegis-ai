@@ -4828,3 +4828,11 @@ compatibility.
   cross-version O2 journal replay. Existing `3.12.10` installations, both
   venvs (`pip 25.0.1`), `APP_SHA`, M29 pins and historical evidence remain
   unchanged pending owner approval.
+
+## FC-SEC-01 local pip adoption, 2027-01-02
+
+- Project .venv upgraded from pip 25.0.1 to 26.3.1. Wheel SHA-256 matched
+  5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb.
+- pip check: no broken requirements. Pytest: 1095 passed before and after.
+- Manual launcher smoke test: login, one scan (REVIEW) and stop worked.
+- Open: new virtual environments still start with the older bundled pip.
