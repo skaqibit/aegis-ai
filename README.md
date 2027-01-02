@@ -122,11 +122,27 @@ For the scanner alone, `requirements-m06.txt` is sufficient.
 ```powershell
 if (-not (Test-Path .\.venv\Scripts\python.exe)) { py -3.12 -m venv .venv }
 .\.venv\Scripts\python.exe --version
+$pipPin = Join-Path $env:TEMP 'aegis-pip-pin.txt'
+'pip==26.3.1 --hash=sha256:5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb' | Set-Content -Path $pipPin -Encoding Ascii
+try {
+    .\.venv\Scripts\python.exe -m pip install --only-binary=:all: --require-hashes --no-deps --upgrade -r $pipPin
+    if ($LASTEXITCODE -ne 0) { throw 'pip upgrade failed' }
+} finally {
+    Remove-Item -Path $pipPin -ErrorAction SilentlyContinue
+}
+.\.venv\Scripts\python.exe -m pip --version
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m08.txt
 .\.venv\Scripts\python.exe -m pip check
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
 ```
+
+Freshly created Python 3.12.10 virtual environments start with an older
+bundled `pip` (`25.0.1`), so the hash-verified step above upgrades `pip` to
+`26.3.1` first. For offline setup, supply a local trusted
+`pip-26.3.1-py3-none-any.whl` matching that SHA-256 (add `--no-index` and
+`--find-links <wheel-dir>`). The separate research environment
+(`.venv-train`) remains pinned independently.
 
 Stop on any error. The build uses the tracked evaluation report. Keep its
 original contents. The launcher verifies the production assets against

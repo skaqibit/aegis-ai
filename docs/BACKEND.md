@@ -12,6 +12,23 @@ metadata and M03 report. The loader checks versions, bytes and the pinned
 cutoff before use. Joblib is executable. Restore trusted originals when
 missing or damaged. Never accept files or paths from an API caller.
 
+For a newly created Python 3.12.10 virtual environment (which starts with
+bundled `pip 25.0.1`), first run the hash-verified `pip 26.3.1` upgrade
+(see [Install once](../README.md#install-once); skip if `.venv` is already
+at `26.3.1`):
+
+```powershell
+$pipPin = Join-Path $env:TEMP 'aegis-pip-pin.txt'
+'pip==26.3.1 --hash=sha256:5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb' | Set-Content -Path $pipPin -Encoding Ascii
+try {
+    .\.venv\Scripts\python.exe -m pip install --only-binary=:all: --require-hashes --no-deps --upgrade -r $pipPin
+    if ($LASTEXITCODE -ne 0) { throw 'pip upgrade failed' }
+} finally {
+    Remove-Item -Path $pipPin -ErrorAction SilentlyContinue
+}
+.\.venv\Scripts\python.exe -m pip --version
+```
+
 ```powershell
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-m06.txt
 .\.venv\Scripts\python.exe -m pip check

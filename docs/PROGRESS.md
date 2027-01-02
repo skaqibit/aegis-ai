@@ -4836,3 +4836,34 @@ compatibility.
 - pip check: no broken requirements. Pytest: 1095 passed before and after.
 - Manual launcher smoke test: login, one scan (REVIEW) and stop worked.
 - Open: new virtual environments still start with the older bundled pip.
+
+## FC-SEC-01 new-environment pip setup docs, 2027-01-02
+
+- Updated `README.md` (`### Install once`) and `docs/BACKEND.md`
+  (`## Start locally`) with a hash-verified `pip==26.3.1` upgrade block using
+  an inline `$env:TEMP` ASCII pin file (removed in `finally`) and
+  `--only-binary=:all: --require-hashes --no-deps --upgrade`. No new
+  requirements file added.
+- Disposable venv verification outside the repository
+  (`%TEMP%\aegis-pip-26-3-1-check\.venv`, created from
+  `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`,
+  Python 3.12.10, starting at `pip 25.0.1`):
+  - Sandboxed run failed to reach PyPI (`getaddrinfo failed`) as expected and
+    triggered the `$LASTEXITCODE` guard (`pip upgrade failed`, exit 1).
+  - Re-ran only the exact PowerShell upgrade block with network access: exit 0,
+    uninstalled `pip-25.0.1`, installed `pip-26.3.1` matching SHA-256
+    `5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb`,
+    `pip --version` reported `pip 26.3.1`, and `Test-Path $pipPin` returned
+    `False`.
+  - Removed the disposable venv (`Test-Path` returned `False`). Project `.venv`,
+    models, databases, scripts, tests and locks were not modified.
+- Skipped checks: Pytest, Vitest, Playwright, builds and launcher checks were
+  not run for this docs-only change.
+- **OPEN:** `scripts/research_env.py` `APP_SHA`
+  (`1c28d2e6b314a3e0422605b4f39a706b2d0286325fc191f6773fe2136442bec6`) no longer
+  matches the upgraded project `.venv` (`pip 26.3.1`), and
+  `scripts/research_env.py` (`APP_SHA`, lines 115 and 208),
+  `scripts/research_pilot.py` (line 242), `scripts/research_quality.py`
+  (line 101), `tests/test_research_env.py` (lines 23 and 54), and
+  `tests/test_verify_local.py` (line 229) still assume `pip 25.0.1`. Left
+  unchanged pending separate authorization.
